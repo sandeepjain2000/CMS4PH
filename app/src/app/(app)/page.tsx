@@ -15,16 +15,20 @@ export default async function Home() {
     can(u, 'forum.use') && { href: '/forum', title: 'Discussion forum', desc: can(u, 'forum.moderate') ? 'Approve or reject questions and replies, and answer them.' : 'Ask the organisers a question and read published answers.' },
     can(u, 'users.manage') && { href: '/admin/users', title: 'Users and passwords', desc: 'See every account, reset a password, disable or enable an account.' },
     can(u, 'system.settings') && { href: '/admin/settings', title: 'System settings', desc: 'Demo accounts on the sign-in page, restore demo passwords, who can do what.' },
+    (can(u, 'users.manage') || can(u, 'system.settings')) && { href: '/admin/colleges', title: 'Colleges', desc: 'Participating colleges and their addresses.' },
+    (can(u, 'users.manage') || can(u, 'system.settings')) && { href: '/admin/audit', title: 'Audit log', desc: 'Who did what, including email and Teams meeting creates.' },
+    can(u, 'system.settings') && { href: '/admin/integrations', title: 'Integrations', desc: 'PlacementHub flags, ZeptoMail, Microsoft Teams, AI placeholder.' },
+    { href: '/inbox', title: 'Inbox', desc: 'Notices about events, tickets and meetings.' },
     { href: '/account/password', title: 'Change password', desc: 'Choose a new password for your own account.' },
   ].filter(Boolean) as { href: string; title: string; desc: string }[];
 
   const next: Record<string, string> = {
-    organiser: 'Teams, submissions, judges and judging, results, messages and announcements.',
-    admin: 'Colleges, integrations (PlacementHub, email, AI) and the audit log.',
-    participant: 'Your events, team, submissions, Q&A tickets, results and profile.',
-    faculty: 'Your college\'s teams and their progress, venues and results.',
-    judge: 'Review queue, scoring with the rubric, and session booking.',
-    sponsor: 'Your sponsored events and their results.',
+    organiser: 'File-store uploads (submissions currently record names and links), PlacementHub SSO, and live AI assistance.',
+    admin: 'PlacementHub SSO and pushing disclosed results back. AI assistance is a flag only.',
+    participant: 'A full PlacementHub profile editor, and real file uploads instead of file names.',
+    faculty: 'A richer college dashboard. Venues, teams and results are on each event.',
+    judge: 'Email reminders when finals start. Scoring and session booking are on each event.',
+    sponsor: 'A dedicated sponsor home. Sponsored events and results are under My events.',
   };
 
   return (
@@ -39,7 +43,7 @@ export default async function Home() {
       </div>
       <section className="card mt4" aria-labelledby="h-next">
         <h2 className="h3" id="h-next">Coming next for you</h2>
-        <p className="xs mt1">{next[u.role]} These parts of the wireframe are not built yet in the QA environment.</p>
+        <p className="xs mt1">{next[u.role]}</p>
       </section>
       <section className="card mt4" aria-labelledby="h-access">
         <h2 className="h3" id="h-access">Your access</h2>

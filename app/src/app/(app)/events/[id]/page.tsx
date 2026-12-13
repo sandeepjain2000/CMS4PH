@@ -55,7 +55,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
                     <tr key={x.id}>
                       <td className="tnum xs">{x.seq}</td>
                       <td><b>{x.name}</b>
-                        <div className="sub">{x.teamSubmits ? `Teams submit: ${accepts(x)}` : 'No team submissions'}{x.qa ? ' · Q&A' : ''}{x.goNoGo ? ' · Go / No-Go' : ''}{x.sessions === 'live' ? ' · Live sessions' : x.sessions === 'recorded' ? ' · Recorded video' : ''}</div>
+                        <div className="sub">{x.teamSubmits ? `Teams submit: ${accepts(x)}` : 'No team submissions'}{x.qa ? ' · Q&A' : ''}{x.goNoGo ? ' · Go / No-Go' : ''}{x.sessions === 'live' ? ' · Live Teams sessions' : x.sessions === 'recorded' ? ' · Recorded video' : ''}</div>
                         {x.instructions && <div className="xs mt1 post-body" style={{ maxWidth: 520 }}>{x.instructions}</div>}
                       </td>
                       <td className="xs">{fmt(x.opensAt)}</td>

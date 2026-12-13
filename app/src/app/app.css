@@ -14,8 +14,7 @@
 .tab.on{background:var(--brand);color:#fff}
 input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
 /* Logo mark: the PlacementHub gradient with white letters */
-.sb .logo,.brandmark{background:linear-gradient(225deg,#561FF2,#222AC6);color:#fff}
-.brandmark{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.sb .logo,.brandmark{background:linear-gradient(225deg,#561FF2,#222AC6);color:#fff;width:32px;height:32px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .btn{cursor:pointer;font-family:inherit}
 .btn.wide{width:100%;justify-content:center}

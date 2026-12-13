@@ -161,7 +161,7 @@ export function StageForm({ eventId, initial, openLocked, cancelHref }: { eventI
         <Check name="goNoGo" label="Go / No-Go elimination" checked={flag('goNoGo')} help="Teams marked No-Go do not continue to later stages." />
         <Field label="Sessions with judges" name="sessions">
           {p => <select className="in" id={p.id} name="sessions" defaultValue={val(v, 'sessions') || 'none'}>
-            <option value="none">None (submission only)</option><option value="live">Live on Google Meet (judges book time slots)</option><option value="recorded">Recorded video link</option>
+            <option value="none">None (submission only)</option><option value="live">Live on Microsoft Teams (judges book time slots)</option><option value="recorded">Recorded video link</option>
           </select>}
         </Field>
       </section>

@@ -19,3 +19,10 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Local secret bundles (never commit)
+CMS4PH-local-secrets-*.zip
+
+# Microsoft Teams / Graph local config (fill clientSecret locally; never commit)
+app/ms-teams.config.json
+

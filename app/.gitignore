@@ -2,6 +2,7 @@ node_modules
 .next
 .env*
 !.env.example
+ms-teams.config.json
 .vercel
 .vercel-cli
 next-env.d.ts

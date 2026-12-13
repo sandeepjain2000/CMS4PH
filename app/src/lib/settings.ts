@@ -4,6 +4,11 @@ import { db, schema as s } from '@/db';
 // System settings and their defaults. Add new keys here.
 const DEFAULTS = {
   show_demo_credentials: 'true', // list the demo accounts and passwords on the sign-in page
+  ph_sso: 'true',
+  ph_profile: 'true',
+  ph_deeplink: 'true',
+  ph_results: 'false',
+  ai_assist: 'false',
 } as const;
 export type SettingKey = keyof typeof DEFAULTS;
 

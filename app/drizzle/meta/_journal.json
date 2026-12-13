@@ -22,6 +22,13 @@
       "when": 1797015654908,
       "tag": "0002_events_stages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1765647000000,
+      "tag": "0003_compete",
+      "breakpoints": true
     }
   ]
 }

@@ -67,6 +67,10 @@ export const events = cms.table('events', {
   contactPhone: text('contact_phone'),
   contactHours: text('contact_hours'),
   organiserId: text('organiser_id').references(() => users.id),
+  prizeEnabled: boolean('prize_enabled').notNull().default(false),
+  prizeWinner: integer('prize_winner').notNull().default(0),
+  prizeRunnerUp: integer('prize_runner_up').notNull().default(0),
+  prizeFinalist: integer('prize_finalist').notNull().default(0),
   createdAt: createdAt(),
   updatedAt: ts('updated_at'),
 }, t => [
@@ -180,8 +184,248 @@ export const settings = cms.table('settings', {
   updatedBy: text('updated_by').references(() => users.id),
 });
 
+export const TEAM_STATUS = ['active', 'overdue', 'closed', 'eliminated'] as const;
+export type TeamStatus = (typeof TEAM_STATUS)[number];
+export const TOPIC_STATUS = ['pending', 'approved', 'change'] as const;
+export type TopicStatus = (typeof TOPIC_STATUS)[number];
+export const SUB_STATUS = ['draft', 'submitted'] as const;
+export type SubStatus = (typeof SUB_STATUS)[number];
+export const TICKET_STATUS = ['open', 'awaiting_team', 'awaiting_organiser', 'resolved', 'reopened'] as const;
+export type TicketStatus = (typeof TICKET_STATUS)[number];
+export const EVAL_STATUS = ['draft', 'submitted'] as const;
+export type EvalStatus = (typeof EVAL_STATUS)[number];
+export const PAYOUT_STATUS = ['none', 'requested', 'provided'] as const;
+export type PayoutStatus = (typeof PAYOUT_STATUS)[number];
+
+export const colleges = cms.table('colleges', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  shortName: text('short_name'),
+  address: text('address'),
+  city: text('city'),
+  state: text('state'),
+  pin: text('pin'),
+  maps: text('maps'),
+  guides: text('guides'),
+  verifiedBy: text('verified_by').references(() => users.id),
+  verifiedAt: ts('verified_at'),
+});
+
+export const teams = cms.table('teams', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  leadId: text('lead_id').notNull().references(() => users.id),
+  topic: text('topic'),
+  topicStatus: text('topic_status').$type<TopicStatus>().notNull().default('pending'),
+  topicNote: text('topic_note'),
+  status: text('status').$type<TeamStatus>().notNull().default('active'),
+  closedReason: text('closed_reason'),
+  award: text('award'),
+  createdAt: createdAt(),
+}, t => [
+  uniqueIndex('teams_event_name_idx').on(t.eventId, t.name),
+  index('teams_event_idx').on(t.eventId),
+  check('teams_status_check', inList('status', TEAM_STATUS)),
+  check('teams_topic_check', inList('topic_status', TOPIC_STATUS)),
+]);
+
+export const teamMembers = cms.table('team_members', {
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+}, t => [primaryKey({ columns: [t.teamId, t.userId] }), index('team_members_user_idx').on(t.userId)]);
+
+export const submissions = cms.table('submissions', {
+  id: text('id').primaryKey(),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  version: integer('version').notNull().default(1),
+  status: text('status').$type<SubStatus>().notNull().default('draft'),
+  summary: text('summary'),
+  files: text('files'),
+  links: text('links'),
+  byId: text('by_id').references(() => users.id),
+  at: createdAt(),
+}, t => [
+  uniqueIndex('submissions_team_stage_ver_idx').on(t.teamId, t.stageId, t.version),
+  check('submissions_status_check', inList('status', SUB_STATUS)),
+]);
+
+export const qaTickets = cms.table('qa_tickets', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  subject: text('subject').notNull(),
+  status: text('status').$type<TicketStatus>().notNull().default('open'),
+  createdAt: createdAt(),
+}, t => [
+  index('qa_tickets_event_idx').on(t.eventId),
+  check('qa_tickets_status_check', inList('status', TICKET_STATUS)),
+]);
+
+export const qaMessages = cms.table('qa_messages', {
+  id: text('id').primaryKey(),
+  ticketId: text('ticket_id').notNull().references(() => qaTickets.id, { onDelete: 'cascade' }),
+  byId: text('by_id').notNull().references(() => users.id),
+  body: text('body').notNull(),
+  at: createdAt(),
+}, t => [index('qa_messages_ticket_idx').on(t.ticketId, t.at)]);
+
+export const rubricCriteria = cms.table('rubric_criteria', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  seq: integer('seq').notNull(),
+  key: text('key').notNull(),
+  label: text('label').notNull(),
+}, t => [uniqueIndex('rubric_event_key_idx').on(t.eventId, t.key)]);
+
+export const evaluations = cms.table('evaluations', {
+  id: text('id').primaryKey(),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  judgeId: text('judge_id').notNull().references(() => users.id),
+  organiserReview: boolean('organiser_review').notNull().default(false),
+  scores: text('scores'),
+  rec: text('rec'),
+  internal: text('internal'),
+  external: text('external'),
+  status: text('status').$type<EvalStatus>().notNull().default('draft'),
+  at: createdAt(),
+}, t => [
+  index('evaluations_stage_idx').on(t.stageId, t.teamId),
+  check('evaluations_status_check', inList('status', EVAL_STATUS)),
+]);
+
+export const stageResults = cms.table('stage_results', {
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  decision: text('decision').notNull(),
+}, t => [primaryKey({ columns: [t.stageId, t.teamId] })]);
+
+export const stagePublished = cms.table('stage_published', {
+  stageId: text('stage_id').primaryKey().references(() => stages.id, { onDelete: 'cascade' }),
+  at: ts('at').notNull().defaultNow(),
+  byId: text('by_id').references(() => users.id),
+});
+
+export const judgeAssignments = cms.table('judge_assignments', {
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  judgeId: text('judge_id').notNull().references(() => users.id),
+}, t => [primaryKey({ columns: [t.stageId, t.teamId] })]);
+
+export const finalsStarted = cms.table('finals_started', {
+  stageId: text('stage_id').primaryKey().references(() => stages.id, { onDelete: 'cascade' }),
+  at: ts('at').notNull().defaultNow(),
+});
+
+export const sessionWindows = cms.table('session_windows', {
+  stageId: text('stage_id').primaryKey().references(() => stages.id, { onDelete: 'cascade' }),
+  fromDate: date('from_date', { mode: 'string' }).notNull(),
+  toDate: date('to_date', { mode: 'string' }).notNull(),
+  startTime: text('start_time').notNull(),
+  endTime: text('end_time').notNull(),
+  lenMinutes: integer('len_minutes').notNull().default(60),
+  bookingOpen: boolean('booking_open').notNull().default(false),
+  skipWeekends: boolean('skip_weekends').notNull().default(false),
+  openedAt: ts('opened_at'),
+});
+
+export const sessionSlots = cms.table('session_slots', {
+  id: text('id').primaryKey(),
+  stageId: text('stage_id').notNull().references(() => stages.id, { onDelete: 'cascade' }),
+  startsAt: ts('starts_at').notNull(),
+  endsAt: ts('ends_at').notNull(),
+  judgeId: text('judge_id').references(() => users.id),
+  teamId: text('team_id').references(() => teams.id),
+  meetUrl: text('meet_url'),
+  recordingUrl: text('recording_url'),
+  graphEventId: text('graph_event_id'),
+}, t => [index('session_slots_stage_idx').on(t.stageId, t.startsAt)]);
+
+export const messageThreads = cms.table('message_threads', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => users.id),
+  subject: text('subject').notNull(),
+  createdAt: createdAt(),
+}, t => [index('message_threads_event_idx').on(t.eventId)]);
+
+export const messagePosts = cms.table('message_posts', {
+  id: text('id').primaryKey(),
+  threadId: text('thread_id').notNull().references(() => messageThreads.id, { onDelete: 'cascade' }),
+  byId: text('by_id').notNull().references(() => users.id),
+  body: text('body').notNull(),
+  at: createdAt(),
+});
+
+export const announcements = cms.table('announcements', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  byId: text('by_id').references(() => users.id),
+  at: createdAt(),
+}, t => [index('announcements_event_idx').on(t.eventId, t.at)]);
+
+export const venues = cms.table('venues', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  label: text('label').notNull(),
+  address: text('address').notNull(),
+  maps: text('maps'),
+  byId: text('by_id').references(() => users.id),
+  at: createdAt(),
+});
+
+export const payouts = cms.table('payouts', {
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  teamId: text('team_id').notNull().references(() => teams.id, { onDelete: 'cascade' }),
+  award: text('award').notNull(),
+  amount: integer('amount').notNull().default(0),
+  status: text('status').$type<PayoutStatus>().notNull().default('requested'),
+  gpay: text('gpay'),
+  holder: text('holder'),
+  byId: text('by_id').references(() => users.id),
+  requestedAt: ts('requested_at'),
+  at: ts('at'),
+}, t => [
+  primaryKey({ columns: [t.eventId, t.teamId] }),
+  check('payouts_status_check', inList('status', PAYOUT_STATUS)),
+]);
+
+export const surveys = cms.table('surveys', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  body: text('body'),
+  open: boolean('open').notNull().default(true),
+});
+
+export const surveyResponses = cms.table('survey_responses', {
+  surveyId: text('survey_id').notNull().references(() => surveys.id, { onDelete: 'cascade' }),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  rating: integer('rating').notNull(),
+  comment: text('comment'),
+  at: createdAt(),
+}, t => [primaryKey({ columns: [t.surveyId, t.userId] })]);
+
+export const notifications = cms.table('notifications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  eventId: text('event_id').references(() => events.id, { onDelete: 'set null' }),
+  title: text('title').notNull(),
+  body: text('body'),
+  href: text('href'),
+  read: boolean('read').notNull().default(false),
+  at: createdAt(),
+}, t => [index('notifications_user_idx').on(t.userId, t.at)]);
+
 export type User = typeof users.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type Stage = typeof stages.$inferSelect;
 export type ForumQuestion = typeof forumQuestions.$inferSelect;
 export type ForumReply = typeof forumReplies.$inferSelect;
+export type Team = typeof teams.$inferSelect;
+export type Submission = typeof submissions.$inferSelect;

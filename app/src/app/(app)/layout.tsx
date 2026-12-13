@@ -8,12 +8,14 @@ import { signOut } from '@/app/auth-actions';
 import { NavLink } from '@/components/nav-link';
 import { MobileNav } from '@/components/mobile-nav';
 import { hasAnyEvent } from '@/lib/events';
+import { unreadCount } from '@/lib/compete';
 
 // Signed-in shell: sidebar and header, as in the wireframe. Menu items follow the user's permissions.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const u = await currentUser();
   if (!u) redirect('/login');
   const waiting = can(u, 'forum.moderate') ? await pendingCount() : 0;
+  const unread = await unreadCount(u.id);
   const roleName = u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role];
   const system = can(u, 'users.manage') || can(u, 'system.settings');
   const showEvents = await hasAnyEvent(u);
@@ -28,11 +30,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <NavLink href="/" exact>Home</NavLink>
               {showEvents && <NavLink href="/events">{can(u, 'events.manage') ? 'Events' : 'My events'}</NavLink>}
               {can(u, 'forum.use') && <NavLink href="/forum" count={waiting} countLabel="waiting for approval">Discussion forum</NavLink>}
+              <NavLink href="/inbox" count={unread} countLabel="unread">Inbox</NavLink>
+              {(u.role === 'faculty' || u.role === 'organiser') && <NavLink href="/colleges">College</NavLink>}
             </div>
             {system && <>
               <div className="lbl">System</div>
               <div className="navg">
                 {can(u, 'users.manage') && <NavLink href="/admin/users">Users and passwords</NavLink>}
+                {(can(u, 'users.manage') || can(u, 'system.settings')) && <NavLink href="/admin/colleges">Colleges</NavLink>}
+                {(can(u, 'users.manage') || can(u, 'system.settings')) && <NavLink href="/admin/audit">Audit log</NavLink>}
+                {can(u, 'system.settings') && <NavLink href="/admin/integrations">Integrations</NavLink>}
                 {can(u, 'system.settings') && <NavLink href="/admin/settings">System settings</NavLink>}
               </div>
             </>}
