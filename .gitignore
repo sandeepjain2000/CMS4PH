@@ -1,0 +1,21 @@
+# Dependencies and build
+**/node_modules/
+**/.next/
+**/tsconfig.tsbuildinfo
+**/next-env.d.ts
+
+# Secrets and local env (keep .env.example)
+**/.env
+**/.env.*
+!**/.env.example
+
+# Vercel / tooling
+**/.vercel/
+**/.vercel-cli/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

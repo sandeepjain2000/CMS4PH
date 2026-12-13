@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · Organiser</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Event organiser screens · O-01 to O-17</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html" aria-current="page">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+<div class="board-intro">
+  <h1>Event organiser</h1>
+  <p>Signed in as Kavita Menon (Event organiser), Westbridge Institute of Technology. The sidebar has two levels: workspace pages, then the pages of the selected event. The same shell is used on every organiser screen.</p>
+  <div class="toc"><a href="#O-01">O-01 Events</a><a href="#O-02">O-02 Overview</a><a href="#O-03">O-03 Settings</a><a href="#O-04">O-04 Milestones</a><a href="#O-05">O-05 Edit milestone</a><a href="#O-06">O-06 Teams</a><a href="#O-07">O-07 Close participation</a><a href="#O-08">O-08 Team detail</a><a href="#O-09">O-09 Q&amp;A</a><a href="#O-10">O-10 New ticket</a><a href="#O-11">O-11 Q&amp;A off</a><a href="#O-12">O-12 Evaluation</a><a href="#O-13">O-13 Closure</a><a href="#O-14">O-14 Confirm closure</a><a href="#O-15">O-15 Email</a><a href="#O-16">O-16 Draft setup</a><a href="#O-17">O-17 Data states</a></div>
+</div>
+
+<!-- ===================================================== O-01 -->
+<section class="frame" id="O-01">
+  <div class="frame-title"><span class="id">O-01</span><h2>Events list</h2><span class="who">Organiser · Workspace landing page</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it on">Events</div>
+      <div class="it">Activity <span class="cnt">6</span></div>
+      <div class="it">Email templates</div>
+      <div class="foot"><div class="it">Help</div><div class="it">Open PlacementHub ↗</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Events</b></span><span class="sp"></span><span class="gsearch">Search events, teams, tickets <span class="mono">Ctrl K</span></span><span class="bell" aria-label="Notifications, 6 unread">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Events</h1><p>Competitions you organise in Westbridge Institute of Technology.</p></div><div class="row"><span class="btn o">Clone event</span><span class="btn p">Create event</span><i class="mk">1</i></div></div>
+        <div class="tabs"><span class="tab on">All 5</span><span class="tab">Draft 1</span><span class="tab">Live 2</span><span class="tab">Closed 1</span><span class="tab">Results disclosed 1</span><i class="mk">2</i></div>
+        <div class="toolbar"><span class="search">Search events <span>⌕</span></span><span class="btn o sm">Mode ▾</span><span class="btn o sm">Sponsor ▾</span><span class="grow"></span><span class="btn o sm">Export ▾</span></div>
+        <div class="tbl">
+          <table class="t">
+            <thead><tr><th class="sort asc">Event</th><th>Status</th><th>Mode</th><th class="sort">Entries</th><th>Next deadline <i class="mk">3</i></th><th>Completion by</th><th class="sort">Dates</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr><td><b>AI for Civic Problems Challenge</b><div class="sub">Sponsor: PlacementHub</div></td><td><span class="badge s-ok">Live</span></td><td>Individual</td><td class="tnum">6,240 <span class="sub">/ 10,000</span></td><td>M1 · 20 Dec, 23:59<div class="sub">in 11 days</div></td><td>PlacementHub</td><td class="xs">25 Nov to 20 Dec 2026</td><td class="act">⋯</td></tr>
+              <tr><td><b>Business Plan Competition 2026</b><div class="sub">Sponsor: Northwind Capital</div></td><td><span class="badge s-ok">Live</span></td><td>Team, 2 to 4</td><td class="tnum">48 <span class="sub">/ 300</span></td><td><b>M2 · 12 Dec, 18:00</b><div class="sub">in 3 days</div></td><td>Organiser</td><td class="xs">1 Nov to 28 Dec 2026</td><td class="act">⋯</td></tr>
+              <tr><td><b>Green Campus Ideathon</b><div class="sub">Sponsor: Verdant Energy</div></td><td><span class="badge s-warn">Closed for participants</span></td><td>Team, 2 to 3</td><td class="tnum">22 <span class="sub">/ 60</span></td><td>Judging · 14 Dec<div class="sub">last milestone only</div></td><td>Organiser</td><td class="xs">5 Oct to 14 Dec 2026</td><td class="act">⋯</td></tr>
+              <tr class="dim"><td><b>Smart Mobility Hackathon</b><div class="sub">Sponsor: Metro Labs</div></td><td><span class="badge s-pend">Results disclosed</span></td><td>Team, 3 to 5</td><td class="tnum">20 <span class="sub">/ 40</span></td><td>None</td><td>Organiser</td><td class="xs">1 Sep to 30 Nov 2026</td><td class="act">⋯</td></tr>
+              <tr><td><b>Women in Tech Case Study</b><div class="sub">Sponsor: not set</div></td><td><span class="badge s-pend">Draft</span></td><td>Team, 2 to 4</td><td class="tnum">0 <span class="sub">/ 120</span></td><td>Not set</td><td>Organiser</td><td class="xs">Not set</td><td class="act">⋯</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>Showing 5 events</span><span>Sorted by event name</span></div>
+        <div class="popover" style="right:24px;top:300px;width:220px;padding:4px"><div class="xs muted b" style="padding:6px 8px 2px">Row actions <i class="mk">4</i></div><div style="padding:6px 8px">Open event</div><div style="padding:6px 8px">Clone as new draft</div><div style="padding:6px 8px">Export entries</div><div class="hr" style="margin:4px 0"></div><div style="padding:6px 8px" class="muted">Archive (only after results are disclosed)</div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>One primary action per page. "Clone event" reuses an earlier event's milestones, templates and attributes as a new draft. <span class="ref">SaaS</span></span></li>
+    <li><span>Pill tabs follow the five lifecycle stages. "Closed" groups both closure stages. <span class="ref">D09</span></span></li>
+    <li><span>"Next deadline" is the main thing organisers scan for. Times are shown in the event time zone (IST). <span class="ref">SaaS</span></span></li>
+    <li><span>Row menu (⋯). Delete is not offered. Events are archived, never hard-deleted, because they hold submissions and scores.</span></li>
+    <li><span>Columns follow §5.1: mode, capacity (up to 10,000+), completion authority.</span> <span class="ref">§5.1</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-02 -->
+<section class="frame" id="O-02">
+  <div class="frame-title"><span class="id">O-02</span><h2>Event overview</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Activity <span class="cnt">6</span></div><div class="it">Email templates</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it on">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+      <div class="foot"><div class="it">Help</div><div class="it">Open PlacementHub ↗</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › <b>Business Plan Competition 2026</b></span><span class="sp"></span><span class="gsearch">Search <span class="mono">Ctrl K</span></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Business Plan Competition 2026</h1><span class="badge s-ok">Live</span></div><p>Team event, 2 to 4 members · Sponsor Northwind Capital · Faculty: Prof. Meera Nair, Prof. Rahul Bose · Completion by organiser</p></div><div class="row"><span class="btn o">View as participant</span><span class="btn o">Export ▾</span></div></div>
+        <div class="alert warn"><span class="ico">!</span><div class="grow"><b>Milestone 2 deadline in 3 days.</b> Presentation deck &amp; supporting files · Sat 12 Dec 2026, 18:00 IST. Grace period ends Sun 13 Dec, 18:00. 13 of 39 active teams have not started. <i class="mk">1</i></div><span class="btn o sm">Remind 13 teams</span></div>
+        <div class="grid4 mt3">
+          <div class="kpi"><div class="v">39</div><div class="l">Active teams of 48</div></div>
+          <div class="kpi"><div class="v">17</div><div class="l">Submitted Milestone 2</div></div>
+          <div class="kpi"><div class="v">3</div><div class="l">Q&amp;A tickets awaiting you</div></div>
+          <div class="kpi"><div class="v">2</div><div class="l">Overdue teams to decide</div></div>
+        </div>
+        <div class="split mt4">
+          <div>
+            <div class="h3 mb2" style="margin-bottom:8px">Milestones <i class="mk">2</i></div>
+            <div class="stepper">
+              <div class="step done"><div class="bar"></div><div class="n">1 · Business plan brief</div><div class="d">Completed · Go/No-Go published</div></div>
+              <div class="step cur"><div class="bar"></div><div class="n">2 · Presentation deck</div><div class="d">Open · due 12 Dec · Q&amp;A on</div></div>
+              <div class="step"><div class="bar"></div><div class="n">3 · Evaluator Q&amp;A</div><div class="d">Opens 15 Dec · Q&amp;A on</div></div>
+              <div class="step"><div class="bar"></div><div class="n">4 · Final evaluation</div><div class="d">Opens 22 Dec · last</div></div>
+            </div>
+            <div class="h3 mt6" style="margin-bottom:8px">Needs attention <i class="mk">3</i></div>
+            <div class="tbl"><table class="t"><tbody>
+              <tr><td><span class="badge s-red">Overdue</span></td><td>Zero Gravity and Pixel Pioneers missed Milestone 1. Grace period ended 1 Dec, 18:00.</td><td class="right"><span class="btn o sm">Review</span></td></tr>
+              <tr><td><span class="badge s-warn">Request</span></td><td>Urban Loop asked to change topic. Window closes 11 Dec, 18:00.</td><td class="right"><span class="btn o sm">Review</span></td></tr>
+              <tr><td><span class="badge s-warn">Q&amp;A</span></td><td>Q-003 and 2 more tickets are awaiting your reply.</td><td class="right"><span class="btn o sm">Open Q&amp;A</span></td></tr>
+              <tr><td><span class="badge s-pend">Profiles</span></td><td>4 active teams have a member with an incomplete profile. Their submissions are locked.</td><td class="right"><span class="btn o sm">Remind</span></td></tr>
+              <tr><td><span class="badge s-pend">Judges</span></td><td>Sanjay Gupta has not signed in. Credentials sent 8 Dec.</td><td class="right"><span class="btn o sm">Resend</span></td></tr>
+            </tbody></table></div>
+          </div>
+          <div class="col">
+            <div class="card"><div class="h3">Closure stage <i class="mk">4</i></div><div class="xs muted mt1">Stage 2 of 5 · Live</div><div class="progress mt2"><i style="width:40%"></i></div><div class="xs mt2">Next: close for participants after Milestone 3. Planned for 20 Dec, 18:00.</div><span class="btn o sm mt2">Go to closure</span></div>
+            <div class="card"><div class="h3">Recent activity</div>
+              <div class="xs mt2"><b>Neha Iyer</b> replied on Q-003 <span class="muted">· 8 Dec, 09:30</span></div>
+              <div class="xs mt2"><b>Isha Patel</b> submitted Milestone 2 v2 for Nimbus Works <span class="muted">· 8 Dec, 17:02</span></div>
+              <div class="xs mt2"><b>System</b> sent 72-hour deadline reminders to 22 teams <span class="muted">· 9 Dec, 08:00</span></div>
+              <span class="ulink xs mt2" style="display:inline-block">View all activity</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>System event "Upcoming milestone deadline" shown in context. The same event goes to the notifications panel and as email. See <a href="events.html">System events</a>.</span></li>
+    <li><span>Milestones in sequence with first and last flags implied by position. Each step states whether Q&amp;A is on. <span class="ref">§5.3</span></span></li>
+    <li><span>"Needs attention" is a task list, not a dashboard. Each row opens the screen where the action is taken.</span></li>
+    <li><span>Closure progress is visible from the overview so the two-stage closure is never a surprise. <span class="ref">D09</span></span></li>
+    <li><span>KPIs are plain numbers with labels, no decorative containers. Each one links to the filtered table.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-03 -->
+<section class="frame" id="O-03">
+  <div class="frame-title"><span class="id">O-03</span><h2>Event settings</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Activity <span class="cnt">6</span></div><div class="it">Email templates</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it on">Settings</div><div class="it">Milestones</div><div class="it">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Settings</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Event settings</h1><p>Changes apply immediately to the live event. Fields that would change existing entries are locked once the event is live.</p></div></div>
+        <div class="tabs"><span class="tab on">General</span><span class="tab">People</span><span class="tab">Profile attributes</span><span class="tab">Uploads</span><span class="tab">Topics</span><span class="tab">Visibility</span><i class="mk">1</i></div>
+        <div class="grid2">
+          <div>
+            <div class="fld"><span class="lbl">Event name <span class="req">*</span></span><div class="inp">Business Plan Competition 2026</div></div>
+            <div class="fld"><span class="lbl">Participation mode <span class="req">*</span> <i class="mk">2</i></span><div class="seg"><span>Individual</span><span class="on">Team</span></div><div class="help">Locked: the event is live and has 48 teams. Individual entries are single-member teams with the entrant as SPOC.</div></div>
+            <div class="field-row grid2"><div class="fld"><span class="lbl">Team size <span class="req">*</span></span><div class="inp">2 to 4 members</div></div><div class="fld"><span class="lbl">Capacity <span class="req">*</span></span><div class="inp">300 teams</div></div></div>
+            <div class="grid2"><div class="fld"><span class="lbl">Starts <span class="req">*</span></span><div class="inp">1 Nov 2026 <span class="muted">▦</span></div></div><div class="fld"><span class="lbl">Ends <span class="req">*</span></span><div class="inp">28 Dec 2026 <span class="muted">▦</span></div></div></div>
+            <div class="fld"><span class="lbl">Time zone</span><div class="inp">Asia/Kolkata (IST) ▾</div><div class="help">All deadlines are shown in this time zone.</div></div>
+          </div>
+          <div>
+            <div class="fld"><span class="lbl">Completion authority <span class="req">*</span> <i class="mk">3</i></span>
+              <div class="col g2 xs"><span class="row"><span class="rd"></span>Participant / team</span><span class="row"><span class="rd on"></span>Organiser / sponsor</span><span class="row"><span class="rd"></span>PlacementHub</span></div>
+              <div class="help">Who declares the event complete. Closure always runs participants first, then judges and organiser (D09).</div></div>
+            <div class="fld"><span class="lbl">Faculty (1 or more) <i class="mk">4</i></span><div class="inp"><span class="row wrap"><span class="chip">Prof. Meera Nair ×</span><span class="chip">Prof. Rahul Bose ×</span></span><span class="muted">▾</span></div><div class="help">Faculty see the event and Q&amp;A. Evaluation access is set on the People tab.</div></div>
+            <div class="fld"><span class="lbl">Sponsor</span><div class="inp">Northwind Capital ▾</div><div class="help">From the PlacementHub employer directory.</div></div>
+            <div class="fld"><span class="lbl">Grace period after a missed deadline <i class="mk">5</i></span><div class="inp dis">1 day</div><div class="help">Set by platform policy (D06). After the grace period, the organiser decides whether to close a team's participation.</div></div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="h3">Profile attributes <i class="mk">6</i></div><div class="xs muted mt1">Shown on the Profile attributes tab. Every member must complete all mandatory attributes before the team can submit.</div>
+        <div class="tbl mt2"><table class="t">
+          <thead><tr><th>Attribute</th><th>Source</th><th>Mandatory</th><th>Visible to judges</th></tr></thead>
+          <tbody>
+            <tr><td>Full name</td><td class="xs">PlacementHub</td><td><span class="sw on dis"></span> <span class="xs muted">always</span></td><td><span class="sw on"></span></td></tr>
+            <tr><td>Email address</td><td class="xs">PlacementHub</td><td><span class="sw on dis"></span> <span class="xs muted">always</span></td><td><span class="sw"></span></td></tr>
+            <tr><td>College, branch, batch year</td><td class="xs">PlacementHub</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td></tr>
+            <tr><td>Roll number</td><td class="xs">Competition profile</td><td><span class="sw on"></span></td><td><span class="sw"></span></td></tr>
+            <tr><td>Phone number</td><td class="xs">Competition profile</td><td><span class="sw on"></span></td><td><span class="sw"></span></td></tr>
+            <tr><td>LinkedIn URL, GitHub / portfolio URL</td><td class="xs">Competition profile</td><td><span class="sw"></span> <span class="xs muted">optional</span></td><td><span class="sw on"></span></td></tr>
+            <tr><td>Short bio, skills</td><td class="xs">PlacementHub + competition</td><td><span class="sw"></span> <span class="xs muted">optional</span></td><td><span class="sw on"></span></td></tr>
+          </tbody></table></div>
+        <div class="hr"></div>
+        <div class="h3">Upload limits <i class="mk">7</i></div>
+        <div class="grid4 mt2">
+          <div class="fld"><span class="lbl">Max file size</span><div class="inp">25 MB</div></div>
+          <div class="fld"><span class="lbl">Files per submission</span><div class="inp">10</div></div>
+          <div class="fld"><span class="lbl">Links per submission</span><div class="inp">10</div></div>
+          <div class="fld"><span class="lbl">Allowed formats</span><div class="inp">Any format ▾</div></div>
+        </div>
+        <div class="help">Stored on AWS S3. Limits are applied in the upload screen and must also be checked by the server (see SaaS review).</div>
+        <div class="row between mt3" style="border-top:1px solid hsl(var(--border));padding-top:10px"><span class="xs muted">Unsaved changes: 1</span><span class="row"><span class="btn o">Discard</span><span class="btn p">Save changes</span></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>One settings page per event, split into pill tabs. Content of all tabs is drawn on this frame for review.</span></li>
+    <li><span>Mode locks once entries exist, to avoid breaking teams. <span class="ref">§5.1</span></span></li>
+    <li><span>Completion authority from §5.1. How it combines with the two-stage closure needs a decision. See Open questions. <span class="ref">§5.1</span> <span class="ref">D09</span></span></li>
+    <li><span>Faculty association 1..N as a multi-select with chips. <span class="ref">§5.1</span></span></li>
+    <li><span>Grace period is 1 day and read-only here. <span class="ref">D06</span></span></li>
+    <li><span>Each profile attribute has a Mandatory switch. Name and email are always mandatory. The "Visible to judges" column is a privacy control added by the SaaS review. <span class="ref">D07</span> <span class="ref">SaaS</span></span></li>
+    <li><span>Any format: documents, spreadsheets, PDF, PowerPoint and others. Numeric limits are placeholders for sign-off. <span class="ref">D08</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-04 -->
+<section class="frame" id="O-04">
+  <div class="frame-title"><span class="id">O-04</span><h2>Milestones</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Activity <span class="cnt">6</span></div><div class="it">Email templates</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it on">Milestones</div><div class="it">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Milestones</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Milestones</h1><p>Milestones run in sequence. Milestone N+1 cannot be completed before milestone N.</p></div><span class="btn p">Add milestone</span></div>
+        <div class="tbl"><table class="t">
+          <thead><tr><th>Seq <i class="mk">1</i></th><th>Milestone</th><th>Flags</th><th>Window</th><th>Q&amp;A <i class="mk">2</i></th><th>Uploads by <i class="mk">3</i></th><th>Accepts</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">1</td><td><b>Business plan brief</b><div class="sub">Change topic available before freeze</div></td><td><span class="tag">First</span> <span class="tag">Go / No-Go</span></td><td class="xs">1 Nov to 30 Nov, 18:00<div class="sub">Grace to 1 Dec, 18:00</div></td><td><span class="badge s-pend">Off</span></td><td class="xs">Team SPOC</td><td class="xs">Files, links, text</td><td><span class="badge s-pend">Completed</span></td><td class="act">✎ ⋯</td></tr>
+            <tr class="sel"><td class="mono">2</td><td><b>Presentation deck &amp; supporting files</b><div class="sub">Delay triggers disqualification</div></td><td class="xs muted">None</td><td class="xs"><b>1 Dec to 12 Dec, 18:00</b><div class="sub">Grace to 13 Dec, 18:00</div></td><td><span class="badge s-ok">On</span></td><td class="xs">Team SPOC; Judges (review docs)</td><td class="xs">Files, links, text</td><td><span class="badge s-ok">Open</span></td><td class="act">✎ ⋯</td></tr>
+            <tr><td class="mono">3</td><td><b>Evaluator Q&amp;A</b><div class="sub">Tickets between evaluators and teams</div></td><td class="xs muted">None</td><td class="xs">15 Dec to 20 Dec, 18:00<div class="sub">Grace to 21 Dec, 18:00</div></td><td><span class="badge s-ok">On</span></td><td class="xs">Team SPOC</td><td class="xs">Text</td><td><span class="badge s-pend">Upcoming</span></td><td class="act">✎ ⋯</td></tr>
+            <tr><td class="mono">4</td><td><b>Final evaluation &amp; sign-off</b><div class="sub">Judges and organiser only</div></td><td><span class="tag">Last</span></td><td class="xs">22 Dec to 28 Dec, 18:00</td><td><span class="badge s-pend">Off</span></td><td class="xs">Judges; Organiser</td><td class="xs">Files, text</td><td><span class="badge s-pend">Upcoming</span></td><td class="act">✎ ⋯</td></tr>
+          </tbody></table></div>
+        <div class="tfoot"><span>Showing 4 milestones</span><span>Drag to reorder is disabled after the first milestone opens</span></div>
+        <div class="alert info mt3"><span class="ico">i</span><div><b>Rules applied to every milestone.</b> If a team misses a deadline, it gets a 1 day grace period. After that the team is marked Overdue and the organiser can close its participation. A No-Go result on an elimination milestone removes the team from later milestones. <i class="mk">4</i></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Sequence number, is_first and is_last are explicit. Exactly one first and one last are required before publishing. <span class="ref">§5.3</span></span></li>
+    <li><span><b>Q&amp;A is a milestone attribute.</b> When it is off, there are no questions and answers for that milestone. It shows as On or Off here and in every place milestones appear.</span></li>
+    <li><span>Per-milestone upload roles and deliverable types. <span class="ref">§5.3</span></span></li>
+    <li><span>Grace period of 1 day, then the organiser can close participation. Grace end is shown per milestone. <span class="ref">D06</span></span></li>
+    <li><span>Row actions: Edit (✎) opens O-05. More (⋯) has Duplicate and Delete. Delete is only possible while the milestone has no submissions.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-05 -->
+<section class="frame" id="O-05">
+  <div class="frame-title"><span class="id">O-05</span><h2>Edit milestone (side sheet)</h2><span class="who">Organiser · Milestone 2</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Milestones</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Milestones</b></span></div>
+      <div class="ct"><div class="sk" style="width:40%"></div><div class="sk mt3" style="width:80%"></div><div class="sk mt3" style="width:70%"></div></div>
+    </div>
+    <div class="overlay right">
+      <div class="sheet" role="dialog" aria-label="Edit milestone 2">
+        <div class="sh"><div><div class="h3">Edit milestone 2</div><div class="xs muted">Presentation deck &amp; supporting files · Open</div></div><span class="btn ic" aria-label="Close">×</span></div>
+        <div class="sbd">
+          <div class="fld"><span class="lbl">Name <span class="req">*</span></span><div class="inp">Presentation deck &amp; supporting files</div></div>
+          <div class="grid2"><div class="fld"><span class="lbl">Opens <span class="req">*</span></span><div class="inp dis">1 Dec 2026, 09:00</div></div><div class="fld"><span class="lbl">Deadline <span class="req">*</span></span><div class="inp">12 Dec 2026, 18:00 ▦</div></div></div>
+          <div class="help" style="margin-top:-8px;margin-bottom:12px">Grace period ends 13 Dec 2026, 18:00 (1 day).</div>
+          <div class="fld row between"><span><span class="lbl" style="margin:0">Questions and answers <i class="mk">1</i></span><span class="help">Allows the organiser to open Q&amp;A tickets for teams in this milestone.</span></span><span class="sw on"></span></div>
+          <div class="fld row between"><span><span class="lbl" style="margin:0">Go / No-Go elimination</span><span class="help">A No-Go removes the team from later milestones.</span></span><span class="sw"></span></div>
+          <div class="fld row between"><span><span class="lbl" style="margin:0">Mandatory milestone</span><span class="help">Missing it makes the team Overdue after the grace period.</span></span><span class="sw on"></span></div>
+          <div class="fld"><span class="lbl">Who can upload <i class="mk">2</i></span><div class="col g2 xs"><span class="row"><span class="cb on"></span>Team SPOC</span><span class="row"><span class="cb on"></span>Judges (review documents)</span><span class="row"><span class="cb"></span>Organiser</span></div></div>
+          <div class="fld"><span class="lbl">Accepts</span><div class="col g2 xs"><span class="row"><span class="cb on"></span>Files (any format, multiple)</span><span class="row"><span class="cb on"></span>Links (multiple)</span><span class="row"><span class="cb on"></span>Text response</span><span class="row"><span class="cb"></span>Checkpoint only (nothing to upload)</span></div></div>
+          <div class="fld"><span class="lbl">Instructions for teams</span><div class="inp ta">Upload the final deck (PPT or PDF) and any supporting spreadsheets. Add links to demos or shared documents.</div></div>
+        </div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn p">Save milestone</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>The Q&amp;A switch is the single control for Q&amp;A. Turning it off on a milestone that already has tickets asks for confirmation. Existing tickets become read-only, they are not deleted.</span></li>
+    <li><span>Upload roles per milestone. <span class="ref">§5.3</span></span></li>
+    <li><span>Side sheet keeps the milestone list in context. The opening date is locked because the milestone is already open.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-06 -->
+<section class="frame" id="O-06">
+  <div class="frame-title"><span class="id">O-06</span><h2>Teams</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Activity <span class="cnt">6</span></div><div class="it">Email templates</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it on">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Teams</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Teams</h1><p>48 teams registered. Teams and members are unique to this event: a participant can belong to only one team.</p></div><span class="btn o">Export ▾</span></div>
+        <div class="tabs"><span class="tab on">All 48</span><span class="tab">Active 39</span><span class="tab">Overdue 2</span><span class="tab">Closed (delay) 1</span><span class="tab">Eliminated 6</span><span class="tab">Profile incomplete 4</span><span class="tab">Topic requests 1</span><i class="mk">1</i></div>
+        <div class="toolbar"><span class="search">Search team, SPOC or topic <span>⌕</span></span><span class="btn o sm">Milestone 2: Not started ▾</span><span class="btn o sm">Status ▾</span><span class="grow"></span><span class="btn o sm">Columns ▾</span></div>
+        <div class="row wrap" style="margin-bottom:8px"><span class="chip">Milestone 2: Not started ×</span><span class="ulink xs">Clear filters</span></div>
+        <div class="tbl">
+          <div class="bulk"><b>3 selected</b><span class="ulink">Select all 13 matching</span><span class="grow"></span><span class="btn o sm">Send reminder</span><span class="btn o sm">Message SPOCs</span><span class="btn o sm">Export selected</span><span class="btn dg sm">Close participation</span><i class="mk">2</i></div>
+          <table class="t">
+            <thead><tr><th><span class="cb ind" aria-label="Some rows selected"></span></th><th class="sort asc">Team</th><th>SPOC</th><th>Members</th><th>Profiles <i class="mk">3</i></th><th>Topic</th><th>M1</th><th>M2</th><th>Status</th><th class="sort">Last active</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr class="sel"><td><span class="cb on"></span></td><td><b>Cobalt Crew</b></td><td>Farhan Khan</td><td class="tnum">3</td><td><span class="badge s-ok">3 of 3</span></td><td class="xs">Skill-passport for gig workers</td><td><span class="badge s-ok">Go</span></td><td><span class="badge s-pend">Not started</span></td><td><span class="badge s-ok">Active</span></td><td class="xs">2 days ago</td><td class="act">👁 ⋯</td></tr>
+              <tr class="sel"><td><span class="cb on"></span></td><td><b>Ember Stack</b></td><td>Tanvi Rao</td><td class="tnum">4</td><td><span class="badge s-warn">3 of 4</span></td><td class="xs">Campus food-waste marketplace</td><td><span class="badge s-ok">Go</span></td><td><span class="badge s-pend">Not started</span></td><td><span class="badge s-ok">Active</span></td><td class="xs">4 days ago</td><td class="act">👁 ⋯</td></tr>
+              <tr class="sel"><td><span class="cb on"></span></td><td><b>Lotus Logic</b></td><td>Manav Shetty</td><td class="tnum">2</td><td><span class="badge s-ok">2 of 2</span></td><td class="xs">Water-tanker demand pooling</td><td><span class="badge s-ok">Go</span></td><td><span class="badge s-pend">Not started</span></td><td><span class="badge s-ok">Active</span></td><td class="xs">6 days ago</td><td class="act">👁 ⋯</td></tr>
+              <tr><td><span class="cb"></span></td><td><b>Mango Metrics</b></td><td>Riya Menon</td><td class="tnum">3</td><td><span class="badge s-ok">3 of 3</span></td><td class="xs">Tele-physio for senior citizens</td><td><span class="badge s-ok">Go</span></td><td><span class="badge s-pend">Not started</span></td><td><span class="badge s-ok">Active</span></td><td class="xs">1 day ago</td><td class="act">👁 ⋯</td></tr>
+              <tr><td><span class="cb"></span></td><td><b>Urban Loop</b><div class="sub">Topic change requested</div></td><td>Dev Kapoor</td><td class="tnum">3</td><td><span class="badge s-ok">3 of 3</span></td><td class="xs">Hyperlocal solar micro-leasing</td><td><span class="badge s-ok">Go</span></td><td><span class="badge s-pend">Not started</span></td><td><span class="badge s-ok">Active</span></td><td class="xs">Yesterday</td><td class="act">👁 ⋯</td></tr>
+              <tr><td colspan="11" class="xs muted">… 8 more matching rows load as you scroll</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>Showing 5 of 13 teams (filtered from 48)</span><span>Sorted by team name</span></div>
+        <div class="h3 mt4">Same table, Overdue tab <i class="mk">4</i></div>
+        <div class="tbl mt2"><table class="t">
+          <thead><tr><th>Team</th><th>Missed</th><th>Deadline</th><th>Grace ended</th><th>Status</th><th class="right">Decision</th></tr></thead>
+          <tbody>
+            <tr><td><b>Zero Gravity</b></td><td>Milestone 1</td><td class="xs">30 Nov, 18:00</td><td class="xs">1 Dec, 18:00</td><td><span class="badge s-red">Overdue</span></td><td class="right"><span class="btn o sm">Keep open</span> <span class="btn dg sm">Close participation</span></td></tr>
+            <tr><td><b>Pixel Pioneers</b></td><td>Milestone 1</td><td class="xs">30 Nov, 18:00</td><td class="xs">1 Dec, 18:00</td><td><span class="badge s-red">Overdue</span></td><td class="right"><span class="btn o sm">Keep open</span> <span class="btn dg sm">Close participation</span></td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Status tabs cover all team states: Active, Overdue (grace ended, waiting for organiser), Closed for delay, Eliminated by No-Go. <span class="ref">§5.3</span> <span class="ref">D06</span></span></li>
+    <li><span>Bulk bar appears when rows are selected, with "select all matching". Close participation is the destructive bulk action and asks for a reason and confirmation (O-07).</span></li>
+    <li><span>Profile completeness per team, for example "3 of 4" members complete. An incomplete team cannot submit. <span class="ref">§5.2</span> <span class="ref">D07</span></span></li>
+    <li><span>Overdue teams need an explicit organiser decision. Nothing closes automatically. <span class="ref">D06</span></span></li>
+    <li><span>At 10,000 entries the table loads more rows on scroll, with search and filters run on the server. <span class="ref">SaaS</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-07 -->
+<section class="frame" id="O-07">
+  <div class="frame-title"><span class="id">O-07</span><h2>Close participation for delay (dialog)</h2><span class="who">Organiser · Teams, Overdue tab</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Teams</div></aside>
+    <div class="mn"><div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Teams</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:85%"></div><div class="sk mt3" style="width:88%"></div></div></div>
+    <div class="overlay">
+      <div class="dialog" role="alertdialog" aria-label="Close participation for Zero Gravity">
+        <h3>Close participation for Zero Gravity?</h3>
+        <p class="xs muted">The team missed Milestone 1 (deadline 30 Nov, 18:00). The 1 day grace period ended on 1 Dec, 18:00.</p>
+        <div class="alert red mt3 xs"><span class="ico">!</span><div>The team's 3 members will lose the ability to submit and reply. They keep read-only access to what they already submitted. All members are notified by email.</div></div>
+        <div class="fld mt3"><span class="lbl">Reason <span class="req">*</span></span><div class="inp">Missed Milestone 1 and grace period ▾</div></div>
+        <div class="fld"><span class="lbl">Note to the team (optional)</span><div class="inp ta ph-t">Shown in the email and on the team's event page</div></div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn d">Close participation</span></div>
+      </div>
+    </div>
+    <div class="toast">Participation closed for Zero Gravity <u>Undo</u> <i class="mk">3</i></div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>The organiser decides to close participation when a team is delayed. <span class="ref">D06</span></span></li>
+    <li><span>The dialog states the impact and who is notified. Focus starts on Cancel because this is destructive.</span></li>
+    <li><span>Success toast with Undo for a few seconds. After that the organiser can reopen from the team page. Logged in the audit trail. <span class="ref">SaaS</span></span></li>
+    <li><span>Triggers the "Delay disqualification" email. <span class="ref">§5.6</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-08 -->
+<section class="frame" id="O-08">
+  <div class="frame-title"><span class="id">O-08</span><h2>Team detail and topic change</h2><span class="who">Organiser or sponsor · Urban Loop</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it on">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › Teams › <b>Urban Loop</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Urban Loop</h1><span class="badge s-ok">Active</span></div><p>SPOC Dev Kapoor · 3 members · Registered 3 Nov 2026</p></div><div class="row"><span class="btn o">Message team</span><span class="btn o">More ▾</span></div></div>
+        <div class="alert warn"><span class="ico">!</span><div class="grow"><b>Topic change requested.</b> One change is allowed per team. Requested by Dev Kapoor on 8 Dec, 14:10. Topic changes close on 11 Dec, 18:00. <i class="mk">1</i></div></div>
+        <div class="grid2 mt3">
+          <div class="card"><div class="xs muted">Current topic</div><div class="m mt1">Hyperlocal solar micro-leasing</div></div>
+          <div class="card"><div class="xs muted">Requested topic</div><div class="m mt1">Last-mile EV charging for apartment complexes</div><div class="xs muted mt1">Reason: "Pilot partner moved to EV charging. Our M1 brief already covers this as phase 2."</div></div>
+        </div>
+        <div class="row mt3"><span class="btn o">Decline request</span><span class="btn p">Apply topic change</span><span class="xs muted">You are applying as organiser. The sponsor Northwind Capital can also apply it. <i class="mk">2</i></span></div>
+        <div class="tabs mt4"><span class="tab on">Members</span><span class="tab">Submissions</span><span class="tab">Q&amp;A</span><span class="tab">Evaluation</span><span class="tab">Topic history</span></div>
+        <div class="tbl"><table class="t"><thead><tr><th>Member</th><th>Role</th><th>Profile</th><th>Missing</th><th>Joined</th></tr></thead><tbody>
+          <tr><td><span class="row"><span class="av sm">DK</span>Dev Kapoor</span></td><td>Team Leader (SPOC)</td><td><span class="badge s-ok">Complete</span></td><td class="xs muted">None</td><td class="xs">3 Nov</td></tr>
+          <tr><td><span class="row"><span class="av sm">SB</span>Simran Bhat</span></td><td>Member</td><td><span class="badge s-ok">Complete</span></td><td class="xs muted">None</td><td class="xs">3 Nov</td></tr>
+          <tr><td><span class="row"><span class="av sm">OD</span>Omkar Das</span></td><td>Member</td><td><span class="badge s-ok">Complete</span></td><td class="xs muted">None</td><td class="xs">4 Nov</td></tr>
+        </tbody></table></div>
+        <div class="h3 mt4">Topic history <i class="mk">3</i></div>
+        <div class="tbl mt2"><table class="t"><thead><tr><th>When</th><th>Previous topic</th><th>New topic</th><th>Requested by</th><th>Applied by</th></tr></thead><tbody>
+          <tr><td class="xs">3 Nov, 11:20</td><td class="xs muted">None</td><td class="xs">Hyperlocal solar micro-leasing</td><td class="xs">Dev Kapoor</td><td class="xs">Initial topic</td></tr>
+          <tr><td class="xs">8 Dec, 14:10</td><td class="xs">Hyperlocal solar micro-leasing</td><td class="xs">Last-mile EV charging for apartment complexes</td><td class="xs">Dev Kapoor</td><td class="xs"><span class="badge s-warn">Pending</span></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>The team requests and the organiser or sponsor applies the change. It can be applied one time only. After it is applied, the request option disappears for the team. <span class="ref">D04</span></span></li>
+    <li><span>Requires a sponsor role with event-scoped access. The sponsor is not in the v0.2 roles table. See review.</span></li>
+    <li><span>Audit trail with previous topic, new topic, who requested, who applied and when. <span class="ref">§5.2</span></span></li>
+    <li><span>Members tab shows profile completeness for each member. <span class="ref">§5.2</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-09 -->
+<section class="frame" id="O-09">
+  <div class="frame-title"><span class="id">O-09</span><h2>Q&amp;A tickets</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it">Teams</div><div class="it on">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Q&amp;A</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Questions and answers</h1><p>Only the organiser opens tickets. Any team member can reply. Q&amp;A is available on milestones 2 and 3.</p></div><span class="btn p">New ticket</span></div>
+        <div class="tabs"><span class="tab on">M2 · Presentation deck 6</span><span class="tab">M3 · Evaluator Q&amp;A 0</span><i class="mk">1</i></div>
+        <div class="toolbar"><span class="search">Search tickets or teams <span>⌕</span></span><span class="btn o sm">Status ▾</span><span class="btn o sm">Team ▾</span><span class="grow"></span><span class="btn o sm">Expand all</span><span class="btn o sm">Export ▾</span></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">−</span><span class="mono xs">Q-003</span><span class="grow m">Unit economics for the pilot city</span><span class="xs muted">Quantum Ledger · linked to v1</span><span class="badge s-warn">Awaiting organiser</span></div>
+          <div class="tkt-b"><div class="thread">
+            <div class="msg l"><div class="w">Kavita Menon · Organiser · 7 Dec, 10:15</div>What is the expected cost to acquire one MSME customer in the pilot city, and when do you expect to break even?</div>
+            <div class="msg r"><div class="w">Rohan Sharma · SPOC · 7 Dec, 18:02</div>We estimate INR 2,400 per customer with break-even in month 14. The detailed sheet is in the appendix.</div>
+            <div class="msg r"><div class="w">Neha Iyer · Member · 8 Dec, 09:30 <i class="mk">2</i></div>Adding to Rohan: the estimate assumes two field agents per 500 customers.</div>
+          </div>
+          <div class="fld mt3"><span class="lbl">Reply</span><div class="inp ta ph-t">Write a reply to Quantum Ledger</div></div>
+          <div class="row between"><span class="row"><span class="btn o sm">Attach file</span><span class="btn o sm">Mark resolved</span></span><span class="btn p sm">Send reply</span></div></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-006</span><span class="grow m">Team size on slide 3 does not match registration</span><span class="xs muted">Riverbend</span><span class="badge s-fail">Reopened</span></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-005</span><span class="grow m">Competitor list looks incomplete</span><span class="xs muted">Lattice</span><span class="badge s-pend">Open</span></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-004</span><span class="grow m">Confirm pilot partner letter</span><span class="xs muted">Quantum Ledger</span><span class="badge s-warn">Awaiting team</span></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-001</span><span class="grow m">Clarify revenue assumptions on slide 7</span><span class="xs muted">Urban Loop</span><span class="badge s-warn">Awaiting team</span></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-002</span><span class="grow m">Source for market size figure</span><span class="xs muted">Nimbus Works</span><span class="badge s-ok">Resolved</span></div></div>
+        <div class="tfoot"><span>Showing 6 tickets · sorted by last activity</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Tabs list only milestones where the Q&amp;A attribute is on. Milestones 1 and 4 have Q&amp;A off, so they do not appear. <span class="ref">D05</span></span></li>
+    <li><span>Any team member can reply. Each message shows the author's name and role. <span class="ref">D03</span></span></li>
+    <li><span>One linear thread per ticket. Organiser on the left, team on the right. Expand and collapse with + and −. <span class="ref">§5.4</span></span></li>
+    <li><span>Statuses: Open, Awaiting team, Awaiting organiser, Resolved, Reopened. <span class="ref">§5.4</span></span></li>
+    <li><span>v0.2 says "organiser or evaluator" raises tickets. D05 narrows this to the organiser. Judges cannot open tickets in this wireframe. Confirm.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-10 -->
+<section class="frame" id="O-10">
+  <div class="frame-title"><span class="id">O-10</span><h2>New ticket (dialog)</h2><span class="who">Organiser only</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Q&amp;A <span class="cnt">3</span></div></aside>
+    <div class="mn"><div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Q&amp;A</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:90%"></div></div></div>
+    <div class="overlay">
+      <div class="dialog" style="max-width:520px" role="dialog" aria-label="New ticket">
+        <h3>New ticket</h3><p class="xs muted">The team is notified by email and in the app. Any member can reply.</p>
+        <div class="fld mt3"><span class="lbl">Milestone <span class="req">*</span> <i class="mk">1</i></span><div class="inp">M2 · Presentation deck &amp; supporting files ▾</div>
+          <div class="card mt1" style="padding:4px;font-size:12.5px"><div style="padding:5px 8px;background:hsl(var(--accent));border-radius:4px">M2 · Presentation deck &amp; supporting files</div><div style="padding:5px 8px">M3 · Evaluator Q&amp;A</div><div style="padding:5px 8px" class="muted">M1 · Business plan brief · Q&amp;A off</div><div style="padding:5px 8px" class="muted">M4 · Final evaluation · Q&amp;A off</div></div></div>
+        <div class="grid2"><div class="fld"><span class="lbl">Team <span class="req">*</span></span><div class="inp">Quantum Ledger ▾</div></div><div class="fld"><span class="lbl">Link to version</span><div class="inp">v1 · submitted 6 Dec ▾</div></div></div>
+        <div class="fld"><span class="lbl">Subject <span class="req">*</span></span><div class="inp">Confirm pilot partner letter</div></div>
+        <div class="fld"><span class="lbl">Question <span class="req">*</span></span><div class="inp ta">Slide 11 mentions a pilot partner. Can you upload the signed letter of intent, or confirm that it is still in discussion?</div></div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn p">Create ticket</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Milestones with Q&amp;A off are shown greyed out and cannot be picked, with the reason. <span class="ref">D05</span></span></li>
+    <li><span>Ticket IDs (Q-004) are given by the system when the ticket is created. <span class="ref">§5.4</span></span></li>
+    <li><span>Optional link to a specific submission version. <span class="ref">§5.4</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-11 -->
+<section class="frame" id="O-11">
+  <div class="frame-title"><span class="id">O-11</span><h2>Milestone detail with the Q&amp;A attribute off</h2><span class="who">Organiser · Business Plan Competition 2026 · Milestone 1</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it on">Milestones</div><div class="it">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › Milestones › <b>1 · Business plan brief</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>1 · Business plan brief</h1><span class="badge s-pend">Completed</span></div><p>First milestone · Go / No-Go · 1 Nov to 30 Nov 2026, 18:00 IST</p></div><span class="btn o">Edit milestone</span></div>
+        <div class="tabs"><span class="tab">Submissions 45</span><span class="tab">Evaluation</span><span class="tab on">Q&amp;A</span><span class="tab">Settings</span></div>
+        <div class="tbl"><div class="empty"><div class="ei">?</div><div class="h3">Q&amp;A is off for this milestone</div><p>There are no questions and answers for Business plan brief. Turn on the Q&amp;A attribute in the milestone settings to open tickets for teams.</p><span class="row" style="justify-content:center"><span class="btn o">Edit milestone</span><span class="btn p dis" aria-disabled="true">New ticket</span></span><div class="xs muted mt2">Tooltip on New ticket: "Q&amp;A is off for this milestone."</div></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Q&amp;A is controlled by the milestone attribute. If it is off, there are no questions and answers for that milestone. The page explains why and links to the setting.</span></li>
+    <li><span>The disabled New ticket button gives the reason on hover and focus, the same as every restricted action.</span></li>
+    <li><span>Participants never see Q&amp;A for this milestone. If every milestone in an event has Q&amp;A off, the Q&amp;A item is removed from navigation for everyone.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-12 -->
+<section class="frame" id="O-12">
+  <div class="frame-title"><span class="id">O-12</span><h2>Evaluation and Go / No-Go results</h2><span class="who">Organiser · Milestone 1 (elimination)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it">Teams</div><div class="it">Q&amp;A <span class="cnt">3</span></div><div class="it on">Evaluation</div><div class="it">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Evaluation</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Evaluation</h1><p>Each judge scores independently. You see all judge inputs. Teams only see what is marked external, after you publish.</p></div><span class="btn p">Publish results to teams</span></div>
+        <div class="tabs"><span class="tab on">M1 · Business plan brief</span><span class="tab">M2 · Presentation deck</span><span class="tab">M3</span><span class="tab">M4</span></div>
+        <div class="row wrap xs"><span>Judges: Dr. Arvind Kulkarni, Priya Deshmukh, Sanjay Gupta</span><span class="muted">·</span><span>45 of 45 entries fully evaluated</span><span class="muted">·</span><span>Results published 1 Dec, 09:30</span></div>
+        <div class="tbl mt3"><table class="t">
+          <thead><tr><th class="sort">Team</th><th class="sort">Avg score</th><th>Kulkarni</th><th>Deshmukh</th><th>Gupta</th><th>Judge recommendations <i class="mk">1</i></th><th>Decision <i class="mk">2</i></th><th>Documents</th></tr></thead>
+          <tbody>
+            <tr><td><b>Quantum Ledger</b></td><td class="tnum">8.2</td><td class="tnum">8.5</td><td class="tnum">8.0</td><td class="tnum">8.1</td><td class="xs">3 Go</td><td><span class="badge s-ok">Go</span></td><td class="xs">4 files</td></tr>
+            <tr><td><b>Nimbus Works</b></td><td class="tnum">7.6</td><td class="tnum">7.0</td><td class="tnum">8.0</td><td class="tnum">7.8</td><td class="xs">3 Go</td><td><span class="badge s-ok">Go</span></td><td class="xs">3 files</td></tr>
+            <tr><td><b>Riverbend</b></td><td class="tnum">6.1</td><td class="tnum">5.5</td><td class="tnum">6.5</td><td class="tnum">6.3</td><td class="xs">2 Go, 1 No-Go</td><td><span class="badge s-ok">Go</span></td><td class="xs">3 files</td></tr>
+            <tr><td><b>Kite Runners</b></td><td class="tnum">4.3</td><td class="tnum">4.0</td><td class="tnum">4.5</td><td class="tnum">4.4</td><td class="xs">3 No-Go</td><td><span class="badge s-fail">No-Go</span></td><td class="xs">3 files</td></tr>
+            <tr><td colspan="8" class="xs muted">… 41 more rows</td></tr>
+          </tbody></table></div>
+        <div class="tfoot"><span>Showing 4 of 45 teams evaluated · 3 teams did not submit Milestone 1</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Judges recommend Go or No-Go. The organiser records the decision. Disagreements are visible at a glance. <span class="ref">§5.5</span></span></li>
+    <li><span>A No-Go removes the team from Milestone 2 onward. <span class="ref">§5.3</span></span></li>
+    <li><span>"Publish results to teams" triggers the Go/No-Go result email and in-app event. External feedback becomes visible to the team at that moment. <span class="ref">§5.5</span> <span class="ref">§5.6</span></span></li>
+    <li><span>Internal feedback is never shown to teams. <span class="ref">§5.5</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-13 -->
+<section class="frame" id="O-13">
+  <div class="frame-title"><span class="id">O-13</span><h2>Closure</h2><span class="who">Organiser · Green Campus Ideathon (closed for participants)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Green Campus Ideathon</div>
+      <div class="it">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it">Teams</div><div class="it">Evaluation</div><div class="it on">Closure</div>
+    </aside>
+    <div class="mn">
+      <div class="banner warn"><b>Closed for participants</b> since 8 Dec, 18:05. Judges and organiser can add inputs to the last milestone only.</div>
+      <div class="hd"><span class="crumb">Events › Green Campus Ideathon › <b>Closure</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Closure</h1><p>Closure runs in order. Participants are closed first, then judges and organiser. Results are disclosed last, by the organiser.</p></div></div>
+        <div class="lc"><div class="done"><b>1. Draft</b>Done</div><div class="done"><b>2. Live</b>5 Oct to 8 Dec</div><div class="on"><b>3. Closed for participants</b>8 Dec, 18:05 by Kavita Menon</div><div><b>4. Closed for judges &amp; organiser</b>Not yet</div><div><b>5. Results disclosed</b>Not yet</div></div>
+        <div class="grid2 mt4">
+          <div class="card"><div class="h3">Stage 3 · Closed for participants <i class="mk">1</i></div>
+            <div class="xs mt2">Participants cannot submit, change topic or reply. They can still open the portal and view their own work.</div>
+            <div class="xs mt2 muted">Closure notes: "All teams submitted their pitch. Judging continues until 14 Dec."</div></div>
+          <div class="card"><div class="h3">Stage 4 · Close for judges &amp; organiser <i class="mk">2</i></div>
+            <div class="xs mt2">Checklist before closing:</div>
+            <div class="col g2 xs mt2"><span class="row"><span class="cb on"></span>All 20 eligible entries have 3 of 3 judge inputs</span><span class="row"><span class="cb"></span>Final decision recorded for 18 of 20 entries</span><span class="row"><span class="cb on"></span>No open Q&amp;A tickets</span></div>
+            <div class="row mt3"><span class="btn p dis" aria-disabled="true">Close evaluation</span><span class="xs muted">Record the 2 missing decisions first.</span></div></div>
+        </div>
+        <div class="card mt3 muted"><div class="h3">Stage 5 · Disclose results <i class="mk">3</i></div><div class="xs mt2">Available after evaluation is closed. Releases results and external feedback to participants and faculty, and sends the event completion notice. This cannot be undone.</div><span class="btn o dis mt2" aria-disabled="true">Disclose results</span></div>
+        <div class="alert info mt3 xs"><span class="ico">i</span><div><b>After closure the portal stays open.</b> Students, judges and faculty can sign in and view the event, read-only. <i class="mk">4</i></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Stage 3, participant closure, always comes first. <span class="ref">D09</span></span></li>
+    <li><span>While stage 3 is active, judges and organiser can only add inputs for the last milestone. A checklist prevents closing evaluation with gaps. <span class="ref">D09</span></span></li>
+    <li><span>Disclosure is done by the organiser and is a separate, irreversible step. <span class="ref">D09</span></span></li>
+    <li><span>The portal stays visitable after closure for students, judges and faculty. <span class="ref">D09</span></span></li>
+    <li><span>Who can reopen a closed stage is not decided yet. See Open questions.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-14 -->
+<section class="frame" id="O-14">
+  <div class="frame-title"><span class="id">O-14</span><h2>Close for participants: confirm</h2><span class="who">Organiser · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Closure</div></aside>
+    <div class="mn"><div class="hd"><span class="crumb">Events › Business Plan Competition 2026 › <b>Closure</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:60%"></div></div></div>
+    <div class="overlay">
+      <div class="dialog" style="max-width:500px" role="alertdialog" aria-label="Close Business Plan Competition 2026 for participants">
+        <h3>Close Business Plan Competition 2026 for participants?</h3>
+        <p class="xs muted">This is stage 3 of 5. You can still add inputs to the last milestone afterwards.</p>
+        <div class="tbl mt3"><table class="t"><tbody>
+          <tr><td class="xs">Active teams who lose submit and reply</td><td class="right tnum b">39</td></tr>
+          <tr><td class="xs">Drafts that will not be submitted</td><td class="right tnum b">4</td></tr>
+          <tr><td class="xs">Open Q&amp;A tickets that become read-only</td><td class="right tnum b">3</td></tr>
+          <tr><td class="xs">Members notified by email and in the app</td><td class="right tnum b">121</td></tr>
+        </tbody></table></div>
+        <div class="fld mt3"><span class="lbl">Closure notes <span class="req">*</span></span><div class="inp ta ph-t">Recorded in the audit log and shown to participants</div></div>
+        <div class="fld"><span class="lbl">Type the event name to confirm</span><div class="inp ph-t">Business Plan Competition 2026</div></div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn d dis" aria-disabled="true">Close for participants</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>High-impact action: shows the exact counts affected, requires notes, and asks the user to type the event name. <span class="ref">SaaS</span></span></li>
+    <li><span>The button stays disabled until the name matches.</span></li>
+    <li><span>Records completion actor, timestamp and notes. <span class="ref">§5.1</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-15 -->
+<section class="frame" id="O-15">
+  <div class="frame-title"><span class="id">O-15</span><h2>Email templates and delivery log</h2><span class="who">Organiser · Workspace</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Activity <span class="cnt">6</span></div><div class="it on">Email templates</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Email templates</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Email templates</h1><p>Sent through the shared email service used by PlacementHub. Edits apply to all your events unless an event overrides them.</p></div></div>
+        <div class="tabs"><span class="tab on">Templates 16</span><span class="tab">Delivery log</span></div>
+        <div class="split">
+          <div class="tbl"><table class="t">
+            <thead><tr><th>Template</th><th>Sent to</th><th>Enabled</th><th>Last edited</th></tr></thead>
+            <tbody>
+              <tr><td>Registration confirmation</td><td class="xs">Team members</td><td><span class="sw on"></span></td><td class="xs">System default</td></tr>
+              <tr><td>Incomplete profile reminder</td><td class="xs">Member, copy to SPOC</td><td><span class="sw on"></span></td><td class="xs">3 Dec</td></tr>
+              <tr class="sel"><td><b>Milestone deadline reminder</b></td><td class="xs">SPOC, copy to members</td><td><span class="sw on"></span></td><td class="xs">3 Dec</td></tr>
+              <tr><td>Grace period started</td><td class="xs">SPOC</td><td><span class="sw on"></span></td><td class="xs">System default</td></tr>
+              <tr><td>Delay disqualification</td><td class="xs">Team members</td><td><span class="sw on"></span></td><td class="xs">System default</td></tr>
+              <tr><td>New Q&amp;A ticket</td><td class="xs">Team members</td><td><span class="sw on"></span></td><td class="xs">System default</td></tr>
+              <tr><td>Event closed for participants</td><td class="xs">Participants, faculty</td><td><span class="sw on"></span></td><td class="xs">System default</td></tr>
+              <tr><td colspan="4" class="xs muted">… 9 more. Full list on the System events page.</td></tr>
+            </tbody></table></div>
+          <div class="card"><div class="h3">Milestone deadline reminder</div><div class="xs muted">Sent 72h, 24h and 2h before the deadline, only to teams without a submission.</div>
+            <div class="fld mt3"><span class="lbl">Subject</span><div class="inp xs">[{{event_name}}] {{milestone_name}} is due {{deadline}}</div></div>
+            <div class="fld"><span class="lbl">Body</span><div class="inp ta xs">Hi {{spoc_name}}, {{team_name}} has not submitted {{milestone_name}} yet. The deadline is {{deadline}}. A 1 day grace period applies. Submit at {{portal_link}}.</div></div>
+            <div class="xs muted">Merge fields: {{event_name}} {{team_name}} {{spoc_name}} {{milestone_name}} {{deadline}} {{ticket_id}} {{portal_link}}</div>
+            <div class="row mt3"><span class="btn o sm">Send test</span><span class="btn p sm">Save template</span></div></div>
+        </div>
+        <div class="h3 mt4">Delivery log tab</div>
+        <div class="tbl mt2"><table class="t"><thead><tr><th>Sent</th><th>Template</th><th>Recipient</th><th>Event</th><th>Status</th></tr></thead><tbody>
+          <tr><td class="xs">9 Dec, 08:00</td><td class="xs">Milestone deadline reminder</td><td class="xs">farhan.khan@…</td><td class="xs">Business Plan Comp. 2026</td><td><span class="badge s-ok">Delivered</span></td></tr>
+          <tr><td class="xs">7 Dec, 11:40</td><td class="xs">New Q&amp;A ticket</td><td class="xs">yash.joshi@…</td><td class="xs">Business Plan Comp. 2026</td><td><span class="badge s-fail">Bounced</span> <span class="ulink xs">Resend</span></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Templates and merge fields from §5.6. Every trigger maps to a system event on the <a href="events.html">System events</a> page. <span class="ref">§5.6</span></span></li>
+    <li><span>Delivery log with bounce status and resend. <span class="ref">§5.6</span></span></li>
+    <li><span>Deadline reminder timings (72h, 24h, 2h) are a proposal for sign-off.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-16 -->
+<section class="frame" id="O-16">
+  <div class="frame-title"><span class="id">O-16</span><h2>Draft event: setup checklist</h2><span class="who">Organiser · Women in Tech Case Study (first run)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="lbl">Women in Tech Case Study</div>
+      <div class="it on">Overview</div><div class="it">Settings</div><div class="it">Milestones</div><div class="it">Teams</div>
+    </aside>
+    <div class="mn">
+      <div class="banner info">Draft. Participants cannot see this event until you publish it.</div>
+      <div class="hd"><span class="crumb">Events › <b>Women in Tech Case Study</b></span><span class="sp"></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Women in Tech Case Study</h1><span class="badge s-pend">Draft</span></div><p>Finish these steps to publish. Progress is saved as you go.</p></div><span class="btn p dis" aria-disabled="true">Publish event</span></div>
+        <div class="row xs"><div class="progress grow"><i style="width:40%"></i></div><span>2 of 5 done</span></div>
+        <div class="tbl mt3"><table class="t"><tbody>
+          <tr><td><span class="cb on"></span></td><td><b>Basic details</b><div class="sub">Name, mode, team size, capacity</div></td><td class="right"><span class="btn g sm">Edit</span></td></tr>
+          <tr><td><span class="cb on"></span></td><td><b>Profile attributes</b><div class="sub">Default set copied. 7 mandatory, 4 optional.</div></td><td class="right"><span class="btn g sm">Edit</span></td></tr>
+          <tr><td><span class="cb"></span></td><td><b>Dates and time zone</b><div class="sub">Start and end are required</div></td><td class="right"><span class="btn o sm">Set dates</span></td></tr>
+          <tr><td><span class="cb"></span></td><td><b>Milestones</b><div class="sub">Add at least one. Mark the first and the last. Choose Q&amp;A on or off for each.</div></td><td class="right"><span class="btn o sm">Add milestone</span></td></tr>
+          <tr><td><span class="cb"></span></td><td><b>Judges and faculty</b><div class="sub">Judges are created by the platform admin. Assign them here.</div></td><td class="right"><span class="btn o sm">Assign</span></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>First-run state for a new event: one checklist, no tour. Publish stays disabled until required steps are done. <span class="ref">SaaS</span></span></li>
+    <li><span>Validation before publishing: exactly one first and one last milestone, dates in order, at least one judge if any milestone is evaluated.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== O-17 -->
+<section class="frame" id="O-17">
+  <div class="frame-title"><span class="id">O-17</span><h2>Data states (applies to every table)</h2><span class="who">All roles · shown on the Teams table</span></div>
+  <div class="mock noside" style="min-height:auto">
+    <div class="mn"><div class="ct">
+      <div class="grid2">
+        <div><div class="xs b muted" style="margin-bottom:6px">LOADING <i class="mk">1</i></div><div class="tbl"><table class="t"><thead><tr><th>Team</th><th>SPOC</th><th>Status</th></tr></thead><tbody>
+          <tr><td><div class="sk" style="width:70%"></div></td><td><div class="sk" style="width:60%"></div></td><td><div class="sk" style="width:40%"></div></td></tr>
+          <tr><td><div class="sk" style="width:55%"></div></td><td><div class="sk" style="width:70%"></div></td><td><div class="sk" style="width:45%"></div></td></tr>
+          <tr><td><div class="sk" style="width:65%"></div></td><td><div class="sk" style="width:50%"></div></td><td><div class="sk" style="width:40%"></div></td></tr></tbody></table></div></div>
+        <div><div class="xs b muted" style="margin-bottom:6px">EMPTY (NOTHING YET) <i class="mk">2</i></div><div class="tbl"><div class="empty"><div class="ei">▢</div><div class="h3">No teams yet</div><p>Teams appear here when participants register. Share the event link to start.</p><span class="btn o sm">Copy event link</span></div></div></div>
+        <div><div class="xs b muted" style="margin-bottom:6px">ZERO RESULTS <i class="mk">3</i></div><div class="tbl"><div class="empty"><div class="ei">⌕</div><div class="h3">No results found</div><p>No teams match "zebra" with Status: Eliminated. Try adjusting your search or filters.</p><span class="btn o sm">Clear filters</span></div></div></div>
+        <div><div class="xs b muted" style="margin-bottom:6px">ERROR <i class="mk">4</i></div><div class="tbl"><div class="empty"><div class="ei" style="background:var(--warn-red);color:var(--warn-red-text)">!</div><div class="h3">Could not load teams</div><p>The request timed out. Your data is safe. Check your connection and try again.</p><span class="btn o sm">Retry</span></div></div></div>
+        <div><div class="xs b muted" style="margin-bottom:6px">NO PERMISSION <i class="mk">5</i></div><div class="row"><span class="btn dg sm dis" aria-disabled="true">Close participation</span><span class="xs muted">Tooltip: "Only the organiser can close participation."</span></div></div>
+        <div><div class="xs b muted" style="margin-bottom:6px">UPLOAD FAILED (PARTIAL SUCCESS) <i class="mk">6</i></div><div class="file"><span class="ft">XLSX</span><span class="grow">financial-model.xlsx<div class="errt">Upload stopped at 62%. Network lost.</div></span><span class="btn o sm">Retry</span></div></div>
+      </div>
+    </div></div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Skeleton rows keep the shape of the table. No full-page spinners.</span></li>
+    <li><span>Empty state gives one next step.</span></li>
+    <li><span>Zero results uses a different icon and offers Clear filters.</span></li>
+    <li><span>Error says what happened and offers Retry.</span></li>
+    <li><span>Restricted actions are shown disabled with a reason. This rule is applied the same way on every screen.</span></li>
+    <li><span>Per-file retry so one failed file does not lose the rest of a submission.</span></li>
+  </ol></aside>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · Platform admin</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Platform admin screens · A-01 to A-04</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html" aria-current="page">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+<div class="board-intro">
+  <h1>Platform admin</h1>
+  <p>Signed in as Sandeep Jain, platform administrator. Admins manage platform settings, integrations, global users and judge accounts.</p>
+  <div class="toc"><a href="#A-01">A-01 Judge accounts</a><a href="#A-02">A-02 Create judge</a><a href="#A-03">A-03 Audit log</a><a href="#A-04">A-04 Platform settings</a></div>
+</div>
+
+<!-- ===================================================== A-01 -->
+<section class="frame" id="A-01">
+  <div class="frame-title"><span class="id">A-01</span><h2>Judge accounts</h2><span class="who">Platform admin</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Platform admin</small></span></div>
+      <div class="ws"><span>All workspaces</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Users</div><div class="it on">Judge accounts</div><div class="it">Audit log</div><div class="it">Activity <span class="cnt">3</span></div>
+      <div class="foot"><div class="it">Platform settings</div><div class="it">Open PlacementHub ↗</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Judge accounts</b></span><span class="sp"></span><span class="gsearch">Search <span class="mono">Ctrl K</span></span><span class="bell">●<span class="d"></span></span><span class="av">SJ</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Judge accounts</h1><p>Judges can't register themselves. Create an account here and the judge receives a one-time link to set a password.</p></div><span class="btn p">Create judge</span></div>
+        <div class="tabs"><span class="tab on">All 5</span><span class="tab">Active 3</span><span class="tab">Invited 1</span><span class="tab">Disabled 1</span></div>
+        <div class="toolbar"><span class="search">Search name, email or organisation <span>⌕</span></span><span class="btn o sm">Event ▾</span><span class="grow"></span><span class="btn o sm">Export ▾</span></div>
+        <div class="tbl">
+          <div class="bulk"><b>1 selected</b><span class="grow"></span><span class="btn o sm">Resend set-password link</span><span class="btn o sm">Assign to event</span><span class="btn dg sm">Disable</span></div>
+          <table class="t">
+            <thead><tr><th><span class="cb ind"></span></th><th class="sort asc">Judge</th><th>Organisation</th><th>Events</th><th>Status</th><th class="sort">Last sign-in</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              <tr><td><span class="cb"></span></td><td><b>Dr. Arvind Kulkarni</b><div class="sub">arvind.kulkarni@westbridge.edu</div></td><td class="xs">Westbridge Institute of Technology</td><td class="xs">Business Plan Comp. 2026, Green Campus Ideathon</td><td><span class="badge s-ok">Active</span></td><td class="xs">Today, 09:12</td><td class="act">✎ ⋯</td></tr>
+              <tr><td><span class="cb"></span></td><td><b>Dr. Lakshmi Rao</b><div class="sub">l.rao@verdant.example</div></td><td class="xs">Verdant Energy</td><td class="xs">Green Campus Ideathon</td><td><span class="badge s-ok">Active</span></td><td class="xs">3 Dec 2026</td><td class="act">✎ ⋯</td></tr>
+              <tr><td><span class="cb"></span></td><td><b>Priya Deshmukh</b><div class="sub">priya.d@northwind.example</div></td><td class="xs">Northwind Capital</td><td class="xs">Business Plan Comp. 2026</td><td><span class="badge s-ok">Active</span></td><td class="xs">Yesterday, 17:40</td><td class="act">✎ ⋯</td></tr>
+              <tr class="sel"><td><span class="cb on"></span></td><td><b>Sanjay Gupta</b><div class="sub">sanjay.gupta@example.com</div></td><td class="xs">Independent</td><td class="xs">Business Plan Comp. 2026, Green Campus Ideathon</td><td><span class="badge s-warn">Invited</span><div class="sub">Link expires 13 Dec</div></td><td class="xs">Never</td><td class="act">✎ ⋯</td></tr>
+              <tr class="dim"><td><span class="cb"></span></td><td><b>Vikram Chopra</b><div class="sub">v.chopra@metrolabs.example</div></td><td class="xs">Metro Labs</td><td class="xs">Smart Mobility Hackathon</td><td><span class="badge s-pend">Disabled</span></td><td class="xs">1 Dec 2026</td><td class="act">✎ ⋯</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tfoot"><span>Showing 5 judges</span><span>Sorted by name</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Administrator-created judge logins only. <span class="ref">§4</span> <span class="ref">§5.5</span></span></li>
+    <li><span>Invited status and link expiry make it visible when a judge never signed in. Resend sends a new link and expires the old one. <span class="ref">SaaS</span></span></li>
+    <li><span>Disable, never delete. Judges' past scores must stay attributable. Row menu has Reset password, Sign out all sessions, Disable.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== A-02 -->
+<section class="frame" id="A-02">
+  <div class="frame-title"><span class="id">A-02</span><h2>Create judge (side sheet)</h2><span class="who">Platform admin</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Platform admin</small></span></div><div class="it on">Judge accounts</div></aside>
+    <div class="mn"><div class="hd"><span class="crumb"><b>Judge accounts</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:85%"></div></div></div>
+    <div class="overlay right">
+      <div class="sheet" role="dialog" aria-label="Create judge">
+        <div class="sh"><div><div class="h3">Create judge</div><div class="xs muted">The judge gets an email with a one-time link</div></div><span class="btn ic" aria-label="Close">×</span></div>
+        <div class="sbd">
+          <div class="grid2"><div class="fld"><span class="lbl">First name <span class="req">*</span></span><div class="inp">Sanjay</div></div><div class="fld"><span class="lbl">Last name <span class="req">*</span></span><div class="inp">Gupta</div></div></div>
+          <div class="fld"><span class="lbl">Email <span class="req">*</span></span><div class="inp">sanjay.gupta@example.com</div><div class="help">Checked against PlacementHub users. If the person already has an account, the judge role is added to it. <i class="mk">1</i></div></div>
+          <div class="fld"><span class="lbl">Organisation</span><div class="inp">Independent</div></div>
+          <div class="fld"><span class="lbl">Assign to events</span><div class="inp"><span class="row wrap"><span class="chip">Business Plan Comp. 2026 ×</span><span class="chip">Green Campus Ideathon ×</span></span><span class="muted">▾</span></div></div>
+          <div class="fld"><span class="lbl">Link expires after</span><div class="inp">5 days ▾</div></div>
+          <div class="fld row between"><span><span class="lbl" style="margin:0">Require two-step verification</span><span class="help">Recommended for judges outside the institution.</span></span><span class="sw"></span></div>
+        </div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn p">Create and send link</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Avoids duplicate identities when a PlacementHub user is also a judge. Depends on the shared sign-in decision. <span class="ref">D01</span></span></li>
+    <li><span>No password is typed or shown by the admin. The judge sets it (J-01). <span class="ref">SaaS</span></span></li>
+    <li><span>Triggers the "Judge credential dispatch" email. <span class="ref">§5.6</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== A-03 -->
+<section class="frame" id="A-03">
+  <div class="frame-title"><span class="id">A-03</span><h2>Audit log</h2><span class="who">Platform admin (organisers see their own events)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Platform admin</small></span></div>
+      <div class="ws"><span>All workspaces</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Users</div><div class="it">Judge accounts</div><div class="it on">Audit log</div><div class="it">Activity <span class="cnt">3</span></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Audit log</b></span><span class="sp"></span><span class="av">SJ</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Audit log</h1><p>A permanent record of important actions. Entries can't be edited or deleted.</p></div><span class="btn o">Export ▾</span></div>
+        <div class="toolbar"><span class="search">Search actor, action or object <span>⌕</span></span><span class="btn o sm">Event ▾</span><span class="btn o sm">Action: 2 selected ▾</span><span class="btn o sm">1 Dec to 9 Dec 2026 ▦</span></div>
+        <div class="row wrap" style="margin-bottom:8px"><span class="chip">Action: Closure ×</span><span class="chip">Action: Participation closed ×</span><span class="ulink xs">Clear all</span></div>
+        <div class="tbl"><table class="t">
+          <thead><tr><th class="sort">When</th><th>Actor</th><th>Action</th><th>Object</th><th>Event</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td class="xs nowrap">8 Dec, 18:05</td><td class="xs">Kavita Menon<div class="sub">Organiser</div></td><td class="xs">Closed event for participants</td><td class="xs">Green Campus Ideathon</td><td class="xs">Green Campus Ideathon</td><td class="xs">Judging continues until 14 Dec</td></tr>
+            <tr><td class="xs nowrap">2 Dec, 11:00</td><td class="xs">Kavita Menon<div class="sub">Organiser</div></td><td class="xs">Disclosed results</td><td class="xs">Smart Mobility Hackathon</td><td class="xs">Smart Mobility Hackathon</td><td class="xs">Results and external feedback released</td></tr>
+            <tr><td class="xs nowrap">1 Dec, 10:00</td><td class="xs">Kavita Menon<div class="sub">Organiser</div></td><td class="xs">Closed participation (delay)</td><td class="xs">Bluebird Labs</td><td class="xs">Business Plan Comp. 2026</td><td class="xs">No response after two reminders</td></tr>
+          </tbody></table></div>
+        <div class="tfoot"><span>Showing 3 of 214 entries</span></div>
+        <div class="xs muted mt3">Other logged actions: topic changes, Go/No-Go publish, score changes after submission, judge account creation and disable, Q&amp;A reopen, exports, settings changes. <i class="mk">1</i></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Audit trail scope is proposed by the SaaS review. v0.2 lists audit_logs as an entity but not what is logged.</span></li>
+    <li><span>Multi-select filter with chips and Clear all. Date range picker.</span></li>
+    <li><span>Exports of personal data are themselves logged.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== A-04 -->
+<section class="frame" id="A-04">
+  <div class="frame-title"><span class="id">A-04</span><h2>Platform settings</h2><span class="who">Platform admin</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Platform admin</small></span></div>
+      <div class="ws"><span>All workspaces</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it">Users</div><div class="it">Judge accounts</div><div class="it">Audit log</div>
+      <div class="foot"><div class="it on">Platform settings</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Platform settings</b></span><span class="sp"></span><span class="av">SJ</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Platform settings</h1><p>Applies to all workspaces.</p></div></div>
+        <div class="tabs"><span class="tab on">Integrations</span><span class="tab">Storage</span><span class="tab">Policies</span><span class="tab">Data retention</span></div>
+        <div class="grid2">
+          <div class="card"><div class="row between"><div class="h3">PlacementHub <i class="mk">1</i></div><span class="badge s-ok">Connected</span></div>
+            <div class="xs muted mt1">Production · placementhub.in</div>
+            <div class="col g2 xs mt3"><span class="row"><span class="sw on"></span>Sign in with PlacementHub account</span><span class="row"><span class="sw on"></span>Pull student profile attributes</span><span class="row"><span class="sw on"></span>Show "Open in Competitions" on PlacementHub hackathon listings</span><span class="row"><span class="sw"></span>Send results to the student record</span></div>
+            <div class="xs muted mt3">Last sync 9 Dec, 10:00 · 0 errors</div></div>
+          <div class="card"><div class="row between"><div class="h3">Email service</div><span class="badge s-ok">Connected</span></div>
+            <div class="xs muted mt1">Shared with PlacementHub · sender competitions@placementhub.in</div>
+            <div class="xs mt3">Queue: 0 waiting · 2 bounced in the last 7 days</div><span class="btn o sm mt2">View delivery log</span></div>
+          <div class="card"><div class="row between"><div class="h3">File storage <i class="mk">2</i></div><span class="badge s-ok">AWS S3</span></div>
+            <div class="xs muted mt1">ap-south-1 · private bucket · encrypted</div>
+            <div class="col g2 xs mt3"><span>Default max file size: 25 MB</span><span>Default files per submission: 10</span><span>Default links per submission: 10</span><span>Virus scan on upload: on</span><span>Download links valid for: 15 minutes</span></div></div>
+          <div class="card"><div class="h3">Policies <i class="mk">3</i></div>
+            <div class="col g2 xs mt2"><span>Grace period after a missed deadline: <b>1 day</b></span><span>Topic changes per team: <b>1</b></span><span>Teams per participant per event: <b>1</b></span><span>Who opens Q&amp;A tickets: <b>Organiser</b></span><span>Who can reply in Q&amp;A: <b>Any team member</b></span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Independent app that coordinates with PlacementHub in production. Each integration point can be switched on separately. <span class="ref">D01</span></span></li>
+    <li><span>Everything on AWS, objects on S3. Event-level limits default from here; the front end enforces them, and the review recommends a server check too. <span class="ref">D08</span></span></li>
+    <li><span>Decisions D02 to D06 are shown as platform policies so they are visible and consistent across events.</span></li>
+    <li><span>Data retention tab: how long files and personal data are kept after results are disclosed. Not decided. See review.</span></li>
+  </ol></aside>
+</section>
+
+</main>
+</body>
+</html>

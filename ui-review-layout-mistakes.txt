@@ -1,0 +1,95 @@
+Competition Management System — UI review (layout / structural mistakes)
+Reviewed folder: app\
+Focus: misalignment and layout mistakes, not visual design taste
+Date: 12 Dec 2026
+
+================================================================================
+CRITICAL
+================================================================================
+
+1. Mobile sidebar is broken (761–960px)
+   - proto.css slides the sidebar off-screen under max-width: 960px and expects
+     .menubtn + body.nav-open.
+   - The app layout has no menu button and no toggle. In that range the nav is
+     unreachable.
+   - Below 760px, app.css forces the sidebar position: static again — so
+     behaviour flips by breakpoint.
+   - This is a real layout bug, not a polish issue.
+
+2. Missing CSS variable: --sidebar-accent-foreground
+   - Hover/active nav styles use hsl(var(--sidebar-accent-foreground)), but that
+     token is never defined in styles.css / app.css.
+   - Active/hover text colour is invalid (browser-dependent).
+
+================================================================================
+CLEAR MISALIGNMENT / INCONSISTENCY
+================================================================================
+
+3. “Change password” vs “Sign out” don’t share the same item rules
+   - Password is an a.it (gets .app .sb a.it: fixed min-height, flex,
+     padding 0 8px).
+   - Sign out is a button.it (older .sb .it padding 6px 8px, different rules in
+     app.css).
+   - Same foot stack, different height/padding — they won’t line up.
+
+4. Logo mark size mismatch
+   - Sidebar .logo is 26×26; login .brandmark is 32×32.
+   - Same “CM” mark, two sizes.
+
+5. Header row doesn’t wrap / shrink
+   - .hd is a single flex row (title + QA badge + name + avatar) with no
+     flex-wrap and the title has no min-width: 0 / truncate.
+   - Medium widths will overflow or crowd instead of stacking cleanly.
+
+6. Top bar height/padding conflict
+   - Base .hd is 48px / 20px padding; .app .hd overrides to 52px / 24px.
+   - Content padding also differs (.ct vs .app .ct).
+   - Harmless if intentional, but wireframe and app shell are slightly out of
+     sync.
+
+================================================================================
+STRUCTURAL LAYOUT PROBLEMS IN PAGES
+================================================================================
+
+7. Users table actions column
+   - minWidth: 260 + Reset (details) + Disable in one cell.
+   - Opening “Reset password” expands the form inside the row, stretching that
+     row and misaligning action buttons across rows.
+
+8. Forum “Needs approval” column
+   - Title, body, Approve, and Reject all live in the first cell.
+   - Opening Reject (details.reject[open] { width: 100% }) blows that cell wide
+     and pushes column alignment.
+
+9. Home “Ready to use” cards
+   - Fixed width: 280 in a wrapping flex row (not a grid).
+   - Last row leaves an uneven empty gap; card edges won’t share a consistent
+     column grid with the full-width cards below.
+
+10. Breadcrumb vs page header spacing
+    - Thread page: .crumb then .ph.mt2.
+    - Other pages start with .ph only.
+    - Vertical rhythm at the top of content is inconsistent.
+
+11. Alert icons use .ico sized for SVGs
+    - “!” / “✓” sit in a 16×16 .ico box meant for icons.
+    - Text glyphs can look vertically off next to the alert body.
+
+================================================================================
+CSS LAYERING DEBT (causes future misalignment)
+================================================================================
+
+12. Three stylesheets stacked (styles.css → proto.css → app.css) with
+    overlapping selectors (.sb .it, .tab.on, .btn.p, mobile .app).
+    Easy for one fix to fight another — the mobile sidebar conflict is already
+    an example.
+
+================================================================================
+SUGGESTED FIX ORDER
+================================================================================
+
+1. Mobile nav
+2. Define --sidebar-accent-foreground
+3. Style Sign out like nav links
+4. Header overflow
+5. Keep expand-in-row forms from blowing table alignment

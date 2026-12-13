@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · Judge and faculty</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Judge and faculty screens · J-01 to J-04, F-01</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html" aria-current="page">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+<div class="board-intro">
+  <h1>Judge and faculty</h1>
+  <p>Judges are created by the platform admin and never self-register. Signed in as Dr. Arvind Kulkarni (judge on Business Plan Competition 2026 and Green Campus Ideathon), and Prof. Meera Nair (faculty) on F-01.</p>
+  <div class="toc"><a href="#J-01">J-01 First sign-in</a><a href="#J-02">J-02 Review queue</a><a href="#J-03">J-03 Evaluate entry</a><a href="#J-04">J-04 After participant closure</a><a href="#F-01">F-01 Faculty view</a></div>
+</div>
+
+<!-- ===================================================== J-01 -->
+<section class="frame" id="J-01">
+  <div class="frame-title"><span class="id">J-01</span><h2>Judge first sign-in</h2><span class="who">Judge · opened from the credentials email</span></div>
+  <div class="mock noside" style="min-height:460px;background:hsl(var(--muted))">
+    <div class="mn" style="align-items:center;justify-content:center;padding:32px">
+      <div class="card" style="width:400px;max-width:100%;padding:24px">
+        <div class="row"><span class="logo" style="width:26px;height:26px;border-radius:6px;background:#18181b;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700">CM</span><b>Competitions</b></div>
+        <div class="h2 mt4">Set your password</div>
+        <div class="xs muted mt1">Welcome, Dr. Arvind Kulkarni. Your judge account was created by the platform administrator for Westbridge Institute of Technology. <i class="mk">1</i></div>
+        <div class="fld mt4"><span class="lbl">Email</span><div class="inp dis">arvind.kulkarni@westbridge.edu</div></div>
+        <div class="fld"><span class="lbl">New password <span class="req">*</span></span><div class="inp">•••••••••••• <span class="xs muted">Show</span></div><div class="help">At least 12 characters. Strength: good.</div></div>
+        <div class="fld"><span class="lbl">Confirm password <span class="req">*</span></span><div class="inp">••••••••••••</div></div>
+        <div class="row"><span class="cb on"></span><span class="xs">I will keep evaluations confidential and declare any conflict of interest. <i class="mk">2</i></span></div>
+        <span class="btn p mt4" style="width:100%;justify-content:center">Set password and continue</span>
+        <div class="xs muted mt3">This link works once and expires on 13 Dec 2026. <span class="ulink">Request a new link</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Admin-created judge accounts, no self-registration. <span class="ref">§5.5</span> The wireframe uses a one-time set-password link instead of sending a password by email. <span class="ref">SaaS</span></span></li>
+    <li><span>Confidentiality and conflict-of-interest acknowledgement. Proposed by the SaaS review.</span></li>
+    <li><span>Expired link state: "This link has expired. Ask the administrator to resend it."</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== J-02 -->
+<section class="frame" id="J-02">
+  <div class="frame-title"><span class="id">J-02</span><h2>Review queue</h2><span class="who">Judge · Business Plan Competition 2026, Milestone 2</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Judge</small></span></div>
+      <div class="it on">Review queue</div><div class="it">Notifications <span class="cnt">2</span></div><div class="it">Account</div>
+      <div class="lbl">My events</div>
+      <div class="it">Business Plan Comp. 2026</div><div class="it">Green Campus Ideathon</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Review queue</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">AK</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Review queue</h1><p>Entries assigned to you. Your inputs are independent: you can't see other judges' scores until you submit yours.</p></div></div>
+        <div class="alert warn"><span class="ico">!</span><div class="grow"><b>Evaluations due for Milestone 2.</b> 8 of 16 assigned entries evaluated. The judging window closes Mon 14 Dec, 18:00 IST. <i class="mk">1</i></div></div>
+        <div class="tabs mt3"><span class="tab on">Business Plan · M2 16</span><span class="tab">Green Campus · Final 7</span><i class="mk">2</i></div>
+        <div class="toolbar"><span class="search">Search team <span>⌕</span></span><span class="btn o sm">My status ▾</span><span class="grow"></span></div>
+        <div class="tbl"><table class="t">
+          <thead><tr><th class="sort">Team</th><th>Latest version</th><th>Submitted</th><th>Files and links</th><th>Open Q&amp;A</th><th>My evaluation</th><th><span class="sr-only">Open</span></th></tr></thead>
+          <tbody>
+            <tr><td><b>Quantum Ledger</b></td><td class="mono">v1</td><td class="xs">6 Dec, 19:10</td><td class="xs">3 files, 1 link</td><td class="xs">2</td><td><span class="badge s-pend">Not started</span></td><td class="right"><span class="btn o sm">Evaluate</span></td></tr>
+            <tr><td><b>Nimbus Works</b></td><td class="mono">v2</td><td class="xs">8 Dec, 17:02</td><td class="xs">4 files, 2 links</td><td class="xs">0</td><td><span class="badge s-pend">Draft</span></td><td class="right"><span class="btn o sm">Continue</span></td></tr>
+            <tr><td><b>Riverbend</b></td><td class="mono">v1</td><td class="xs">5 Dec, 12:30</td><td class="xs">2 files</td><td class="xs">1</td><td><span class="badge s-ok">Submitted</span></td><td class="right"><span class="btn g sm">View</span></td></tr>
+            <tr><td><b>Lattice</b></td><td class="mono">v1</td><td class="xs">7 Dec, 22:48</td><td class="xs">3 files, 3 links</td><td class="xs">1</td><td><span class="badge s-ok">Submitted</span></td><td class="right"><span class="btn g sm">View</span></td></tr>
+            <tr><td colspan="7" class="xs muted">… 12 more</td></tr>
+          </tbody></table></div>
+        <div class="tfoot"><span>Showing 4 of 16 entries</span><span>New versions after your evaluation are flagged "Updated since you scored" <i class="mk">3</i></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>System event "Evaluations due" for judges. Proposed in the events catalogue.</span></li>
+    <li><span>Only assigned events and milestones are listed. Judges see nothing else.</span></li>
+    <li><span>Versioning means a team may resubmit after a judge scores. The judge sees the flag and can re-score.</span></li>
+    <li><span>Profiles show only attributes marked "visible to judges" in event settings.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== J-03 -->
+<section class="frame" id="J-03">
+  <div class="frame-title"><span class="id">J-03</span><h2>Evaluate entry</h2><span class="who">Judge · Quantum Ledger, Milestone 2, version 1</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Judge</small></span></div>
+      <div class="it on">Review queue</div><div class="it">Notifications <span class="cnt">2</span></div><div class="it">Account</div>
+      <div class="lbl">My events</div><div class="it">Business Plan Comp. 2026</div><div class="it">Green Campus Ideathon</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">Review queue › Business Plan Comp. 2026 › <b>Quantum Ledger</b></span><span class="sp"></span><span class="xs muted">Entry 1 of 16</span><span class="btn o sm">‹ Prev</span><span class="btn o sm">Next ›</span><span class="av">AK</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Quantum Ledger</h1><p>Milestone 2 · Presentation deck &amp; supporting files · Topic: AI-assisted invoice financing for MSMEs</p></div><span class="btn o">Declare conflict</span></div>
+        <div class="split" style="grid-template-columns:minmax(0,1fr) 360px">
+          <div>
+            <div class="row"><span class="h3">Submission</span><span class="inp" style="min-height:28px;padding:2px 8px">v1 · 6 Dec, 19:10 ▾</span><i class="mk">1</i></div>
+            <div class="col mt2">
+              <div class="file"><span class="ft">PPTX</span><span class="grow">quantum-ledger-deck-v1.pptx<div class="xxs muted">12.9 MB · scanned, clean</div></span><span class="btn o sm">Download</span></div>
+              <div class="file"><span class="ft">PDF</span><span class="grow">deck-v1-export.pdf<div class="xxs muted">6.1 MB · preview available</div></span><span class="btn o sm">Preview</span></div>
+              <div class="file"><span class="ft">XLSX</span><span class="grow">financials.xlsx<div class="xxs muted">0.9 MB · scanned, clean</div></span><span class="btn o sm">Download</span></div>
+              <div class="file"><span class="ft">URL</span><span class="grow">https://chatgpt.com/share/6f1c…<div class="xxs muted">Checked at submission and today 06:00 · reachable</div></span><span class="btn o sm">Open link ↗</span></div>
+            </div>
+            <div class="card mt3"><div class="xs muted">Team summary</div><div class="xs mt1">Deck with pilot-city go-to-market and a 3-year financial model.</div></div>
+            <div class="h3 mt4">Q&amp;A on this milestone</div>
+            <div class="xs mt2"><span class="mono">Q-003</span> Unit economics for the pilot city · <span class="badge s-warn">Awaiting organiser</span></div>
+            <div class="xs mt1"><span class="mono">Q-004</span> Confirm pilot partner letter · <span class="badge s-warn">Awaiting team</span></div>
+            <div class="xs muted mt1">Judges can read Q&amp;A. Only the organiser opens tickets. <i class="mk">2</i></div>
+          </div>
+          <div class="card">
+            <div class="h3">Your evaluation</div><div class="xs muted">Draft saved automatically</div>
+            <div class="tbl mt3"><table class="t">
+              <thead><tr><th>Criterion</th><th class="right">Score (0 to 10) <i class="mk">3</i></th></tr></thead>
+              <tbody>
+                <tr><td class="xs">Problem and market</td><td class="right"><span class="inp" style="width:64px;display:inline-flex;min-height:28px">8</span></td></tr>
+                <tr><td class="xs">Business model</td><td class="right"><span class="inp" style="width:64px;display:inline-flex;min-height:28px">7</span></td></tr>
+                <tr><td class="xs">Financials</td><td class="right"><span class="inp ph-t" style="width:64px;display:inline-flex;min-height:28px">–</span></td></tr>
+                <tr><td class="xs">Presentation</td><td class="right"><span class="inp ph-t" style="width:64px;display:inline-flex;min-height:28px">–</span></td></tr>
+              </tbody></table></div>
+            <div class="fld mt3"><span class="lbl">Go / No-Go recommendation</span><div class="seg" style="opacity:.5"><span>Go</span><span>No-Go</span></div><div class="help">Not used: Milestone 2 is not an elimination milestone.</div></div>
+            <div class="fld"><span class="lbl">Internal feedback <span class="tag">Organiser, admins, judges</span> <i class="mk">4</i></span><div class="inp ta xs">Numbers in the model look optimistic. Ask about churn assumptions in M3.</div></div>
+            <div class="fld"><span class="lbl">External feedback <span class="tag">Shown to the team after results</span></span><div class="inp ta xs ph-t">Feedback the team will see</div></div>
+            <div class="fld"><span class="lbl">Documents <i class="mk">5</i></span>
+              <div class="file"><span class="ft">DOCX</span><span class="grow xs">kulkarni-m2-notes.docx</span><span class="tag">Internal</span></div>
+              <div class="file mt1"><span class="ft">PDF</span><span class="grow xs">annotated-deck.pdf</span><span class="tag">External</span></div>
+              <span class="btn o sm mt2">Add document</span></div>
+            <div class="row between" style="border-top:1px solid hsl(var(--border));padding-top:10px"><span class="xs muted">2 of 4 scores entered</span><span class="btn p dis" aria-disabled="true">Submit evaluation</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>All versions are viewable by reviewers. Default is the latest. <span class="ref">§5.3</span></span></li>
+    <li><span>Q&amp;A is read-only for judges because only the organiser opens tickets. <span class="ref">D05</span></span></li>
+    <li><span>Structured scores. Criteria and scale are placeholders; the scoring rubric is not defined in v0.2.</span></li>
+    <li><span>Internal and external channels are separate fields, each clearly labelled with who sees it. <span class="ref">§5.5</span></span></li>
+    <li><span>Multiple feedback documents, each marked internal or external. <span class="ref">§5.5</span></span></li>
+    <li><span>Unknown file types are download-only and virus-scanned. Only PDFs and images preview inline. <span class="ref">SaaS</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== J-04 -->
+<section class="frame" id="J-04">
+  <div class="frame-title"><span class="id">J-04</span><h2>Evaluate after participant closure</h2><span class="who">Judge · Green Campus Ideathon</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Judge</small></span></div>
+      <div class="it">Review queue</div><div class="it">Notifications <span class="cnt">2</span></div><div class="it">Account</div>
+      <div class="lbl">My events</div><div class="it">Business Plan Comp. 2026</div><div class="it on">Green Campus Ideathon</div>
+    </aside>
+    <div class="mn">
+      <div class="banner warn"><b>Closed for participants.</b> You can add inputs to the final milestone only, until the organiser closes evaluation. <i class="mk">1</i></div>
+      <div class="hd"><span class="crumb">My events › Green Campus Ideathon › <b>Green Loop</b></span><span class="sp"></span><span class="av">AK</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Green Loop</h1><p>Green Campus Ideathon · Topic: Campus food-waste marketplace</p></div></div>
+        <div class="tabs"><span class="tab">1 · Idea pitch</span><span class="tab on">2 · Final evaluation (last)</span></div>
+        <div class="grid2">
+          <div class="card"><div class="h3">1 · Idea pitch</div><div class="xs muted mt1">Your evaluation submitted 27 Oct</div><div class="xs mt2">Score 7.5 · Go</div><div class="row mt3"><span class="btn o sm dis" aria-disabled="true">Edit evaluation</span><span class="xs muted">Locked: only the last milestone accepts inputs now. <i class="mk">2</i></span></div></div>
+          <div class="card" style="border-color:hsl(var(--primary))"><div class="h3">2 · Final evaluation</div><div class="xs muted mt1">Open for judges and organiser</div>
+            <div class="fld mt3"><span class="lbl">Final score (0 to 10)</span><div class="inp" style="width:80px">8</div></div>
+            <div class="fld"><span class="lbl">External feedback</span><div class="inp ta xs">Clear plan with the canteen vendor. Add cost of pickup logistics.</div></div>
+            <div class="fld"><span class="lbl">Documents</span><span class="btn o sm">Add document</span></div>
+            <span class="btn p">Submit final evaluation</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>After participant closure, judges and the organiser can only provide inputs for the last milestone. <span class="ref">D09</span></span></li>
+    <li><span>Earlier milestones stay visible but locked, with the reason shown.</span></li>
+    <li><span>After the organiser closes evaluation (stage 4), this screen is fully read-only. Judges can still visit it. <span class="ref">D09</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== F-01 -->
+<section class="frame" id="F-01">
+  <div class="frame-title"><span class="id">F-01</span><h2>Faculty event view</h2><span class="who">Faculty · Prof. Meera Nair · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Faculty</small></span></div>
+      <div class="it">My events <span class="cnt">3</span></div><div class="it">Notifications <span class="cnt">1</span></div><div class="it">Account</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it on">Overview</div><div class="it">Teams</div><div class="it">Q&amp;A</div><div class="it">Evaluation</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › <b>Business Plan Competition 2026</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">MN</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Business Plan Competition 2026</h1><span class="badge s-ok">Live</span></div><p>You are linked to this event as faculty, with Prof. Rahul Bose. Organiser: Kavita Menon.</p></div><span class="btn o">Export ▾</span></div>
+        <div class="card"><div class="h3">Your access in this event <i class="mk">1</i></div>
+          <div class="tbl mt2"><table class="t"><tbody>
+            <tr><td class="xs">View teams, submissions and results</td><td><span class="badge s-ok">Allowed</span></td></tr>
+            <tr><td class="xs">Read Q&amp;A threads</td><td><span class="badge s-ok">Allowed</span></td></tr>
+            <tr><td class="xs">Reply in Q&amp;A</td><td><span class="badge s-pend">Not allowed</span></td></tr>
+            <tr><td class="xs">Evaluate submissions</td><td><span class="badge s-pend">Not allowed</span></td></tr>
+            <tr><td class="xs">See internal judge feedback</td><td><span class="badge s-pend">Not allowed</span></td></tr>
+          </tbody></table></div>
+          <div class="xs muted mt2">Set by the organiser in Event settings, People tab.</div></div>
+        <div class="grid4 mt3">
+          <div class="kpi"><div class="v">39</div><div class="l">Active teams</div></div>
+          <div class="kpi"><div class="v">17</div><div class="l">Submitted Milestone 2</div></div>
+          <div class="kpi"><div class="v">6</div><div class="l">Q&amp;A tickets</div></div>
+          <div class="kpi"><div class="v">12 Dec</div><div class="l">Milestone 2 deadline</div></div>
+        </div>
+        <div class="xs muted mt3">Other events: Green Campus Ideathon (closed for participants), Smart Mobility Hackathon (results disclosed). Both stay viewable after closure. <i class="mk">2</i></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>"As permitted" in v0.2 is made explicit as a per-event permission list. The exact defaults need sign-off. <span class="ref">§4</span> <span class="ref">§5.1</span></span></li>
+    <li><span>Faculty can visit the portal after closure. <span class="ref">D09</span></span></li>
+    <li><span>Faculty Q&amp;A replies: v0.2 says faculty "participate in Q&amp;A". D05 limits opening tickets to the organiser. Whether faculty can reply needs a decision.</span></li>
+  </ol></aside>
+</section>
+
+</main>
+</body>
+</html>

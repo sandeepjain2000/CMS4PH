@@ -1,0 +1,92 @@
+/* Small additions on top of the wireframe styles (styles.css, proto.css) */
+
+/* PlacementHub brand, sampled from the logo: indigo #4B22F0 ("Hub"), mark gradient #222AC6 to #561FF2.
+   Used only as the accent (primary buttons, focus, active navigation, logo mark). Text stays black.
+   White on #4B22F0 is about 8.4:1 contrast. */
+:root{
+  --brand:#4B22F0;--brand-dark:#3A17C9;--brand-tint:#F1EEFE;
+  --primary:252 87% 54%;--primary-foreground:0 0% 100%;--ring:252 87% 54%;
+  --sidebar-primary:252 87% 54%;--sidebar-accent:252 92% 97%;
+  /* Used by proto.css for hover/active menu text but never defined there: keep it black */
+  --sidebar-accent-foreground:222.2 84% 4.9%;
+}
+.btn.p:hover{background:var(--brand-dark)}
+.tab.on{background:var(--brand);color:#fff}
+input[type=checkbox],input[type=radio]{accent-color:var(--brand)}
+/* Logo mark: the PlacementHub gradient with white letters */
+.sb .logo,.brandmark{background:linear-gradient(225deg,#561FF2,#222AC6);color:#fff}
+.brandmark{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.btn{cursor:pointer;font-family:inherit}
+.btn.wide{width:100%;justify-content:center}
+.btn:disabled{opacity:.6;cursor:progress}
+.inline{display:inline}
+details.reject{display:inline-block;vertical-align:top}
+details.reject>summary{list-style:none;cursor:pointer}
+details.reject>summary::-webkit-details-marker{display:none}
+/* Opened, it grows on the same line, so "Reject…" stays next to Approve and the form opens below it */
+details.reject[open]{flex:1 1 320px;min-width:0}
+details.reject[open]>summary{margin-bottom:4px}
+.card.held{border-style:dashed}
+.post-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.qa-env{font-size:11.5px;color:var(--warn-text);background:var(--warn);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.sb form{margin:0}
+/* Sign out is a button; give it exactly the sizing of the menu links (proto.css .app .sb a.it) */
+.app .sb button.it{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:13.5px;font-weight:400;color:hsl(var(--sidebar-foreground));cursor:pointer;text-align:left}
+.app .sb button.it:hover{background:hsl(var(--sidebar-accent));color:hsl(var(--sidebar-accent-foreground))}
+@media (max-width:640px){.app .sb button.it{min-height:44px}}
+
+/* Header: the title shrinks and truncates instead of pushing the right-hand items off */
+.hd-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.hd .qa-env,.hd .av{flex:none}
+.hd-name{white-space:nowrap}
+@media (max-width:640px){.hd-name{display:none}}
+
+/* Mobile drawer (below 960px proto.css slides the sidebar off-screen; body.nav-open shows it).
+   Hidden from keyboard and screen readers while closed. */
+.nav-backdrop{display:none}
+@media (max-width:960px){
+  .app .sb{visibility:hidden;transition:transform .2s ease-out,visibility 0s linear .2s}
+  body.nav-open .app .sb{visibility:visible;transition:transform .2s ease-out}
+  body.nav-open .nav-backdrop{display:block;position:fixed;inset:0;z-index:55;background:rgb(15 23 42/.35)}
+  body.nav-open{overflow:hidden}
+}
+
+/* Tables: multi-line cells align to the top, so opening a form in one cell does not shift the others */
+.t td{vertical-align:top}
+/* Extra row under a table row for an inline form (Users: reset password) */
+.t tr.row-panel>td{background:hsl(var(--muted)/.5);padding:12px 14px}
+.t tbody tr.row-panel:hover td{background:hsl(var(--muted)/.5)}
+.acts{align-items:flex-start}
+/* The reject form opens below its buttons at a readable width, not across the whole cell */
+details.reject[open]>form{max-width:520px}
+
+/* Cards in a real grid so every row lines up */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cards>.card{text-decoration:none}
+
+/* Breadcrumb above the page title: same gap on every page that has one */
+.page-crumb{display:block;margin-bottom:8px}
+
+/* Event lifecycle: the wireframe's .lc bar, as a list; the current step uses the brand colour */
+.lc li{padding:10px;border-right:1px solid hsl(var(--border));background:#fff;font-size:12px}
+.lc li:last-child{border-right:0}
+.lc li.done{background:hsl(var(--muted))}
+.lc li.on{background:var(--brand);color:#fff}
+@media (max-width:640px){.lc li{border-right:0;border-bottom:1px solid hsl(var(--border))}.lc li:last-child{border-bottom:0}}
+/* Label and value pairs in the event details card */
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+.facts dt{color:hsl(var(--muted-foreground))}
+.facts dd{margin:0}
+
+/* Text glyphs (! and ✓) in alerts: .ico is sized for 16px SVGs, so let the glyph use the text line */
+.alert .ico{height:auto;line-height:inherit}
+/* Sign-in page: card centred horizontally and vertically; the demo list sits centred below it */
+.signin{min-height:100vh;background:hsl(var(--board));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 16px}
+.signin-card{background:#fff;border:1px solid hsl(var(--border));border-radius:10px;padding:28px;width:100%;max-width:400px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.signin .demo-creds{width:100%;max-width:760px}
+.signin .demo-creds .tbl{overflow-x:auto}
+.demo-creds>summary{cursor:pointer}
+.demo-creds code,.t code{font:500 12px ui-monospace,Consolas,monospace;background:hsl(var(--muted));border-radius:4px;padding:1px 5px}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px}
+.sb .navg+.lbl{margin-top:6px}

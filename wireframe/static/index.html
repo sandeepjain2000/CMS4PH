@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe v0.1 · Overview</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Static wireframe for sign-off · Based on Requirements v0.2 (9 Dec 2026) · No application code</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+
+<section class="docsec">
+  <h2>Purpose of this wireframe</h2>
+  <p class="sub">This is one of the three pre-coding baseline artifacts (Requirements, Normalised Database Design, Wireframes). It shows screen structure, content, states and rules for review. It contains no application logic. Interactions are drawn as separate states (for example a dialog is drawn open on top of its screen).</p>
+  <ul>
+    <li><b>How to read a frame.</b> Each frame has a screen ID (for example <span class="mono">O-04</span>), the role that sees it, the drawn screen on the left and numbered review notes on the right. Numbered black markers on the screen match the notes.</li>
+    <li><b>References.</b> Notes cite the requirements section (for example <span class="mono">§5.3</span>), the stakeholder decisions D01 to D09, or <span class="mono">SaaS</span> where the item comes from the separate SaaS review.</li>
+    <li><b>Sample data.</b> Fictional. "Today" is Wednesday 9 Dec 2026, 10:30 IST. The same events, teams and people appear on every screen so the flows can be followed end to end.</li>
+    <li><b>Visual system.</b> Shadcn-style tokens, Inter, pill tabs, semantic status badges and a left sidebar shell, as defined in the Visual Design v8 and SaaS Product Structure v6 guidelines.</li>
+  </ul>
+</section>
+
+<section class="docsec" id="context">
+  <h2>Product context: working with PlacementHub</h2>
+  <p class="sub">PlacementHub is already in production. The Competition Management System is a new application that works with it.</p>
+  <p><b>PlacementHub is live.</b> PlacementHub is a multi-tenant campus placement platform. Each college is a tenant. It connects students, college placement offices (TPO), employers and a super-admin layer. It already lists hackathons as a program type, and its BRD (placementhub-functionality.md) is used as the reference document for roles, tenancy and terminology in this wireframe.</p>
+  <p><b>D01: independent application.</b> The Competition Management System is a standalone application with its own shell, navigation and database. It runs on the same AWS infrastructure (D08) and works in coordination with PlacementHub. It is not a module inside it.</p>
+  <div class="diagram" aria-label="Coordination between PlacementHub and the Competition Management System">
+    <div class="box"><b>PlacementHub (production)</b><div class="xs muted mt1">Tenants (colleges), student master list, student profile basics, employer and sponsor directory, email service</div></div>
+    <div class="arr">⇄</div>
+    <div class="box"><b>Coordination points</b><div class="xs muted mt1">Sign-in for existing PlacementHub users · profile attributes pulled from PlacementHub · "Open in Competitions" deep link from PlacementHub hackathon listings · event results linked back to the student record</div></div>
+    <div class="arr">⇄</div>
+    <div class="box"><b>Competition Management System (new)</b><div class="xs muted mt1">Events, milestones, teams, submissions, Q&amp;A, judges, evaluations, closure, notifications, audit</div></div>
+  </div>
+  <p class="xs muted mt2">The coordination points are what the wireframe assumes. Single sign-on and the exact data contract with PlacementHub still need sign-off (see Open questions on the review page).</p>
+</section>
+
+<section class="docsec" id="lifecycle">
+  <h2>Event lifecycle and closure (D09)</h2>
+  <p class="sub">Closure happens in two stages. Participants are closed first. Results are disclosed later, by the organiser. Students, judges and faculty can still visit the portal after the event is closed.</p>
+  <div class="lc" role="list">
+    <div role="listitem" class="done"><b>1. Draft</b>Organiser configures the event. Not visible to participants.</div>
+    <div role="listitem" class="done"><b>2. Live</b>Registration, submissions, Q&amp;A and evaluation are open according to milestone dates.</div>
+    <div role="listitem" class="on"><b>3. Closed for participants</b>Participants can no longer submit, change topic or reply. Judges and organiser can only add inputs to the last milestone.</div>
+    <div role="listitem"><b>4. Closed for judges &amp; organiser</b>Evaluation is frozen. All records are read-only.</div>
+    <div role="listitem"><b>5. Results disclosed</b>Organiser releases results and external feedback. The portal stays open as read-only for students, judges and faculty.</div>
+  </div>
+  <table class="dtab mt4">
+    <thead><tr><th>What each role can do</th><th>Live</th><th>Closed for participants</th><th>Closed for judges &amp; organiser</th><th>Results disclosed</th></tr></thead>
+    <tbody>
+      <tr><td>Participant: submit, resubmit, change topic</td><td>Yes (SPOC only)</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>Participant: reply to Q&amp;A</td><td>Yes (any member, D03)</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>Participant: view own submissions, Q&amp;A, external feedback</td><td>Yes</td><td>Yes (feedback after disclosure)</td><td>Yes</td><td>Yes, plus results</td></tr>
+      <tr><td>Judge: score and upload documents</td><td>Yes, all assigned milestones</td><td>Last milestone only</td><td>No (view only)</td><td>No (view only)</td></tr>
+      <tr><td>Organiser: open Q&amp;A tickets (D05)</td><td>Yes, on milestones with Q&amp;A on</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>Organiser: add inputs</td><td>Yes</td><td>Last milestone only</td><td>No</td><td>No</td></tr>
+      <tr><td>Faculty: view assigned event</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec" id="screens">
+  <h2>Screen index</h2>
+  <p class="sub">41 frames across five roles, plus the system events catalogue and the review.</p>
+  <table class="dtab">
+    <thead><tr><th style="width:80px">ID</th><th>Screen</th><th>Role</th><th>Covers</th></tr></thead>
+    <tbody>
+      <tr class="sec"><td colspan="4">Event organiser · <a href="organiser.html">organiser.html</a></td></tr>
+      <tr><td class="mono">O-01</td><td><a href="organiser.html#O-01">Events list</a></td><td>Organiser</td><td>All events with lifecycle status, create and clone event</td></tr>
+      <tr><td class="mono">O-02</td><td><a href="organiser.html#O-02">Event overview</a></td><td>Organiser</td><td>Progress, upcoming deadline, items needing attention, closure stage</td></tr>
+      <tr><td class="mono">O-03</td><td><a href="organiser.html#O-03">Event settings</a></td><td>Organiser</td><td>Mode, capacity, dates, completion authority, faculty 1..N, sponsor, topic change, profile attributes (D07), upload limits (D08)</td></tr>
+      <tr><td class="mono">O-04</td><td><a href="organiser.html#O-04">Milestones</a></td><td>Organiser</td><td>Sequence, first/last flags, Go/No-Go, Q&amp;A attribute, upload roles, deliverable types, grace period (D06)</td></tr>
+      <tr><td class="mono">O-05</td><td><a href="organiser.html#O-05">Edit milestone</a></td><td>Organiser</td><td>Side sheet with the Q&amp;A attribute switch</td></tr>
+      <tr><td class="mono">O-06</td><td><a href="organiser.html#O-06">Teams</a></td><td>Organiser</td><td>Team table, filters, bulk actions, overdue teams, profile gaps</td></tr>
+      <tr><td class="mono">O-07</td><td><a href="organiser.html#O-07">Close participation (delay)</a></td><td>Organiser</td><td>D06 confirmation</td></tr>
+      <tr><td class="mono">O-08</td><td><a href="organiser.html#O-08">Team detail and topic change</a></td><td>Organiser</td><td>Members, submissions, topic history, apply one-time topic change (D04)</td></tr>
+      <tr><td class="mono">O-09</td><td><a href="organiser.html#O-09">Q&amp;A tickets</a></td><td>Organiser</td><td>Ticket list per milestone with Q&amp;A on, linear threads (D05)</td></tr>
+      <tr><td class="mono">O-10</td><td><a href="organiser.html#O-10">New ticket</a></td><td>Organiser</td><td>Milestone picker limited to Q&amp;A-on milestones</td></tr>
+      <tr><td class="mono">O-11</td><td><a href="organiser.html#O-11">Milestone with Q&amp;A off</a></td><td>Organiser</td><td>No Q&amp;A for that milestone</td></tr>
+      <tr><td class="mono">O-12</td><td><a href="organiser.html#O-12">Evaluation and Go/No-Go results</a></td><td>Organiser</td><td>Judge inputs, decisions, publish</td></tr>
+      <tr><td class="mono">O-13</td><td><a href="organiser.html#O-13">Closure</a></td><td>Organiser</td><td>Two-stage closure and results disclosure (D09)</td></tr>
+      <tr><td class="mono">O-14</td><td><a href="organiser.html#O-14">Close for participants: confirm</a></td><td>Organiser</td><td>Confirmation dialog with impact</td></tr>
+      <tr><td class="mono">O-15</td><td><a href="organiser.html#O-15">Email templates and delivery log</a></td><td>Organiser</td><td>§5.6 templates, triggers, bounces</td></tr>
+      <tr><td class="mono">O-16</td><td><a href="organiser.html#O-16">Draft event: setup checklist</a></td><td>Organiser</td><td>First-run state</td></tr>
+      <tr><td class="mono">O-17</td><td><a href="organiser.html#O-17">Data states</a></td><td>All</td><td>Loading, empty, zero results, error, no permission</td></tr>
+      <tr class="sec"><td colspan="4">Participant · <a href="participant.html">participant.html</a></td></tr>
+      <tr><td class="mono">P-01</td><td><a href="participant.html#P-01">My events</a></td><td>Participant</td><td>Upcoming deadlines, open events to join, past events</td></tr>
+      <tr><td class="mono">P-02</td><td><a href="participant.html#P-02">Event workspace</a></td><td>Participant</td><td>Milestone timeline, status, gating, grace period</td></tr>
+      <tr><td class="mono">P-03</td><td><a href="participant.html#P-03">Team and profile gate</a></td><td>Participant</td><td>100% profile rule, missing fields per member, D02</td></tr>
+      <tr><td class="mono">P-04</td><td><a href="participant.html#P-04">Create team / invite</a></td><td>Participant</td><td>D02 one team per event</td></tr>
+      <tr><td class="mono">P-05</td><td><a href="participant.html#P-05">Submit milestone (SPOC)</a></td><td>Participant</td><td>Multiple files of any format, multiple links, text, limits (D08), versions</td></tr>
+      <tr><td class="mono">P-06</td><td><a href="participant.html#P-06">Submission: member view</a></td><td>Participant</td><td>Read-only for non-SPOC members</td></tr>
+      <tr><td class="mono">P-07</td><td><a href="participant.html#P-07">Q&amp;A</a></td><td>Participant</td><td>Any member can reply (D03), no new tickets (D05)</td></tr>
+      <tr><td class="mono">P-08</td><td><a href="participant.html#P-08">Change topic request</a></td><td>Participant</td><td>One-time change (D04)</td></tr>
+      <tr><td class="mono">P-09</td><td><a href="participant.html#P-09">My profile</a></td><td>Participant</td><td>Mandatory and optional attributes (D07), PlacementHub fields</td></tr>
+      <tr><td class="mono">P-10</td><td><a href="participant.html#P-10">Closed for participants</a></td><td>Participant</td><td>Read-only portal (D09)</td></tr>
+      <tr><td class="mono">P-11</td><td><a href="participant.html#P-11">Results disclosed</a></td><td>Participant</td><td>Result and external feedback</td></tr>
+      <tr><td class="mono">P-12</td><td><a href="participant.html#P-12">Mobile: event workspace</a></td><td>Participant</td><td>Phone layout</td></tr>
+      <tr class="sec"><td colspan="4">Judge and faculty · <a href="judge-faculty.html">judge-faculty.html</a></td></tr>
+      <tr><td class="mono">J-01</td><td><a href="judge-faculty.html#J-01">Judge first sign-in</a></td><td>Judge</td><td>Set password from admin-issued link</td></tr>
+      <tr><td class="mono">J-02</td><td><a href="judge-faculty.html#J-02">Review queue</a></td><td>Judge</td><td>Assigned entries per milestone</td></tr>
+      <tr><td class="mono">J-03</td><td><a href="judge-faculty.html#J-03">Evaluate entry</a></td><td>Judge</td><td>Scores, Go/No-Go, internal and external feedback, multiple documents</td></tr>
+      <tr><td class="mono">J-04</td><td><a href="judge-faculty.html#J-04">Evaluate after participant closure</a></td><td>Judge</td><td>Only last milestone open (D09)</td></tr>
+      <tr><td class="mono">F-01</td><td><a href="judge-faculty.html#F-01">Faculty event view</a></td><td>Faculty</td><td>Assigned events, view and permitted actions</td></tr>
+      <tr class="sec"><td colspan="4">Platform admin · <a href="admin.html">admin.html</a></td></tr>
+      <tr><td class="mono">A-01</td><td><a href="admin.html#A-01">Judge accounts</a></td><td>Admin</td><td>Create judges, send credentials, disable</td></tr>
+      <tr><td class="mono">A-02</td><td><a href="admin.html#A-02">Create judge</a></td><td>Admin</td><td>Side sheet, one-time set-password link</td></tr>
+      <tr><td class="mono">A-03</td><td><a href="admin.html#A-03">Audit log</a></td><td>Admin</td><td>Who did what and when</td></tr>
+      <tr><td class="mono">A-04</td><td><a href="admin.html#A-04">Platform settings</a></td><td>Admin</td><td>PlacementHub link, AWS S3 storage, email, retention</td></tr>
+      <tr class="sec"><td colspan="4">Cross-cutting · <a href="events.html">events.html</a> · <a href="review.html">review.html</a></td></tr>
+      <tr><td class="mono">N-01</td><td><a href="events.html#N-01">Notifications panel</a></td><td>All</td><td>In-app events such as upcoming milestone deadlines</td></tr>
+      <tr><td class="mono">N-02</td><td><a href="events.html#N-02">Activity feed</a></td><td>Organiser</td><td>Full event list with filters</td></tr>
+      <tr><td class="mono">N-03</td><td><a href="events.html#N-03">Notification preferences</a></td><td>All</td><td>Email and in-app choices</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec">
+  <h2>Roles shown</h2>
+  <table class="dtab">
+    <thead><tr><th>Role</th><th>Account</th><th>Sample person</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Platform administrator</td><td>System-seeded</td><td>Sandeep Jain</td><td>Creates judge accounts, platform settings, audit</td></tr>
+      <tr><td>Event organiser</td><td>Admin-assigned</td><td>Kavita Menon</td><td>Configures and runs events, the only role that opens Q&amp;A tickets (D05), closes and discloses (D09)</td></tr>
+      <tr><td>Sponsor</td><td>Not defined in v0.2</td><td>Northwind Capital</td><td>Named in D04 (can apply a topic change). Needs a role definition, see review.</td></tr>
+      <tr><td>Faculty member</td><td>Admin-invited</td><td>Prof. Meera Nair</td><td>Linked to 1..N events</td></tr>
+      <tr><td>Participant (Team Leader / SPOC)</td><td>Self-registration or PlacementHub sign-in</td><td>Rohan Sharma</td><td>Only account that submits</td></tr>
+      <tr><td>Participant (member)</td><td>Self-registration or PlacementHub sign-in</td><td>Neha Iyer, Aman Verma</td><td>Can reply to Q&amp;A (D03), cannot submit</td></tr>
+      <tr><td>Judge / evaluator</td><td>Admin-created only</td><td>Dr. Arvind Kulkarni</td><td>No self-registration</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec">
+  <h2>Sample events used across the wireframe</h2>
+  <table class="dtab">
+    <thead><tr><th>Event</th><th>Mode</th><th>Entries</th><th>Milestones</th><th>Status on 9 Dec 2026</th></tr></thead>
+    <tbody>
+      <tr><td>Business Plan Competition 2026</td><td>Team, 2 to 4</td><td class="tnum">48 teams</td><td>4 (Use Case B). Q&amp;A on for M2 and M3</td><td><span class="badge s-ok">Live</span> M2 due 12 Dec, 18:00 IST</td></tr>
+      <tr><td>AI for Civic Problems Challenge</td><td>Individual</td><td class="tnum">6,240 entrants</td><td>1 (Use Case A), first and last. Q&amp;A on</td><td><span class="badge s-ok">Live</span> due 20 Dec, 23:59 IST</td></tr>
+      <tr><td>Green Campus Ideathon</td><td>Team, 2 to 3</td><td class="tnum">22 teams</td><td>2</td><td><span class="badge s-warn">Closed for participants</span></td></tr>
+      <tr><td>Smart Mobility Hackathon</td><td>Team, 3 to 5</td><td class="tnum">20 teams</td><td>2</td><td><span class="badge s-pend">Results disclosed</span></td></tr>
+      <tr><td>Women in Tech Case Study</td><td>Team, 2 to 4</td><td class="tnum">0</td><td>Not set</td><td><span class="badge s-pend">Draft</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

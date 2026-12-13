@@ -1,0 +1,59 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { currentUser } from '@/lib/session';
+import { pendingCount } from '@/lib/forum';
+import { can } from '@/lib/permissions';
+import { initials, ROLE_TITLE } from '@/lib/format';
+import { signOut } from '@/app/auth-actions';
+import { NavLink } from '@/components/nav-link';
+import { MobileNav } from '@/components/mobile-nav';
+import { hasAnyEvent } from '@/lib/events';
+
+// Signed-in shell: sidebar and header, as in the wireframe. Menu items follow the user's permissions.
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const u = await currentUser();
+  if (!u) redirect('/login');
+  const waiting = can(u, 'forum.moderate') ? await pendingCount() : 0;
+  const roleName = u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role];
+  const system = can(u, 'users.manage') || can(u, 'system.settings');
+  const showEvents = await hasAnyEvent(u);
+  return (
+    <>
+      <a className="skip" href="#view">Skip to content</a>
+      <div className="app">
+        <aside className="sb" id="sidebar" aria-label="Main navigation">
+          <div className="brand"><span className="logo" aria-hidden="true">CM</span><span>Competitions<small>{roleName}</small></span></div>
+          <nav aria-label="Pages">
+            <div className="navg">
+              <NavLink href="/" exact>Home</NavLink>
+              {showEvents && <NavLink href="/events">{can(u, 'events.manage') ? 'Events' : 'My events'}</NavLink>}
+              {can(u, 'forum.use') && <NavLink href="/forum" count={waiting} countLabel="waiting for approval">Discussion forum</NavLink>}
+            </div>
+            {system && <>
+              <div className="lbl">System</div>
+              <div className="navg">
+                {can(u, 'users.manage') && <NavLink href="/admin/users">Users and passwords</NavLink>}
+                {can(u, 'system.settings') && <NavLink href="/admin/settings">System settings</NavLink>}
+              </div>
+            </>}
+          </nav>
+          <div className="foot">
+            <NavLink href="/account/password">Change password</NavLink>
+            <form action={signOut}><button type="submit" className="it"><span className="nl">Sign out</span></button></form>
+          </div>
+        </aside>
+        <div className="mn">
+          <header className="hd">
+            <MobileNav />
+            <Link href="/" className="b hd-title">Competition Management System</Link>
+            <span className="sp" />
+            <span className="qa-env">QA environment</span>
+            <span className="xs hd-name" aria-hidden="true">{u.name} · {roleName}</span>
+            <span className="av" role="img" aria-label={`Signed in as ${u.name}, ${roleName}`}>{initials(u.name)}</span>
+          </header>
+          <main className="ct" id="view" tabIndex={-1}>{children}</main>
+        </div>
+      </div>
+    </>
+  );
+}

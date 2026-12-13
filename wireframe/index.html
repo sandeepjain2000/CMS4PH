@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Prototype · Sign in</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body>
+<main class="login" style="justify-content:center">
+  <div class="login-card" style="max-width:400px">
+    <div class="row"><span class="logo" style="width:32px;height:32px;border-radius:7px;background:#18181b;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px" aria-hidden="true">CM</span>
+      <div><div class="b">Competition Management System</div><div class="xs muted">Works with PlacementHub</div></div></div>
+
+    <!-- 1. Sign in -->
+    <section id="v-login" aria-labelledby="h-login">
+      <h1 id="h-login" class="mt6" style="font-size:20px">Sign in</h1>
+      <form id="lf" class="mt4" novalidate>
+        <div class="fld"><label class="lbl" for="un">Username</label><input class="in" id="un" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="hint" required></div>
+        <div class="fld"><div class="row between"><label class="lbl" for="pw">Password</label><button type="button" class="ulink xs" id="showForgot">Forgot password?</button></div><input class="in" id="pw" type="password" autocomplete="current-password"></div>
+        <div id="err" class="alert red xs hide" role="alert" style="margin-bottom:12px"><span class="ico">!</span><div id="errt"></div></div>
+        <button type="submit" class="btn p" style="width:100%;justify-content:center">Sign in</button>
+      </form>
+      <p class="xs mt3" style="text-align:center">New student? <button type="button" class="ulink" id="showReg">Register here</button></p>
+      <div class="note mt4" id="hint">Enter one of the six usernames: <b>judge</b>, <b>student</b>, <b>faculty</b>, <b>organizer</b>, <b>sponsor</b> or <b>SuperAdmin</b>. The password is not checked, so you can leave it empty.</div>
+    </section>
+
+    <!-- 2. Register (self-registration) -->
+    <section id="v-reg" class="hide" aria-labelledby="rfh">
+      <h1 id="rfh" class="mt6" style="font-size:20px">Register as a student</h1>
+      <p class="xs muted mt1">For events where the organiser lets students register themselves. If your college added you, use the link in your email instead.</p>
+      <form id="rf" class="mt3" novalidate>
+        <div class="fld"><label class="lbl" for="rn">Full name <span class="req">*</span></label><input class="in" id="rn" autocomplete="name" maxlength="60"><div class="errt hide" id="rn-e"></div></div>
+        <div class="fld"><label class="lbl" for="re">College email <span class="req">*</span></label><input class="in" id="re" type="email" autocomplete="email" maxlength="80"><div class="errt hide" id="re-e"></div></div>
+        <div class="fld"><label class="lbl" for="rc">College <span class="req">*</span></label><select class="in" id="rc"><option value="">Choose your college</option></select><div class="help">Not in the list? Ask your college to contact PlacementHub.</div><div class="errt hide" id="rc-e"></div></div>
+        <button type="submit" class="btn p" style="width:100%;justify-content:center">Register</button>
+      </form>
+      <p class="xs mt3" style="text-align:center"><button type="button" class="ulink" data-back>Back to sign in</button></p>
+    </section>
+
+    <!-- 3. Forgot password -->
+    <section id="v-forgot" class="hide" aria-labelledby="h-forgot">
+      <h1 id="h-forgot" class="mt6" style="font-size:20px">Forgot your password?</h1>
+      <p class="xs muted mt1">Enter the email address of your account. We send you a link to choose a new password.</p>
+      <form id="ff" class="mt3" novalidate>
+        <div class="fld"><label class="lbl" for="fe">Email <span class="req">*</span></label><input class="in" id="fe" type="email" autocomplete="email" maxlength="80"><div class="errt hide" id="fe-e"></div></div>
+        <button type="submit" class="btn p" style="width:100%;justify-content:center">Send the link</button>
+      </form>
+      <p class="xs mt3" style="text-align:center"><button type="button" class="ulink" data-back>Back to sign in</button></p>
+      <p class="note mt2">Students who sign in with PlacementHub change their password in PlacementHub.</p>
+    </section>
+
+    <!-- 4. Check your email -->
+    <section id="v-mail" class="hide" aria-labelledby="h-mail" aria-live="polite">
+      <h1 id="h-mail" class="mt6" style="font-size:20px">Check your email</h1>
+      <p class="xs mt2" id="mailText"></p>
+      <p class="xs muted mt2">The email comes from competitions@placementhub.in. Check your spam folder if it has not arrived in a few minutes.</p>
+      <div class="row wrap mt3"><button type="button" class="btn o sm" id="resend">Send the email again</button><button type="button" class="ulink xs" data-back>Back to sign in</button></div>
+      <div class="card mt4" style="background:hsl(var(--muted))"><div class="xs b">Prototype only</div><p class="xs mt1">There is no real email. Open the link as if you clicked it in the email.</p><button type="button" class="btn p sm mt2" id="openMail">Open the link from the email</button></div>
+    </section>
+
+    <!-- 5. Set password (after email confirmation, invite link or reset link) -->
+    <section id="v-pass" class="hide" aria-labelledby="h-pass">
+      <h1 id="h-pass" class="mt6" style="font-size:20px">Set your password</h1>
+      <p class="xs mt1" id="passText"></p>
+      <form id="pf" class="mt3" novalidate>
+        <div class="fld"><label class="lbl" for="np1">New password <span class="req">*</span></label><input class="in" id="np1" type="password" autocomplete="new-password" aria-describedby="pwrules"><div class="errt hide" id="np1-e"></div></div>
+        <div class="fld"><label class="lbl" for="np2">Type it again <span class="req">*</span></label><input class="in" id="np2" type="password" autocomplete="new-password"><div class="errt hide" id="np2-e"></div></div>
+        <ul class="xs muted" id="pwrules" style="margin:0 0 12px 18px;padding:0"><li>At least 8 characters</li><li>At least one letter and one number</li></ul>
+        <button type="submit" class="btn p" style="width:100%;justify-content:center" id="passBtn">Save password</button>
+      </form>
+    </section>
+  </div>
+  <p class="xs muted mt4" style="text-align:center">Prototype for review. Data is stored only in this browser. <button type="button" class="ulink" id="reset">Reset demo data</button></p>
+</main>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+(function () {
+  // username (case-insensitive) -> demo account and role page
+  const LOGINS = {
+    judge: ['u-arvind', 'judge.html'],
+    student: ['u-rohan-sharma', 'participant.html'],
+    faculty: ['u-meera', 'faculty.html#/dashboard'],
+    organizer: ['u-kavita', 'organiser.html#/dashboard'],
+    organiser: ['u-kavita', 'organiser.html#/dashboard'],
+    sponsor: ['u-anita', 'sponsor.html'],
+    superadmin: ['u-sandeep', 'admin.html']
+  };
+  const $id = id => document.getElementById(id);
+  const VIEWS = ['v-login', 'v-reg', 'v-forgot', 'v-mail', 'v-pass'];
+  const show = (v, focusId) => { VIEWS.forEach(x => $id(x).classList.toggle('hide', x !== v)); const f = $id(focusId) || $id(v).querySelector('h1'); if (f) { if (f.tagName === 'H1') f.setAttribute('tabindex', '-1'); f.focus(); } };
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show('v-login', 'un'));
+  const clearErr = ids => ids.forEach(k => { $id(k + '-e').classList.add('hide'); $id(k).classList.remove('err'); $id(k).removeAttribute('aria-invalid'); });
+  const setErr = (k, m) => { const el = $id(k + '-e'); el.textContent = m; el.classList.remove('hide'); $id(k).classList.add('err'); $id(k).setAttribute('aria-invalid', 'true'); $id(k).setAttribute('aria-describedby', k + '-e'); };
+  const mailOk = x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+
+  // ----- sign in
+  const form = $id('lf'), un = $id('un'), err = $id('err');
+  function fail(msg) { $id('errt').textContent = msg; err.classList.remove('hide'); un.classList.add('err'); un.setAttribute('aria-invalid', 'true'); un.focus(); un.select(); }
+  un.addEventListener('input', () => { err.classList.add('hide'); un.classList.remove('err'); un.removeAttribute('aria-invalid'); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = un.value.trim().toLowerCase().replace(/\s+/g, '');
+    if (!name) return fail('Enter a username.');
+    const hit = LOGINS[name] || (() => { const x = db.users.find(u => (u.email || '').toLowerCase() === name && u.pwSet); return x ? [x.id, x.role === 'participant' ? 'participant.html' : x.role + '.html'] : null; })();
+    if (!hit) return fail('"' + un.value.trim() + '" is not a demo username. Use judge, student, faculty, organizer, sponsor or SuperAdmin, or the email of an account you registered.');
+    const u = user(hit[0]);
+    if (u.role === 'judge' && u.status !== 'active') { u.status = 'active'; }
+    if (u.role === 'judge') u.lastIn = ist(NOW);
+    save(); signIn(u.id); location.href = hit[1];
+  });
+
+  // ----- flow state: what the emailed link does
+  let flow = null; // { kind: 'confirm' | 'reset', email, name, college }
+  const mailView = () => { $id('mailText').textContent = flow.kind === 'confirm' ? `We sent a confirmation link to ${flow.email}. Open it to confirm your email address and set your password.` : `If an account uses ${flow.email}, we sent it a link to choose a new password.`; show('v-mail', 'openMail'); };
+  $id('resend').onclick = () => toast('Email sent again');
+  $id('openMail').onclick = () => {
+    if (flow.kind === 'confirm') { $id('h-pass').textContent = 'Set your password'; $id('passText').textContent = `Email confirmed: ${flow.email}. Choose a password for your account.`; $id('passBtn').textContent = 'Save password and sign in'; }
+    else { $id('h-pass').textContent = 'Choose a new password'; $id('passText').textContent = `For ${flow.email}. Your old password stops working when you save.`; $id('passBtn').textContent = 'Save new password'; }
+    $id('np1').value = $id('np2').value = ''; clearErr(['np1', 'np2']); show('v-pass', 'np1');
+  };
+
+  // ----- register
+  db.colleges.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(c => { const o = document.createElement('option'); o.textContent = c.name; $id('rc').appendChild(o); });
+  $id('showReg').onclick = () => show('v-reg', 'rn');
+  $id('rf').addEventListener('submit', e => {
+    e.preventDefault(); clearErr(['rn', 're', 'rc']);
+    let ok = true; const bad = (k, m) => { setErr(k, m); ok = false; };
+    const name = $id('rn').value.trim(), email = $id('re').value.trim().toLowerCase(), college = $id('rc').value;
+    if (name.length < 3) bad('rn', 'Enter your full name.');
+    if (!mailOk(email)) bad('re', 'Enter a valid email address.');
+    else if (db.users.some(u => (u.email || '').toLowerCase() === email)) bad('re', 'This email already has an account. Sign in, or use Forgot password.');
+    if (!college) bad('rc', 'Choose your college.');
+    if (!ok) { const f = $id('rf').querySelector('.err'); if (f) f.focus(); return; }
+    flow = { kind: 'confirm', email, name, college }; mailView();
+  });
+
+  // ----- forgot password
+  $id('showForgot').onclick = () => show('v-forgot', 'fe');
+  $id('ff').addEventListener('submit', e => {
+    e.preventDefault(); clearErr(['fe']); const email = $id('fe').value.trim().toLowerCase();
+    if (!mailOk(email)) { setErr('fe', 'Enter a valid email address.'); $id('fe').focus(); return; }
+    flow = { kind: 'reset', email }; mailView(); // same message whether or not the account exists
+  });
+
+  // ----- set password
+  $id('pf').addEventListener('submit', e => {
+    e.preventDefault(); clearErr(['np1', 'np2']); const p1 = $id('np1').value, p2 = $id('np2').value;
+    if (p1.length < 8 || !/[A-Za-z]/.test(p1) || !/\d/.test(p1)) { setErr('np1', 'Use at least 8 characters with a letter and a number.'); $id('np1').focus(); return; }
+    if (p1 !== p2) { setErr('np2', 'The two passwords do not match.'); $id('np2').focus(); return; }
+    if (flow.kind === 'confirm') {
+      const tpl = db.users.find(u => u.role === 'participant').profile;
+      const profile = JSON.parse(JSON.stringify(tpl, (k, x) => k === '' ? x : typeof x === 'string' ? '' : Array.isArray(x) ? [] : x));
+      Object.assign(profile, { full_name: flow.name, email: flow.email, comm_email: flow.email, college: flow.college, relocate: true });
+      const u = { id: nid('u-s'), name: flow.name, role: 'participant', email: flow.email, org: flow.college, status: 'active', events: [], lastIn: ist(NOW), profile, emailConfirmed: stamp(), pwSet: stamp() };
+      db.users.push(u); log('Student registered and confirmed email', flow.name, flow.college); save(); signIn(u.id); location.href = 'participant.html';
+    } else {
+      const u = db.users.find(x => (x.email || '').toLowerCase() === flow.email);
+      if (u) { u.pwSet = stamp(); notify([u.id], { type: 'system', title: 'Your password was changed', body: 'If this was not you, contact the organiser straight away.', hash: '#/notifications' }); log('Reset password', u.name, 'By email link'); save(); }
+      show('v-login', 'un'); toast('Password saved. Sign in with your new password.');
+    }
+  });
+
+  $id('reset').onclick = () => { resetDb(); toast('Demo data reset'); };
+  un.focus();
+})();
+</script>
+</body>
+</html>

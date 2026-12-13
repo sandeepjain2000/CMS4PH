@@ -1,0 +1,4 @@
+.env*
+.vercel-cli
+node_modules
+.next

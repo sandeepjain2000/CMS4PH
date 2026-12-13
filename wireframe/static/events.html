@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · System events</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">System events and notifications · N-01 to N-03</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html" aria-current="page">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+
+<section class="docsec" id="catalogue">
+  <h2>System events catalogue</h2>
+  <p class="sub">Every event the system raises. Each event can create an in-app notification, an email (template in O-15), or both. v0.2 §5.6 lists the email triggers; events marked "New" come from the stakeholder decisions or the SaaS review and need sign-off. Times are in the event time zone (IST).</p>
+  <table class="dtab">
+    <thead><tr><th style="width:44px">#</th><th>Event</th><th>Raised when</th><th>Who is told</th><th>Channels</th><th>Timing</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr class="sec"><td colspan="7">Registration and teams</td></tr>
+      <tr><td class="mono">E01</td><td>Registration confirmed</td><td>Participant registers or a team is created</td><td>Team members</td><td>In-app, email</td><td>Immediately</td><td>§5.6</td></tr>
+      <tr><td class="mono">E02</td><td>Team invite received</td><td>SPOC invites a member</td><td>Invited participant</td><td>In-app, email</td><td>Immediately, reminder after 48h</td><td>New (D02)</td></tr>
+      <tr><td class="mono">E03</td><td>Incomplete profile reminder</td><td>A member is missing a mandatory profile attribute</td><td>The member, copy to SPOC</td><td>In-app, email</td><td>On joining, then 72h and 24h before the next deadline</td><td>§5.6, D07</td></tr>
+      <tr><td class="mono">E04</td><td>Submission locked by profile gate</td><td>SPOC opens a submission while a profile is incomplete</td><td>SPOC</td><td>In-app</td><td>Immediately</td><td>New (§5.2)</td></tr>
+      <tr class="sec"><td colspan="7">Milestones and deadlines</td></tr>
+      <tr><td class="mono">E05</td><td>Milestone opened</td><td>Milestone opening time is reached</td><td>Active teams</td><td>In-app, email</td><td>At opening time</td><td>§5.6</td></tr>
+      <tr><td class="mono">E06</td><td><b>Upcoming milestone deadline</b></td><td>Deadline approaching and the team has no submission for it</td><td>SPOC and members; organiser gets a summary</td><td>In-app, email</td><td>72h, 24h and 2h before the deadline</td><td>§5.6 (timings proposed)</td></tr>
+      <tr><td class="mono">E07</td><td>Grace period started</td><td>Deadline passed without a submission</td><td>SPOC and members</td><td>In-app, email</td><td>At the deadline</td><td>New (D06)</td></tr>
+      <tr><td class="mono">E08</td><td>Grace period ended: team overdue</td><td>1 day grace ended without a submission</td><td>Organiser; SPOC</td><td>In-app, email</td><td>At grace end</td><td>New (D06)</td></tr>
+      <tr><td class="mono">E09</td><td>Participation closed for delay</td><td>Organiser closes a delayed team</td><td>Team members</td><td>In-app, email</td><td>Immediately</td><td>§5.6, D06</td></tr>
+      <tr><td class="mono">E10</td><td>Submission received</td><td>SPOC submits a version</td><td>SPOC, copy to members</td><td>In-app, email</td><td>Immediately</td><td>§5.6</td></tr>
+      <tr><td class="mono">E11</td><td>Submission link unreachable</td><td>A submitted link fails the periodic check</td><td>SPOC; organiser</td><td>In-app</td><td>On check, while the milestone is open</td><td>New (SaaS)</td></tr>
+      <tr class="sec"><td colspan="7">Topic change</td></tr>
+      <tr><td class="mono">E12</td><td>Topic change requested</td><td>SPOC sends a request</td><td>Organiser, sponsor</td><td>In-app, email</td><td>Immediately</td><td>New (D04)</td></tr>
+      <tr><td class="mono">E13</td><td>Topic change applied or declined</td><td>Organiser or sponsor acts on the request</td><td>Team members</td><td>In-app, email</td><td>Immediately</td><td>§5.6, D04</td></tr>
+      <tr><td class="mono">E14</td><td>Topic change window closing</td><td>Cutoff approaching and the team still has its one change</td><td>SPOC</td><td>In-app</td><td>48h before cutoff</td><td>New</td></tr>
+      <tr class="sec"><td colspan="7">Q&amp;A (only on milestones with Q&amp;A on)</td></tr>
+      <tr><td class="mono">E15</td><td>New Q&amp;A ticket</td><td>Organiser opens a ticket</td><td>Team members</td><td>In-app, email</td><td>Immediately</td><td>§5.6, D05</td></tr>
+      <tr><td class="mono">E16</td><td>New Q&amp;A reply</td><td>A message is added to a ticket</td><td>The other side (organiser or team)</td><td>In-app, email</td><td>Immediately; batched if several within 10 minutes</td><td>§5.6, D03</td></tr>
+      <tr><td class="mono">E17</td><td>Ticket waiting for the team</td><td>Ticket is "Awaiting team" for 48h</td><td>Team members</td><td>In-app, email</td><td>After 48h</td><td>New</td></tr>
+      <tr class="sec"><td colspan="7">Evaluation and results</td></tr>
+      <tr><td class="mono">E18</td><td>Judge credentials sent</td><td>Admin creates a judge account or resends the link</td><td>Judge</td><td>Email</td><td>Immediately</td><td>§5.6</td></tr>
+      <tr><td class="mono">E19</td><td>Judge has not signed in</td><td>Set-password link unused after 3 days</td><td>Admin, organiser</td><td>In-app</td><td>After 3 days</td><td>New (SaaS)</td></tr>
+      <tr><td class="mono">E20</td><td>Evaluations due</td><td>Judging window closing with entries not evaluated</td><td>Judge</td><td>In-app, email</td><td>72h and 24h before the window closes</td><td>New</td></tr>
+      <tr><td class="mono">E21</td><td>Go / No-Go result</td><td>Organiser publishes results of an elimination milestone</td><td>Team members</td><td>In-app, email</td><td>On publish</td><td>§5.6</td></tr>
+      <tr class="sec"><td colspan="7">Closure (D09)</td></tr>
+      <tr><td class="mono">E22</td><td>Closure scheduled</td><td>Organiser sets a date to close for participants</td><td>Participants</td><td>In-app, email</td><td>On scheduling and 24h before</td><td>New</td></tr>
+      <tr><td class="mono">E23</td><td>Event closed for participants</td><td>Organiser completes stage 3</td><td>Participants, faculty, judges</td><td>In-app, email</td><td>Immediately</td><td>D09</td></tr>
+      <tr><td class="mono">E24</td><td>Evaluation closed</td><td>Organiser completes stage 4</td><td>Judges, faculty</td><td>In-app, email</td><td>Immediately</td><td>D09</td></tr>
+      <tr><td class="mono">E25</td><td>Results disclosed (event completion notice)</td><td>Organiser discloses results</td><td>Participants, faculty, judges</td><td>In-app, email</td><td>Immediately</td><td>§5.6, D09</td></tr>
+      <tr class="sec"><td colspan="7">Platform</td></tr>
+      <tr><td class="mono">E26</td><td>Email bounced</td><td>Mail provider rejects an address</td><td>Organiser, admin</td><td>In-app</td><td>Immediately</td><td>New (SaaS)</td></tr>
+      <tr><td class="mono">E27</td><td>Export ready</td><td>A background export finishes</td><td>The person who asked for it</td><td>In-app, email</td><td>On completion</td><td>New (SaaS)</td></tr>
+      <tr><td class="mono">E28</td><td>New event open to join</td><td>Organiser publishes an event open to the participant's college</td><td>Eligible participants</td><td>In-app</td><td>On publish</td><td>New</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec" id="sample">
+  <h2>Generated sample events</h2>
+  <p class="sub">Event instances produced by the sample data, up to Wednesday 9 Dec 2026, 10:30 IST. These are the items shown in the notifications panel, activity feed and "Coming up" lists in the wireframe.</p>
+  <table class="dtab">
+    <thead><tr><th>When</th><th>Event</th><th>Competition</th><th>Details</th><th>Told</th></tr></thead>
+    <tbody>
+      <tr><td class="nowrap">9 Dec, 09:05</td><td>E16 New Q&amp;A reply (reopen)</td><td>Business Plan Comp. 2026</td><td>Q-006 reopened for Riverbend: advisors must be marked clearly</td><td>Riverbend members</td></tr>
+      <tr><td class="nowrap">9 Dec, 08:50</td><td>E15 New Q&amp;A ticket</td><td>Business Plan Comp. 2026</td><td>Q-005 "Competitor list looks incomplete" for Lattice</td><td>Lattice members; faculty can view</td></tr>
+      <tr><td class="nowrap">9 Dec, 08:00</td><td><b>E06 Upcoming milestone deadline (72h)</b></td><td>Business Plan Comp. 2026</td><td>Milestone 2 due Sat 12 Dec, 18:00. 22 teams without a final submission were reminded. 13 have not started.</td><td>22 teams; organiser summary</td></tr>
+      <tr><td class="nowrap">9 Dec, 08:00</td><td>E20 Evaluations due</td><td>Business Plan Comp. 2026</td><td>Dr. Arvind Kulkarni: 8 of 16 entries evaluated. Window closes 14 Dec.</td><td>Judge</td></tr>
+      <tr><td class="nowrap">9 Dec, 07:45</td><td>E03 Incomplete profile reminder</td><td>Business Plan Comp. 2026</td><td>Aman Verma missing Phone number, Roll number</td><td>Aman Verma, copy to Rohan Sharma</td></tr>
+      <tr><td class="nowrap">9 Dec, 06:00</td><td>E14 Topic change window closing</td><td>Business Plan Comp. 2026</td><td>Changes close 11 Dec, 18:00</td><td>SPOCs of 37 active teams that still have their change</td></tr>
+      <tr><td class="nowrap">9 Dec, 06:00</td><td>E06 Upcoming milestone deadline (summary)</td><td>AI for Civic Problems Challenge</td><td>Closes in 11 days, 20 Dec 23:59. 6,240 entrants registered.</td><td>Organiser</td></tr>
+      <tr><td class="nowrap">8 Dec, 18:05</td><td>E23 Event closed for participants</td><td>Green Campus Ideathon</td><td>Judges and organiser can add inputs to the final milestone until 14 Dec</td><td>66 participants, faculty, 3 judges</td></tr>
+      <tr><td class="nowrap">8 Dec, 17:45</td><td>E15 New Q&amp;A ticket</td><td>Business Plan Comp. 2026</td><td>Q-004 "Confirm pilot partner letter" for Quantum Ledger</td><td>Quantum Ledger members</td></tr>
+      <tr><td class="nowrap">8 Dec, 14:10</td><td>E12 Topic change requested</td><td>Business Plan Comp. 2026</td><td>Urban Loop: to "Last-mile EV charging for apartment complexes"</td><td>Organiser, Northwind Capital</td></tr>
+      <tr><td class="nowrap">8 Dec, 12:15</td><td>E18 Judge credentials sent</td><td>Platform</td><td>Sanjay Gupta. Link expires 13 Dec.</td><td>Judge</td></tr>
+      <tr><td class="nowrap">8 Dec, 09:30</td><td>E16 New Q&amp;A reply</td><td>Business Plan Comp. 2026</td><td>Neha Iyer replied on Q-003. Ticket awaiting organiser.</td><td>Organiser</td></tr>
+      <tr><td class="nowrap">7 Dec, 11:40</td><td>E26 Email bounced</td><td>Business Plan Comp. 2026</td><td>2 participant addresses rejected</td><td>Organiser, admin</td></tr>
+      <tr><td class="nowrap">6 Dec, 19:10</td><td>E10 Submission received</td><td>Business Plan Comp. 2026</td><td>Quantum Ledger, Milestone 2, v1 (3 files, 1 link)</td><td>Quantum Ledger members</td></tr>
+      <tr><td class="nowrap">2 Dec, 11:00</td><td>E25 Results disclosed</td><td>Smart Mobility Hackathon</td><td>Results and external feedback released. Event is read-only.</td><td>Participants, faculty, judges</td></tr>
+      <tr><td class="nowrap">1 Dec, 18:00</td><td>E08 Grace period ended: team overdue</td><td>Business Plan Comp. 2026</td><td>Zero Gravity, Pixel Pioneers missed Milestone 1</td><td>Organiser; both SPOCs</td></tr>
+      <tr><td class="nowrap">1 Dec, 10:00</td><td>E09 Participation closed for delay</td><td>Business Plan Comp. 2026</td><td>Bluebird Labs</td><td>Bluebird Labs members</td></tr>
+      <tr><td class="nowrap">1 Dec, 09:30</td><td>E21 Go / No-Go result</td><td>Business Plan Comp. 2026</td><td>Milestone 1 results: 39 Go, 6 No-Go</td><td>45 teams</td></tr>
+      <tr><td class="nowrap">1 Dec, 09:00</td><td>E05 Milestone opened</td><td>Business Plan Comp. 2026</td><td>Milestone 2 open until 12 Dec, 18:00</td><td>39 active teams</td></tr>
+      <tr><td class="nowrap">30 Nov, 18:00</td><td>E07 Grace period started</td><td>Business Plan Comp. 2026</td><td>3 teams missed Milestone 1. Grace until 1 Dec, 18:00.</td><td>3 teams</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================== N-01 -->
+<section class="frame" id="N-01">
+  <div class="frame-title"><span class="id">N-01</span><h2>Notifications panel</h2><span class="who">Participant · Rohan Sharma · opened from the bell</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it on">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>My events</b></span><span class="sp"></span><span class="bell" style="outline:2px solid hsl(var(--ring))">●<span class="d"></span></span><span class="av">RS</span></div>
+      <div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:70%"></div><div class="sk mt3" style="width:85%"></div><div class="sk mt3" style="width:60%"></div></div>
+    </div>
+    <div class="popover" style="right:60px;top:52px">
+      <div class="row between" style="padding:10px 14px;border-bottom:1px solid hsl(var(--border))"><b>Notifications</b><span class="ulink xs">Mark all as read</span></div>
+      <div class="feed-g">Today</div>
+      <div class="feed-i un"><span class="ty">⏱</span><div class="grow"><div class="m">Milestone 2 is due in 3 days <i class="mk">1</i></div><div class="xs muted">Quantum Ledger · Presentation deck · Sat 12 Dec, 18:00 IST. 1 day grace applies.</div><div class="xs mt1"><span class="ulink">Open submission</span> · 08:00</div></div><span class="dot"></span></div>
+      <div class="feed-i un"><span class="ty">!</span><div class="grow"><div class="m">Submission locked: a teammate's profile is incomplete</div><div class="xs muted">Aman Verma is missing Phone number and Roll number.</div><div class="xs mt1"><span class="ulink">See team status</span> · 07:45</div></div><span class="dot"></span></div>
+      <div class="feed-i"><span class="ty">T</span><div class="grow"><div class="m">Topic change window closes on 11 Dec</div><div class="xs muted">Your team has one change available.</div><div class="xs mt1"><span class="ulink">View topic</span> · 06:00</div></div></div>
+      <div class="feed-g">Yesterday</div>
+      <div class="feed-i un"><span class="ty">?</span><div class="grow"><div class="m">New question Q-004 from the organiser</div><div class="xs muted">Confirm pilot partner letter. Any team member can reply.</div><div class="xs mt1"><span class="ulink">Reply</span> · 17:45</div></div><span class="dot"></span></div>
+      <div class="feed-i"><span class="ty">■</span><div class="grow"><div class="m">Green Campus Ideathon is closed for submissions</div><div class="xs muted">You can still view your work. Results will be shared by the organiser.</div></div></div>
+      <div class="row between" style="padding:8px 14px"><span class="ulink xs">View all notifications</span><span class="ulink xs">Preferences</span></div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>The upcoming milestone deadline (E06) is the top item. Each notification opens the screen where the user acts. Opening it marks it read.</span></li>
+    <li><span>Grouped by recency, unread dot, mark all as read, link to preferences. Only events that apply to the user's role are shown.</span></li>
+    <li><span>The red dot on the bell is the only counter. Business numbers are never shown in badges.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== N-02 -->
+<section class="frame" id="N-02">
+  <div class="frame-title"><span class="id">N-02</span><h2>Activity feed</h2><span class="who">Organiser · Workspace</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="ws"><span>Westbridge Institute of Tech.</span><span class="muted">▾</span></div>
+      <div class="it">Events</div><div class="it on">Activity <span class="cnt">6</span></div><div class="it">Email templates</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>Activity</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">KM</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Activity</h1><p>Events from all your competitions. Items that need a decision are marked "Action needed".</p></div><span class="btn o">Mark all as read</span></div>
+        <div class="tabs"><span class="tab on">All</span><span class="tab">Action needed 4</span><span class="tab">Deadlines</span><span class="tab">Q&amp;A</span><span class="tab">Teams</span><span class="tab">Closure</span><span class="tab">System</span></div>
+        <div class="toolbar"><span class="btn o sm">Event: All ▾</span><span class="btn o sm">Last 7 days ▾</span></div>
+        <div class="card flush">
+          <div class="feed-g">Today</div>
+          <div class="feed-i un"><span class="ty">⏱</span><div class="grow"><div class="row wrap"><span class="m">Milestone 2 deadline in 3 days</span><span class="badge s-warn">Action needed</span></div><div class="xs muted">Business Plan Competition 2026 · 13 of 39 active teams have not started. 72-hour reminders sent to 22 teams.</div></div><span class="btn o sm">View teams</span></div>
+          <div class="feed-i un"><span class="ty">!</span><div class="grow"><div class="row wrap"><span class="m">Grace period ended for 2 teams</span><span class="badge s-warn">Action needed</span></div><div class="xs muted">Business Plan Competition 2026 · Zero Gravity, Pixel Pioneers. Close their participation or keep them open.</div></div><span class="btn o sm">Review teams</span></div>
+          <div class="feed-i"><span class="ty">⏱</span><div class="grow"><div class="m">AI for Civic Problems Challenge closes in 11 days</div><div class="xs muted">6,240 entrants · final deadline 20 Dec, 23:59 IST</div></div><span class="btn g sm">Open</span></div>
+          <div class="feed-g">Yesterday</div>
+          <div class="feed-i un"><span class="ty">?</span><div class="grow"><div class="row wrap"><span class="m">New reply on Q-003</span><span class="badge s-warn">Action needed</span></div><div class="xs muted">Neha Iyer replied for Quantum Ledger. Awaiting you.</div></div><span class="btn o sm">Open ticket</span></div>
+          <div class="feed-i un"><span class="ty">T</span><div class="grow"><div class="row wrap"><span class="m">Topic change requested by Urban Loop</span><span class="badge s-warn">Action needed</span></div><div class="xs muted">Window closes 11 Dec, 18:00.</div></div><span class="btn o sm">Review</span></div>
+          <div class="feed-i"><span class="ty">■</span><div class="grow"><div class="m">Green Campus Ideathon closed for participants</div><div class="xs muted">By you · judges can add inputs to the final milestone until 14 Dec</div></div><span class="btn g sm">Open</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Full history of the events in the catalogue for the organiser's competitions, filterable by type and event.</span></li>
+    <li><span>"Action needed" items stay flagged until the action is taken, not just until read.</span></li>
+    <li><span>This is a notification feed. The audit log (A-03) is separate and permanent.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== N-03 -->
+<section class="frame" id="N-03">
+  <div class="frame-title"><span class="id">N-03</span><h2>Notification preferences</h2><span class="who">All roles · Account</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications</div><div class="it on">My profile</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My profile › <b>Notifications</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Notification preferences</h1><p>Choose how you hear about events. Some messages can't be turned off because they affect your participation.</p></div></div>
+        <div class="tbl"><table class="t">
+          <thead><tr><th>Event</th><th>In-app</th><th>Email</th></tr></thead>
+          <tbody>
+            <tr><td>Upcoming milestone deadlines</td><td><span class="sw on dis"></span></td><td><span class="sw on dis"></span> <span class="xs muted">Required</span></td></tr>
+            <tr><td>Grace period, overdue and participation closed</td><td><span class="sw on dis"></span></td><td><span class="sw on dis"></span> <span class="xs muted">Required</span></td></tr>
+            <tr><td>New Q&amp;A tickets and replies</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td></tr>
+            <tr><td>Profile and team reminders</td><td><span class="sw on"></span></td><td><span class="sw"></span></td></tr>
+            <tr><td>Topic change updates</td><td><span class="sw on"></span></td><td><span class="sw on"></span></td></tr>
+            <tr><td>Results and closure</td><td><span class="sw on dis"></span></td><td><span class="sw on dis"></span> <span class="xs muted">Required</span></td></tr>
+            <tr><td>New events open to join</td><td><span class="sw on"></span></td><td><span class="sw"></span></td></tr>
+          </tbody></table></div>
+        <div class="row between mt3"><span class="xs muted">Email digest for Q&amp;A replies: <b>Send each reply</b> ▾</span><span class="btn p">Save preferences</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Not in v0.2. Added by the SaaS review so users can reduce noise without missing deadlines.</span></li>
+    <li><span>Deadline, delay and closure messages are required because they change what the user can do.</span></li>
+  </ol></aside>
+</section>
+
+</main>
+</body>
+</html>

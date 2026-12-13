@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · Decisions and SaaS review</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Decisions applied, SaaS review, guideline alignment, open questions</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html" aria-current="page">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+
+<div class="board-intro">
+  <h1>Decisions and SaaS review</h1>
+  <p>Part 1 records how each stakeholder decision is reflected in the wireframe. Part 2 is a separate review of the requirements from a SaaS product perspective, done independently of the design prompts. Part 3 checks the wireframe against the SaaS Product Structure v6 and Visual Design v8 guidelines. Part 4 lists what still needs a decision.</p>
+  <div class="toc"><a href="#decisions">1. Decisions D01 to D09</a><a href="#saas">2. SaaS review</a><a href="#guidelines">3. Guideline alignment</a><a href="#open">4. Open questions</a><a href="#doc">5. Proposed additions to the requirements</a></div>
+</div>
+
+<section class="docsec" id="decisions">
+  <h2>1. Decisions D01 to D09 as applied</h2>
+  <p class="sub">Stakeholder answers received on 9 Dec 2026. Where an answer could be read two ways, the reading used is stated and the item is also listed under Open questions.</p>
+  <table class="dtab">
+    <thead><tr><th style="width:52px">ID</th><th>Question in v0.2</th><th>Decision</th><th>How the wireframe applies it</th><th>Screens</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">D01</td><td>Embedded PlacementHub module or standalone app?</td><td>Independent. PlacementHub is already in production; this application works in coordination with it.</td><td>Own shell, navigation and data. Coordination points: sign-in, profile attributes, deep link from PlacementHub hackathon listings, optional results back to the student record. Each is a switch in platform settings.</td><td>Overview, P-09, A-04</td></tr>
+      <tr><td class="mono">D02</td><td>Can a participant be in more than one team in an event?</td><td>No. All teams and all members are separate. No overlap.</td><td>Invite and accept are blocked with a message naming the existing team. Shown as a platform policy.</td><td>P-04, O-06, A-04</td></tr>
+      <tr><td class="mono">D03</td><td>Can any team member reply to Q&amp;A, or only the SPOC?</td><td>Any team member can reply.</td><td>Reply box for every member; each message shows author and role. Submission remains SPOC-only.</td><td>P-07, O-09</td></tr>
+      <tr><td class="mono">D04</td><td>Who approves a topic change, and the cutoff policy?</td><td>The sponsor or the organiser can apply the change, one time.</td><td>Reading used: the team requests, the organiser or sponsor applies it, once per team. Cutoff date set per event. Full history kept.</td><td>P-08, O-08</td></tr>
+      <tr><td class="mono">D05</td><td>Can teams start Q&amp;A tickets?</td><td>Only the organiser can initiate Q&amp;A.</td><td>New ticket is organiser-only. Q&amp;A exists only on milestones with the Q&amp;A attribute on; if it is off there are no questions and answers.</td><td>O-09, O-10, O-11, P-07</td></tr>
+      <tr><td class="mono">D06</td><td>Grace period before delay disqualification?</td><td>1 day. The organiser can close a team's participation when it is delayed.</td><td>Grace end shown next to every deadline. After grace the team is Overdue and waits for the organiser to close or keep it open. Nothing closes automatically.</td><td>O-04, O-06, O-07, P-02</td></tr>
+      <tr><td class="mono">D07</td><td>Which profile fields are mandatory?</td><td>Profile attributes carry mandatory and optional flags.</td><td>Per-event attribute table with a Mandatory switch. The profile and the team gate use the same flags. The default field list shown is a proposal.</td><td>O-03, P-03, P-09</td></tr>
+      <tr><td class="mono">D08</td><td>File storage and size caps?</td><td>Everything on AWS, with S3 for objects. The front end defines the limits.</td><td>Limits shown and enforced in the upload screen. Any file format, multiple files and multiple links. Numbers (25 MB, 10 files, 10 links) are placeholders.</td><td>O-03, P-05, A-04</td></tr>
+      <tr><td class="mono">D09</td><td>Does completion lock records, and who reopens?</td><td>Closure has two perspectives. Participants are closed first. Then judges and organiser, who meanwhile can only add inputs for the last milestone. The organiser discloses results. Students, judges and faculty can visit the portal after closure.</td><td>Five-stage lifecycle: Draft, Live, Closed for participants, Closed for judges &amp; organiser, Results disclosed. Each stage gates actions. Portal stays read-only after closure. Reopen is not decided.</td><td>Overview, O-13, O-14, P-10, P-11, J-04, F-01</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec" id="saas">
+  <h2>2. SaaS perspective review</h2>
+  <p class="sub">Independent review of Requirements v0.2 and the decisions, assuming real users at scale (5,000 to 10,000 entries, external judges, several colleges). Product capability gaps only, not visual design. Items marked Critical should be resolved before the database design is signed off.</p>
+  <table class="dtab">
+    <thead><tr><th style="width:36px">#</th><th style="width:150px">Area</th><th>Issue</th><th>Impact</th><th>Area of action</th><th style="width:64px">Critical</th></tr></thead>
+    <tbody>
+      <tr class="sec"><td colspan="6">Tenancy, roles and access</td></tr>
+      <tr><td>1</td><td>Tenant model</td><td>v0.2 has no tenant concept. PlacementHub has one tenant per college, but events, sponsors and judges can span colleges.</td><td>Data leakage between colleges. Unclear owner of an event and its files.</td><td>Define the tenant (college workspace), event ownership, and how external judges and sponsors are scoped to specific events only.</td><td>Yes</td></tr>
+      <tr><td>2</td><td>Permission matrix</td><td>Roles are listed but there is no role × action × lifecycle-stage matrix. "Faculty as permitted" is open-ended.</td><td>Inconsistent access, hard to test, hard to audit.</td><td>Write the matrix. The wireframe's lifecycle table (Overview) and faculty permission list (F-01) are a starting point.</td><td>Yes</td></tr>
+      <tr><td>3</td><td>Sponsor role</td><td>D04 lets the sponsor apply topic changes, but the sponsor is not a role in §4.</td><td>No way to grant or limit sponsor access.</td><td>Add a sponsor role with event-scoped access, or route sponsor actions through the organiser.</td><td>Yes</td></tr>
+      <tr><td>4</td><td>Judge credentials</td><td>Admins "distribute credentials directly".</td><td>Passwords in email or chat; no proof of who scored.</td><td>One-time set-password link with expiry, disable and reset, optional two-step verification (J-01, A-02).</td><td>Yes</td></tr>
+      <tr class="sec"><td colspan="6">Files, links and data integrity</td></tr>
+      <tr><td>5</td><td>Upload limits (D08)</td><td>Limits exist only in the front end.</td><td>Client checks can be bypassed; storage cost and abuse.</td><td>Keep the front-end limits for the experience, and also enforce size and count when issuing the S3 upload (signed upload with conditions).</td><td>Yes</td></tr>
+      <tr><td>6</td><td>Any file format</td><td>Any format is accepted and passed to judges and organisers.</td><td>Malware reaches reviewers.</td><td>Virus scan on upload, short-lived download links, inline preview only for safe types (PDF, images).</td><td>Yes</td></tr>
+      <tr><td>7</td><td>Links as submissions</td><td>Links (for example shared ChatGPT threads) can change or disappear after the deadline.</td><td>Judges may evaluate content that differs from what was submitted.</td><td>Record link check time and status, flag unreachable links during the window (E11), consider asking for an exported copy alongside the link.</td><td>Yes</td></tr>
+      <tr><td>8</td><td>Time zones and deadlines</td><td>Deadline, grace and "submitted at" are not tied to one clock.</td><td>Disputes at the cutoff.</td><td>Store in UTC, show the event time zone, compute grace and status on the server, show a countdown.</td><td>Yes</td></tr>
+      <tr><td>9</td><td>Concurrency</td><td>Deadline spikes and double clicks are not covered.</td><td>Duplicate versions, lost replies.</td><td>Safe-to-repeat submit, version numbers assigned by the server, button disabled while saving.</td><td>No</td></tr>
+      <tr class="sec"><td colspan="6">Workflow gaps</td></tr>
+      <tr><td>10</td><td>Team lifecycle</td><td>No rules for invites, a member leaving, SPOC leaving, or a team dissolving.</td><td>Teams stuck with nobody able to submit.</td><td>Define invite, accept and expiry; SPOC transfer; leave team; what happens to a team below minimum size.</td><td>Yes</td></tr>
+      <tr><td>11</td><td>Profile gate after joining</td><td>A member who joins late can block a team that already submitted.</td><td>Team cannot resubmit close to the deadline.</td><td>Reminder on join (E03), clear blocking message (P-02), and consider locking membership after a set date.</td><td>No</td></tr>
+      <tr><td>12</td><td>Judge independence</td><td>Visibility between judges and conflicts of interest are not defined.</td><td>Anchoring and biased scores.</td><td>Hide other judges' scores until a judge submits; allow declaring a conflict; organiser sees all.</td><td>No</td></tr>
+      <tr><td>13</td><td>Scoring rubric</td><td>Criteria, scale and how scores combine are not defined.</td><td>Can't design the evaluation tables.</td><td>Define rubric per milestone and the aggregation (average, weighted, organiser override).</td><td>Yes</td></tr>
+      <tr><td>14</td><td>Reopen and recovery</td><td>D09 does not say who can reopen a stage. Disclosure can't be undone once seen.</td><td>No recovery from a mistaken closure.</td><td>Allow reopening stage 3 or 4 by admin with a reason and audit entry; keep disclosure irreversible with strong confirmation (O-14).</td><td>No</td></tr>
+      <tr class="sec"><td colspan="6">Communication, reporting and compliance</td></tr>
+      <tr><td>15</td><td>Notifications</td><td>Only email templates are specified.</td><td>Users miss deadlines; organisers can't see what needs action.</td><td>In-app notifications, activity feed, preferences, bounce handling. System events catalogue (events.html).</td><td>No</td></tr>
+      <tr><td>16</td><td>Exports at scale</td><td>CSV/Excel exports for 10,000 rows are synchronous; participant text goes straight into spreadsheets.</td><td>Timeouts; spreadsheet formula injection.</td><td>Background export with "Export ready" (E27); exports follow current filters; escape cells starting with = + - @.</td><td>Yes</td></tr>
+      <tr><td>17</td><td>Audit scope</td><td>audit_logs is listed but its scope is not.</td><td>Can't answer who closed, scored or changed what.</td><td>Permanent log for closure, disclosure, topic changes, Go/No-Go, score changes, credentials, exports, settings (A-03).</td><td>No</td></tr>
+      <tr><td>18</td><td>Privacy and retention</td><td>Portal stays open after closure; no retention, consent or deletion rules. Profiles are shared with external judges and sponsors.</td><td>Personal data kept forever; compliance risk.</td><td>Retention period per event, consent for sharing with judges and sponsors, "visible to judges" flag per attribute (O-03), personal data export and deletion.</td><td>Yes</td></tr>
+      <tr class="sec"><td colspan="6">Scale, onboarding and support</td></tr>
+      <tr><td>19</td><td>Large lists</td><td>v0.2 mentions pagination.</td><td>Slow tables at 10,000 entries.</td><td>Server-side search, filters and sort with load-on-scroll.</td><td>No</td></tr>
+      <tr><td>20</td><td>Organiser onboarding</td><td>No setup guidance and no reuse of past events.</td><td>Slow, error-prone setup.</td><td>Setup checklist for drafts (O-16) and clone event (O-01).</td><td>No</td></tr>
+      <tr><td>21</td><td>Sessions</td><td>No idle timeout or session control, with judges on shared machines.</td><td>Stale sessions.</td><td>Idle timeout warning, sign out of other sessions, admin "sign out all sessions" for a judge.</td><td>No</td></tr>
+      <tr><td>22</td><td>Mobile and accessibility</td><td>Participants are mostly students on phones (per PlacementHub).</td><td>Unusable submission on mobile.</td><td>Mobile-first participant screens (P-12), 44 px touch targets, keyboard and screen-reader support, status never by colour alone.</td><td>No</td></tr>
+      <tr><td>23</td><td>Help and support</td><td>Teams can't open Q&amp;A (D05) and there is no other channel.</td><td>Questions about rules land in personal email.</td><td>Event rules page, event contact and Help link to PlacementHub support.</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <p class="xs muted mt3">Top 3 critical issues: tenant and permission model (1, 2, 3), file and link safety (5, 6, 7), and privacy and retention after closure (18).</p>
+</section>
+
+<section class="docsec" id="guidelines">
+  <h2>3. Alignment with the SaaS guidelines</h2>
+  <p class="sub">Checked against SaaS Product Structure v6 and Visual Design v8. Website and QA prompts were not used, as requested.</p>
+  <table class="dtab">
+    <thead><tr><th>Guideline</th><th>How the wireframe meets it</th><th>Gap or deviation</th></tr></thead>
+    <tbody>
+      <tr><td>Application shell</td><td>Left sidebar, compact header, search, notifications and account top right, on every screen.</td><td>None</td></tr>
+      <tr><td>Navigation, max two levels</td><td>Workspace pages, then event pages as a labelled sub-group.</td><td>None</td></tr>
+      <tr><td>Global search</td><td>Header search with Ctrl K across events, teams, tickets.</td><td>Results view not drawn.</td></tr>
+      <tr><td>Notifications</td><td>Bell with dot, grouped panel, actionable items, mark all read, preferences (N-01 to N-03).</td><td>None</td></tr>
+      <tr><td>Page structure</td><td>Breadcrumb, title, one primary action, data controls, content.</td><td>None</td></tr>
+      <tr><td>Data tables</td><td>Search, filters with chips and Clear all, sortable headers, select all with partial state, sticky bulk bar, row actions, export, column toggle, record count.</td><td>Static: sorting and selection are drawn as states, not working.</td></tr>
+      <tr><td>No pagination</td><td>Load more on scroll at 10,000 entries.</td><td>v0.2 says pagination. Needs agreement.</td></tr>
+      <tr><td>Create and edit pattern</td><td>Side sheets for edits (O-05, A-02), dialogs for confirmations, full pages for submission and evaluation.</td><td>None</td></tr>
+      <tr><td>States</td><td>Loading, empty, zero results, error, no permission, partial upload failure (O-17), plus closed and read-only states.</td><td>None</td></tr>
+      <tr><td>Destructive actions</td><td>Counts shown, reason required, type-to-confirm for closure, Undo toast for close participation, archive instead of delete.</td><td>None</td></tr>
+      <tr><td>Restricted actions</td><td>One rule everywhere: show disabled with a reason.</td><td>None</td></tr>
+      <tr><td>First-run</td><td>Draft event checklist (O-16).</td><td>None</td></tr>
+      <tr><td>Settings</td><td>Event settings with tabs; platform settings in the sidebar footer.</td><td>None</td></tr>
+      <tr><td>Audit trail</td><td>A-03 and topic history (O-08).</td><td>None</td></tr>
+      <tr><td>Responsive</td><td>Participant mobile frame (P-12).</td><td>Organiser and judge mobile not drawn (desktop-first roles).</td></tr>
+      <tr><td>Visual tokens</td><td>Shadcn HSL tokens, Inter, pill tabs, semantic status badges, numbers without containers, borders over shadows.</td><td>Semantic text colours are darkened slightly to meet WCAG AA contrast.</td></tr>
+      <tr><td>Icons (Lucide)</td><td>Text glyphs used as placeholders.</td><td>Lucide needs a script; left out to keep the wireframe code-free.</td></tr>
+      <tr><td>Accessibility</td><td>Labels above fields, required markers, status always has text, focus order follows layout.</td><td>Full WCAG validation needs testing of the built product with assistive technology.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec" id="open">
+  <h2>4. Open questions for sign-off</h2>
+  <table class="dtab">
+    <thead><tr><th style="width:52px">#</th><th>Question</th><th>Assumption in the wireframe</th><th>Screens</th></tr></thead>
+    <tbody>
+      <tr><td>Q1</td><td>D04: does the team request a topic change, or does the organiser or sponsor change it directly?</td><td>Team requests; organiser or sponsor applies; once per team.</td><td>P-08, O-08</td></tr>
+      <tr><td>Q2</td><td>D03: the answer read "any team member can apply. Reply." Is this about Q&amp;A replies only?</td><td>Yes, replies only. Submission stays SPOC-only.</td><td>P-07</td></tr>
+      <tr><td>Q3</td><td>D05 says only the organiser initiates Q&amp;A. v0.2 also mentions evaluators. Can judges open tickets?</td><td>No. Judges read Q&amp;A.</td><td>O-09, J-03</td></tr>
+      <tr><td>Q4</td><td>D09: who can reopen a closed stage?</td><td>Not drawn. Proposal: platform admin, with a reason.</td><td>O-13</td></tr>
+      <tr><td>Q5</td><td>How does "completion authority" (§5.1: participant, organiser or PlacementHub) fit the two-stage closure?</td><td>Completion authority performs stage 5 (disclose). Participants as completion authority is unclear.</td><td>O-03, O-13</td></tr>
+      <tr><td>Q6</td><td>D07: the default list of mandatory and optional attributes.</td><td>As in O-03 and P-09.</td><td>O-03</td></tr>
+      <tr><td>Q7</td><td>D08: numeric limits for file size, file count and link count.</td><td>25 MB, 10 files, 10 links.</td><td>P-05, A-04</td></tr>
+      <tr><td>Q8</td><td>D01: shared sign-in with PlacementHub, and which profile data comes from it.</td><td>Shared sign-in; name, email, college, branch, batch, skills from PlacementHub.</td><td>P-09, A-04</td></tr>
+      <tr><td>Q9</td><td>Can students outside PlacementHub colleges join open events such as Use Case A?</td><td>Not covered.</td><td>P-04</td></tr>
+      <tr><td>Q10</td><td>Scoring rubric and result format (score, rank, Finalist, prizes).</td><td>Placeholder criteria and outcome labels.</td><td>J-03, P-11</td></tr>
+      <tr><td>Q11</td><td>Can faculty reply in Q&amp;A or evaluate?</td><td>View only by default; organiser grants more per event.</td><td>F-01</td></tr>
+      <tr><td>Q12</td><td>Can non-SPOC members edit a draft submission?</td><td>View only.</td><td>P-06</td></tr>
+      <tr><td>Q13</td><td>Pagination (v0.2) or load-on-scroll (guideline)?</td><td>Load-on-scroll.</td><td>O-06</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="docsec" id="doc">
+  <h2>5. Proposed additions to the requirements document (v0.3)</h2>
+  <p class="sub">The wireframe introduces content that should also go into the requirements document so the three baseline artifacts stay consistent.</p>
+  <ul>
+    <li><b>Context:</b> PlacementHub is already in production. The Competition Management System is an independent application (D01) that works in coordination with it. PlacementHub's BRD is a reference document.</li>
+    <li><b>Section 8:</b> replace "Open" with the decisions in Part 1, and add Q1 to Q13.</li>
+    <li><b>Milestone attribute:</b> a Q&amp;A on/off flag per milestone. When it is off, there is no Q&amp;A for that milestone. Add <span class="mono">qa_enabled</span> to the milestones entity.</li>
+    <li><b>Closure:</b> the five-stage lifecycle and the permission table from the Overview page. Add a stage field and stage history to events.</li>
+    <li><b>Deliverables:</b> multiple files of any format (documents, spreadsheets, PDF, PowerPoint and others) and multiple links per submission, with limits.</li>
+    <li><b>System events:</b> the catalogue E01 to E28 and the generated sample events, including the upcoming milestone deadline event. Add notification and preference entities.</li>
+    <li><b>SaaS review:</b> the critical items in Part 2, especially tenancy, the permission matrix, the sponsor role, file safety and retention.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

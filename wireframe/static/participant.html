@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competition Management System · Wireframe · Participant</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="doc-head">
+  <div><div class="t">Competition Management System · Wireframe v0.1</div><div class="s">Participant screens · P-01 to P-12</div></div>
+  <nav class="doc-nav" aria-label="Wireframe sections">
+    <a href="../index.html">Open prototype ↗</a>
+    <a href="index.html">Overview</a>
+    <a href="organiser.html">Organiser</a>
+    <a href="participant.html" aria-current="page">Participant</a>
+    <a href="judge-faculty.html">Judge &amp; faculty</a>
+    <a href="admin.html">Platform admin</a>
+    <a href="events.html">System events</a>
+    <a href="review.html">Decisions &amp; SaaS review</a>
+  </nav>
+</header>
+
+<main class="board">
+<div class="board-intro">
+  <h1>Participant</h1>
+  <p>Signed in as Rohan Sharma, Team Leader (SPOC) of Quantum Ledger in Business Plan Competition 2026, unless the frame says otherwise. Story used on these screens: the team submitted Milestone 2 version 1 on 6 Dec. Aman Verma joined the team on 7 Dec and has not finished his profile, so version 2 is locked until he does.</p>
+  <div class="toc"><a href="#P-01">P-01 My events</a><a href="#P-02">P-02 Workspace</a><a href="#P-03">P-03 Team &amp; profile gate</a><a href="#P-04">P-04 Invite</a><a href="#P-05">P-05 Submit</a><a href="#P-06">P-06 Member view</a><a href="#P-07">P-07 Q&amp;A</a><a href="#P-08">P-08 Topic change</a><a href="#P-09">P-09 Profile</a><a href="#P-10">P-10 Closed</a><a href="#P-11">P-11 Results</a><a href="#P-12">P-12 Mobile</a></div>
+</div>
+
+<!-- ===================================================== P-01 -->
+<section class="frame" id="P-01">
+  <div class="frame-title"><span class="id">P-01</span><h2>My events</h2><span class="who">Participant · Landing page after sign-in</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it on">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="foot"><div class="it">Help</div><div class="it">Back to PlacementHub ↗</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb"><b>My events</b></span><span class="sp"></span><span class="gsearch">Search <span class="mono">Ctrl K</span></span><span class="bell">●<span class="d"></span></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>My events</h1><p>Competitions you are part of, and events open to join.</p></div></div>
+        <div class="h3" style="margin-bottom:8px">Coming up <i class="mk">1</i></div>
+        <div class="tbl"><table class="t"><tbody>
+          <tr><td style="width:120px"><b>Sat 12 Dec</b><div class="sub">18:00 IST · in 3 days</div></td><td><b>Milestone 2 due</b> · Presentation deck &amp; supporting files<div class="sub">Business Plan Competition 2026 · Quantum Ledger · Version 2 is locked: 1 member profile incomplete</div></td><td class="right"><span class="btn p sm">Open submission</span></td></tr>
+          <tr><td><b>Fri 11 Dec</b><div class="sub">18:00 IST · in 2 days</div></td><td><b>Topic change window closes</b><div class="sub">Business Plan Competition 2026 · 1 change available</div></td><td class="right"><span class="btn o sm">View topic</span></td></tr>
+          <tr><td><b>Today</b><div class="sub">Awaiting your team</div></td><td><b>Q-004 · Confirm pilot partner letter</b><div class="sub">Question from the organiser · any member can reply</div></td><td class="right"><span class="btn o sm">Reply</span></td></tr>
+        </tbody></table></div>
+        <div class="tabs mt4"><span class="tab on">My events 3</span><span class="tab">Open to join 1</span><i class="mk">2</i></div>
+        <div class="tbl"><table class="t">
+          <thead><tr><th>Event</th><th>My team</th><th>My role</th><th>Progress</th><th>Status</th><th><span class="sr-only">Open</span></th></tr></thead>
+          <tbody>
+            <tr><td><b>Business Plan Competition 2026</b><div class="sub">Northwind Capital</div></td><td>Quantum Ledger</td><td>Team Leader (SPOC)</td><td class="xs">Milestone 2 of 4</td><td><span class="badge s-ok">Live</span></td><td class="act">›</td></tr>
+            <tr><td><b>Green Campus Ideathon</b><div class="sub">Verdant Energy</div></td><td>Green Loop</td><td>Team Leader (SPOC)</td><td class="xs">Submissions closed</td><td><span class="badge s-warn">Closed for participants</span></td><td class="act">›</td></tr>
+            <tr><td><b>Smart Mobility Hackathon</b><div class="sub">Metro Labs</div></td><td>Metro Minds</td><td>Team Leader (SPOC)</td><td class="xs">Completed</td><td><span class="badge s-pend">Results disclosed</span></td><td class="act">›</td></tr>
+          </tbody></table></div>
+        <div class="xs muted mt3">Open to join tab: <b>AI for Civic Problems Challenge</b> · Individual entry · closes 20 Dec · <span class="ulink">Register</span> <i class="mk">3</i></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>"Coming up" lists system events that need action, with the upcoming milestone deadline first. Same items are in Notifications and email. See <a href="events.html">System events</a>.</span></li>
+    <li><span>Past and closed events stay listed. The portal stays open to participants after closure, read-only. <span class="ref">D09</span></span></li>
+    <li><span>Participants arriving from PlacementHub's hackathon listing land here, already signed in (to be confirmed with PlacementHub). <span class="ref">D01</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-02 -->
+<section class="frame" id="P-02">
+  <div class="frame-title"><span class="id">P-02</span><h2>Event workspace</h2><span class="who">Participant (SPOC) · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it on">Workspace</div><div class="it">Team</div><div class="it">Submissions</div><div class="it">Q&amp;A <span class="cnt">1</span></div><div class="it">Results</div>
+      <div class="foot"><div class="it">Event rules</div><div class="it">Back to PlacementHub ↗</div></div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › <b>Business Plan Competition 2026</b></span><span class="sp"></span><span class="bell">●<span class="d"></span></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Quantum Ledger</h1><span class="badge s-ok">Active</span></div><p>Business Plan Competition 2026 · Topic: AI-assisted invoice financing for MSMEs · You are the Team Leader (SPOC)</p></div></div>
+        <div class="alert red"><span class="ico">!</span><div class="grow"><b>Version 2 can't be submitted yet.</b> Aman Verma is missing Phone number and Roll number. Every member needs a complete profile before the team can submit. <i class="mk">1</i></div><span class="btn o sm">See team status</span></div>
+        <div class="h3 mt4" style="margin-bottom:8px">Milestones <i class="mk">2</i></div>
+        <div class="ms"><div class="row between wrap"><span class="row"><span class="mono xs">1</span><b>Business plan brief</b><span class="tag">First</span></span><span class="row"><span class="badge s-ok">Go</span><span class="xs muted">Submitted v2 · 30 Nov, 16:42</span></span></div></div>
+        <div class="ms" style="border-color:hsl(var(--primary))"><div class="row between wrap top"><div><span class="row"><span class="mono xs">2</span><b>Presentation deck &amp; supporting files</b><span class="badge s-ok">Open</span></span>
+            <div class="xs mt1">Due <b>Sat 12 Dec 2026, 18:00 IST</b> · 3 days 7 hours left <i class="mk">3</i></div>
+            <div class="xs muted">If you miss it: 1 day grace period until 13 Dec, 18:00. After that the organiser can close your participation.</div>
+            <div class="xs mt1">Submitted v1 · 6 Dec, 19:10 · Draft v2 saved 8 Dec · Q&amp;A on, 2 tickets</div></div>
+          <span class="btn p">Continue version 2</span></div></div>
+        <div class="ms lock"><div class="row between wrap"><span class="row"><span class="mono xs">3</span><b>Evaluator Q&amp;A</b><span class="badge s-pend">Locked</span></span><span class="xs muted">Opens 15 Dec · needs Milestone 2 <i class="mk">4</i></span></div></div>
+        <div class="ms lock"><div class="row between wrap"><span class="row"><span class="mono xs">4</span><b>Final evaluation &amp; sign-off</b><span class="tag">Last</span></span><span class="xs muted">Judges and organiser only · 22 to 28 Dec</span></div></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>The profile gate is stated at the top with the exact missing fields and who is missing them. <span class="ref">§5.2</span> <span class="ref">D07</span></span></li>
+    <li><span>Milestone list in sequence, showing result, version and whether Q&amp;A is on. <span class="ref">§5.3</span></span></li>
+    <li><span>Deadline shown with time zone, a countdown and the grace period rule in plain words. <span class="ref">D06</span></span></li>
+    <li><span>Sequential lock: Milestone 3 cannot start before 2 is complete. The reason is shown. <span class="ref">§5.3</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-03 -->
+<section class="frame" id="P-03">
+  <div class="frame-title"><span class="id">P-03</span><h2>Team and profile gate</h2><span class="who">Participant (SPOC) · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Workspace</div><div class="it on">Team</div><div class="it">Submissions</div><div class="it">Q&amp;A <span class="cnt">1</span></div><div class="it">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › <b>Team</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Team</h1><p>Quantum Ledger · 3 of 4 members allowed · Each participant can be in only one team in this event.</p></div><span class="btn o">Invite member</span></div>
+        <div class="row xs"><span class="b">Team profile completeness</span><div class="progress grow" style="max-width:240px"><i style="width:67%"></i></div><span>2 of 3 members complete <i class="mk">1</i></span></div>
+        <div class="tbl mt3"><table class="t">
+          <thead><tr><th>Member</th><th>Role</th><th>Profile</th><th>Missing mandatory fields</th><th><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="row"><span class="av sm">RS</span>Rohan Sharma (you)</span></td><td>Team Leader (SPOC)</td><td><span class="badge s-ok">Complete</span></td><td class="xs muted">None</td><td></td></tr>
+            <tr><td><span class="row"><span class="av sm">NI</span>Neha Iyer</span></td><td>Member</td><td><span class="badge s-ok">Complete</span></td><td class="xs muted">None</td><td></td></tr>
+            <tr><td><span class="row"><span class="av sm">AV</span>Aman Verma</span><div class="sub">Joined 7 Dec</div></td><td>Member</td><td><span class="badge s-red">Incomplete</span></td><td class="xs">Phone number, Roll number <i class="mk">2</i></td><td class="right"><span class="btn o sm">Send reminder</span></td></tr>
+          </tbody></table></div>
+        <div class="alert info mt3 xs"><span class="ico">i</span><div>Why this matters: the team can only submit when every member has filled in all mandatory profile fields. Optional fields do not count. Reminder last sent to Aman today at 07:45.</div></div>
+        <div class="h3 mt4">Topic <i class="mk">3</i></div>
+        <div class="card mt2"><div class="row between wrap"><div><div class="m">AI-assisted invoice financing for MSMEs</div><div class="xs muted">Set 2 Nov · 1 change available · changes close 11 Dec, 18:00</div></div><span class="btn o sm">Request topic change</span></div></div>
+        <div class="h3 mt4">Team actions</div>
+        <div class="row mt2 wrap"><span class="btn o sm">Transfer SPOC role</span><span class="btn dg sm">Leave team</span><span class="xs muted">Leave team is not available to the SPOC. Transfer the role first. <i class="mk">4</i></span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>100% team profile rule: the bar shows members complete, not fields. <span class="ref">§5.2</span></span></li>
+    <li><span>Missing fields are listed by name for each member. Only mandatory attributes count. <span class="ref">D07</span></span></li>
+    <li><span>Topic and the one-time change entry point. <span class="ref">D04</span></span></li>
+    <li><span>SPOC transfer and leave team are not in v0.2. They are added because a team with no SPOC cannot submit. See SaaS review.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-04 -->
+<section class="frame" id="P-04">
+  <div class="frame-title"><span class="id">P-04</span><h2>Invite member (dialog, one team per event)</h2><span class="who">Participant (SPOC)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Team</div></aside>
+    <div class="mn"><div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › <b>Team</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:80%"></div></div></div>
+    <div class="overlay">
+      <div class="dialog" role="dialog" aria-label="Invite a member">
+        <h3>Invite a member</h3><p class="xs muted">Quantum Ledger has 1 open place (3 of 4).</p>
+        <div class="fld mt3"><span class="lbl">Student <span class="req">*</span></span><div class="inp err">Farhan Khan · farhan.khan@westbridge.edu ▾</div><div class="errt">Farhan Khan is already in team Cobalt Crew for this event. A participant can only be in one team per event. <i class="mk">1</i></div></div>
+        <div class="help">Search students from the PlacementHub master list of your college. <i class="mk">2</i></div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn p dis" aria-disabled="true">Send invite</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>No overlap between teams: all teams and members are separate. Checked when inviting and when accepting. <span class="ref">D02</span></span></li>
+    <li><span>Student lookup uses the PlacementHub student list. Whether outside students can join open events (Use Case A) needs a decision.</span></li>
+    <li><span>Invite and accept flows are not described in v0.2. Needs a rule for invite expiry.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-05 -->
+<section class="frame" id="P-05">
+  <div class="frame-title"><span class="id">P-05</span><h2>Submit milestone</h2><span class="who">Participant (SPOC only) · Milestone 2, version 2</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Workspace</div><div class="it">Team</div><div class="it on">Submissions</div><div class="it">Q&amp;A <span class="cnt">1</span></div><div class="it">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › Submissions › <b>Milestone 2</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Presentation deck &amp; supporting files</h1><p>Milestone 2 · Due Sat 12 Dec 2026, 18:00 IST · 3 days left · Draft saved 8 Dec, 21:14</p></div><span class="badge s-pend">Draft v2</span></div>
+        <div class="split">
+          <div>
+            <div class="h3">Files <i class="mk">1</i></div>
+            <div class="drop mt2"><b>Drop files here or browse</b><div class="xs muted mt1">Any format: documents, spreadsheets, PDF, PowerPoint and more · Up to 10 files · 25 MB each</div></div>
+            <div class="col mt2">
+              <div class="file"><span class="ft">PPTX</span><span class="grow">quantum-ledger-deck-v2.pptx<div class="xxs muted">14.2 MB · uploaded</div></span><span class="btn ic" aria-label="Remove file">×</span></div>
+              <div class="file"><span class="ft">PDF</span><span class="grow">deck-v2-export.pdf<div class="xxs muted">6.8 MB · uploaded</div></span><span class="btn ic" aria-label="Remove file">×</span></div>
+              <div class="file"><span class="ft">XLSX</span><span class="grow">unit-economics-pilot.xlsx<div class="xxs muted">1.1 MB · uploaded</div></span><span class="btn ic" aria-label="Remove file">×</span></div>
+              <div class="file"><span class="ft">DOCX</span><span class="grow">pilot-partner-loi.docx<div class="progress mt1" style="max-width:220px"><i style="width:64%"></i></div><div class="xxs muted">64% · 0.4 of 0.6 MB</div></span><span class="btn ic" aria-label="Cancel upload">×</span></div>
+              <div class="file"><span class="ft">MP4</span><span class="grow">demo-walkthrough.mp4<div class="errt">48 MB is larger than the 25 MB limit. Add it as a link instead.</div></span><span class="btn ic" aria-label="Remove file">×</span></div>
+            </div>
+            <div class="xs muted mt1">4 of 10 files · 22.5 MB used</div>
+            <div class="h3 mt4">Links <i class="mk">2</i></div>
+            <div class="col mt2">
+              <div class="file"><span class="ft">URL</span><span class="grow">https://chatgpt.com/share/6f1c…<div class="xxs muted">Market sizing discussion · checked 8 Dec, 21:10 · reachable</div></span><span class="btn ic" aria-label="Remove link">×</span></div>
+              <div class="file"><span class="ft">URL</span><span class="grow">https://www.youtube.com/watch?v=…<div class="xxs muted">Demo walkthrough (unlisted) · reachable</div></span><span class="btn ic" aria-label="Remove link">×</span></div>
+              <div class="row"><div class="inp ph-t grow">Paste a link (https://)</div><div class="inp ph-t" style="width:160px">Label (optional)</div><span class="btn o sm">Add link</span></div>
+            </div>
+            <div class="xs muted mt1">2 of 10 links</div>
+            <div class="h3 mt4">Summary</div>
+            <div class="inp ta mt2">Version 2 adds the pilot partner letter and updated unit economics for the pilot city (see Q-003).</div>
+            <div class="xs muted mt1">186 of 2,000 characters</div>
+            <div class="row between mt4" style="border-top:1px solid hsl(var(--border));padding-top:10px">
+              <span class="xs muted">Draft saves automatically. <i class="mk">3</i></span>
+              <span class="row"><span class="btn o">Save draft</span><span class="btn p dis" aria-disabled="true">Submit version 2</span></span>
+            </div>
+            <div class="errt right">Can't submit: Aman Verma's profile is incomplete. <span class="ulink">See team status</span></div>
+          </div>
+          <div class="col">
+            <div class="card"><div class="h3">Before you submit <i class="mk">4</i></div>
+              <div class="col g2 xs mt2"><span class="row"><span class="cb on"></span>You are the Team Leader (SPOC)</span><span class="row"><span class="cb"></span>All 3 member profiles complete (2 of 3)</span><span class="row"><span class="cb on"></span>Milestone 1 completed (Go)</span><span class="row"><span class="cb on"></span>At least one file, link or summary</span><span class="row"><span class="cb on"></span>Before the deadline</span></div></div>
+            <div class="card"><div class="h3">Versions <i class="mk">5</i></div>
+              <div class="tbl mt2"><table class="t"><tbody>
+                <tr><td class="mono">v2</td><td class="xs">Draft · 8 Dec</td><td class="xs muted">Not submitted</td></tr>
+                <tr><td class="mono">v1</td><td class="xs">6 Dec, 19:10<div class="sub">Rohan Sharma · 3 files, 1 link</div></td><td class="xs"><span class="ulink">View</span></td></tr>
+              </tbody></table></div>
+              <div class="xs muted mt2">Submitted versions can't be changed or deleted. Judges see every version.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Multiple files of any format: document, spreadsheet, PDF, PowerPoint and others. Limits are shown before upload, with per-file progress and errors. <span class="ref">D08</span></span></li>
+    <li><span>Multiple links, each with an optional label. The link is checked when added and the check time is shown (SaaS review). <span class="ref">§5.3</span></span></li>
+    <li><span>Draft autosave so work is not lost near the deadline. <span class="ref">SaaS</span></span></li>
+    <li><span>The checklist explains every rule that blocks submission: SPOC only, profile gate, sequence, deadline. <span class="ref">§5.2</span> <span class="ref">§5.3</span></span></li>
+    <li><span>Immutable versions v1, v2 with author and time. <span class="ref">§5.3</span></span></li>
+    <li><span>Submit asks for a short confirmation listing what will be sent, then shows a receipt and sends the submission receipt email. <span class="ref">§5.6</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-06 -->
+<section class="frame" id="P-06">
+  <div class="frame-title"><span class="id">P-06</span><h2>Submission: member view</h2><span class="who">Participant (member) · Neha Iyer</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">3</span></div><div class="it">My profile</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Workspace</div><div class="it">Team</div><div class="it on">Submissions</div><div class="it">Q&amp;A <span class="cnt">1</span></div><div class="it">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › Submissions › <b>Milestone 2</b></span><span class="sp"></span><span class="av">NI</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Presentation deck &amp; supporting files</h1><p>Milestone 2 · Due Sat 12 Dec 2026, 18:00 IST</p></div><span class="badge s-ok">Submitted v1</span></div>
+        <div class="alert info xs"><span class="ico">i</span><div>Only the Team Leader, Rohan Sharma, can upload and submit for Quantum Ledger. You can view files and versions, and reply to Q&amp;A. <i class="mk">1</i></div></div>
+        <div class="h3 mt4">Version 1 · submitted 6 Dec, 19:10 by Rohan Sharma</div>
+        <div class="col mt2">
+          <div class="file"><span class="ft">PPTX</span><span class="grow">quantum-ledger-deck-v1.pptx<div class="xxs muted">12.9 MB</div></span><span class="btn o sm">Download</span></div>
+          <div class="file"><span class="ft">PDF</span><span class="grow">deck-v1-export.pdf<div class="xxs muted">6.1 MB</div></span><span class="btn o sm">Download</span></div>
+          <div class="file"><span class="ft">XLSX</span><span class="grow">financials.xlsx<div class="xxs muted">0.9 MB</div></span><span class="btn o sm">Download</span></div>
+          <div class="file"><span class="ft">URL</span><span class="grow">https://chatgpt.com/share/6f1c…<div class="xxs muted">Market sizing discussion</div></span><span class="btn o sm">Open link ↗</span></div>
+        </div>
+        <div class="xs muted mt3">Version 2 is a draft by Rohan Sharma, last saved 8 Dec. Drafts are visible to the team, not to judges. <i class="mk">2</i></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>SPOC-only submission. Members get a read-only view with the reason, not missing buttons with no explanation. <span class="ref">§5.2</span></span></li>
+    <li><span>Whether members can edit a draft (but not submit) is not defined. This wireframe assumes view only. Confirm.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-07 -->
+<section class="frame" id="P-07">
+  <div class="frame-title"><span class="id">P-07</span><h2>Q&amp;A</h2><span class="who">Participant (any member) · Business Plan Competition 2026</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Business Plan Comp. 2026</div>
+      <div class="it">Workspace</div><div class="it">Team</div><div class="it">Submissions</div><div class="it on">Q&amp;A <span class="cnt">1</span></div><div class="it">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › <b>Q&amp;A</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Questions from the organiser</h1><p>The organiser opens questions for your team. Anyone in the team can reply. <i class="mk">1</i></p></div></div>
+        <div class="tabs"><span class="tab on">All 2</span><span class="tab">Awaiting your team 1</span><span class="tab">Resolved 0</span></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">−</span><span class="mono xs">Q-004</span><span class="grow m">Confirm pilot partner letter</span><span class="xs muted">Milestone 2 · v1</span><span class="badge s-warn">Awaiting team</span></div>
+          <div class="tkt-b"><div class="thread">
+            <div class="msg l"><div class="w">Kavita Menon · Organiser · 8 Dec, 17:45</div>Slide 11 mentions a pilot partner. Can you upload the signed letter of intent, or confirm that it is still in discussion?</div>
+          </div>
+          <div class="fld mt3"><span class="lbl">Your reply <i class="mk">2</i></span><div class="inp ta ph-t">Write a reply. Your name is shown on the message.</div></div>
+          <div class="row between"><span class="btn o sm">Attach file</span><span class="btn p sm">Send reply</span></div></div></div>
+        <div class="tkt"><div class="tkt-h"><span class="b">+</span><span class="mono xs">Q-003</span><span class="grow m">Unit economics for the pilot city</span><span class="xs muted">Milestone 2 · 3 messages</span><span class="badge s-warn">Awaiting organiser</span></div></div>
+        <div class="xs muted mt3">There is no "Ask a question" button. Teams cannot open tickets. Use Help for general questions about the event. <i class="mk">3</i></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Q&amp;A appears only for milestones with the Q&amp;A attribute on. <span class="ref">D05</span></span></li>
+    <li><span>Any team member can reply, not only the SPOC. <span class="ref">D03</span></span></li>
+    <li><span>Only the organiser initiates Q&amp;A. <span class="ref">D05</span> Teams still need a way to ask about rules. Help links to event contact details. Confirm.</span></li>
+    <li><span>After the event is closed for participants, the reply box is replaced with "Replies are closed" (P-10).</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-08 -->
+<section class="frame" id="P-08">
+  <div class="frame-title"><span class="id">P-08</span><h2>Request topic change (dialog)</h2><span class="who">Participant (SPOC)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar"><div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div><div class="lbl">Business Plan Comp. 2026</div><div class="it on">Team</div></aside>
+    <div class="mn"><div class="hd"><span class="crumb">My events › Business Plan Competition 2026 › <b>Team</b></span></div><div class="ct"><div class="sk" style="width:30%"></div><div class="sk mt3" style="width:90%"></div><div class="sk mt3" style="width:80%"></div></div></div>
+    <div class="overlay">
+      <div class="dialog" style="max-width:500px" role="dialog" aria-label="Request a topic change">
+        <h3>Request a topic change</h3><p class="xs muted">Your team can change its topic once. The organiser or sponsor reviews and applies it. Requests close 11 Dec, 18:00.</p>
+        <div class="fld mt3"><span class="lbl">Current topic</span><div class="inp dis">AI-assisted invoice financing for MSMEs</div></div>
+        <div class="fld"><span class="lbl">New topic <span class="req">*</span></span><div class="inp ph-t">Enter the new topic</div></div>
+        <div class="fld"><span class="lbl">Reason <span class="req">*</span></span><div class="inp ta ph-t">Why the team wants to change</div></div>
+        <div class="alert warn xs"><span class="ico">!</span><div>After it is applied, you can't change the topic again in this event.</div></div>
+        <div class="foot"><span class="btn o">Cancel</span><span class="btn p">Send request</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Dedicated change topic flow before the cutoff. <span class="ref">§5.2</span></span></li>
+    <li><span>One change, applied by the organiser or sponsor. <span class="ref">D04</span> If D04 means the organiser edits the topic directly without a team request, this dialog is removed and O-08 keeps only "Change topic".</span></li>
+    <li><span>Status after sending: "Topic change pending" on Team and Workspace. Both sides get an email and an in-app event.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-09 -->
+<section class="frame" id="P-09">
+  <div class="frame-title"><span class="id">P-09</span><h2>My profile</h2><span class="who">Participant · Aman Verma (incomplete)</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">2</span></div><div class="it on">My profile</div>
+    </aside>
+    <div class="mn">
+      <div class="banner red">Your profile is missing 2 mandatory fields. Your team can't submit until you add them.</div>
+      <div class="hd"><span class="crumb"><b>My profile</b></span><span class="sp"></span><span class="av">AV</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>My profile</h1><p>Fields marked <span class="req">*</span> are mandatory for competitions. Optional fields help judges know your team.</p></div></div>
+        <div class="h3">From PlacementHub <i class="mk">1</i></div><div class="xs muted mt1">Kept in sync with your PlacementHub account. <span class="ulink">Edit in PlacementHub ↗</span></div>
+        <div class="grid3 mt2">
+          <div class="fld"><span class="lbl">Full name <span class="req">*</span></span><div class="inp dis">Aman Verma</div></div>
+          <div class="fld"><span class="lbl">Email address <span class="req">*</span></span><div class="inp dis">aman.verma@westbridge.edu</div></div>
+          <div class="fld"><span class="lbl">College <span class="req">*</span></span><div class="inp dis">Westbridge Institute of Technology</div></div>
+          <div class="fld"><span class="lbl">Branch / department <span class="req">*</span></span><div class="inp dis">Electronics</div></div>
+          <div class="fld"><span class="lbl">Batch year <span class="req">*</span></span><div class="inp dis">2027</div></div>
+          <div class="fld"><span class="lbl">Skills <span class="muted xs">(optional)</span></span><div class="inp dis">Embedded systems, Python</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="h3">Competition profile <i class="mk">2</i></div>
+        <div class="grid3 mt2">
+          <div class="fld"><span class="lbl">Roll number <span class="req">*</span></span><div class="inp err ph-t">e.g. WIT2027EC045</div><div class="errt">Enter your roll number.</div></div>
+          <div class="fld"><span class="lbl">Phone number <span class="req">*</span></span><div class="inp err ph-t">+91</div><div class="errt">Enter a 10-digit mobile number.</div></div>
+          <div class="fld"><span class="lbl">LinkedIn URL <span class="muted xs">(optional)</span></span><div class="inp ph-t">https://linkedin.com/in/…</div></div>
+          <div class="fld"><span class="lbl">GitHub / portfolio URL <span class="muted xs">(optional)</span></span><div class="inp ph-t">https://</div></div>
+          <div class="fld" style="grid-column:span 2"><span class="lbl">Short bio <span class="muted xs">(optional)</span></span><div class="inp ph-t">A line or two about you</div></div>
+        </div>
+        <div class="row between" style="border-top:1px solid hsl(var(--border));padding-top:10px"><span class="xs muted">Shared with judges: name, college, branch, batch, links, bio. <span class="ulink">Privacy details</span> <i class="mk">3</i></span><span class="btn p">Save profile</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Attributes held by PlacementHub are read-only here and edited in PlacementHub, so there is one source of truth. <span class="ref">D01</span></span></li>
+    <li><span>Every attribute is marked mandatory (*) or optional, following the event setting. If the user is in several events, the strictest setting applies. <span class="ref">D07</span></span></li>
+    <li><span>States what is shared with judges and sponsors. Consent wording needs legal review. <span class="ref">SaaS</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-10 -->
+<section class="frame" id="P-10">
+  <div class="frame-title"><span class="id">P-10</span><h2>Event closed for participants</h2><span class="who">Participant (SPOC) · Green Campus Ideathon</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Green Campus Ideathon</div>
+      <div class="it on">Workspace</div><div class="it">Team</div><div class="it">Submissions</div><div class="it">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="banner warn"><b>This event is closed for participants</b> since 8 Dec, 18:05. You can view everything your team submitted. Results will be shared by the organiser. <i class="mk">1</i></div>
+      <div class="hd"><span class="crumb">My events › <b>Green Campus Ideathon</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><div class="row"><h1>Green Loop</h1><span class="badge s-warn">Closed for participants</span></div><p>Green Campus Ideathon · Topic: Campus food-waste marketplace</p></div></div>
+        <div class="ms"><div class="row between wrap"><span class="row"><span class="mono xs">1</span><b>Idea pitch</b><span class="tag">First</span></span><span class="row"><span class="badge s-ok">Go</span><span class="xs muted">Submitted v1 · 24 Oct</span><span class="btn o sm">View</span></span></div></div>
+        <div class="ms lock"><div class="row between wrap"><span class="row"><span class="mono xs">2</span><b>Final evaluation</b><span class="tag">Last</span></span><span class="xs muted">Judges are completing their evaluation <i class="mk">2</i></span></div></div>
+        <div class="card mt3"><div class="h3">What you can still do</div>
+          <div class="xs mt2">View and download your submissions · Read Q&amp;A history · Update your profile</div>
+          <div class="xs mt2 muted">Not available: submitting, changing topic, replying to Q&amp;A, changing the team.</div></div>
+        <div class="row mt3"><span class="btn p dis" aria-disabled="true">Submit</span><span class="xs muted">Tooltip: "Submissions are closed for this event."</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Participant closure comes first. Participants keep read-only access to the portal after closure. <span class="ref">D09</span></span></li>
+    <li><span>Judges and the organiser can still add inputs to the last milestone, which is why it says evaluation is in progress. <span class="ref">D09</span></span></li>
+    <li><span>Every disabled action states why.</span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-11 -->
+<section class="frame" id="P-11">
+  <div class="frame-title"><span class="id">P-11</span><h2>Results disclosed</h2><span class="who">Participant · Smart Mobility Hackathon</span></div>
+  <div class="mock">
+    <aside class="sb" aria-label="Sidebar">
+      <div class="brand"><span class="logo">CM</span><span>Competitions<small>Works with PlacementHub</small></span></div>
+      <div class="it">My events</div><div class="it">Notifications <span class="cnt">4</span></div><div class="it">My profile</div>
+      <div class="lbl">Smart Mobility Hackathon</div>
+      <div class="it">Workspace</div><div class="it">Team</div><div class="it">Submissions</div><div class="it">Q&amp;A</div><div class="it on">Results</div>
+    </aside>
+    <div class="mn">
+      <div class="banner info">Results were disclosed by the organiser on 2 Dec 2026. This event is read-only.</div>
+      <div class="hd"><span class="crumb">My events › Smart Mobility Hackathon › <b>Results</b></span><span class="sp"></span><span class="av">RS</span></div>
+      <div class="ct">
+        <div class="ph"><div><h1>Results</h1><p>Metro Minds · Smart Mobility Hackathon</p></div><span class="btn o">Download feedback (PDF)</span></div>
+        <div class="tbl"><table class="t"><thead><tr><th>Milestone</th><th>Outcome</th><th>Score <i class="mk">1</i></th><th>Judges</th></tr></thead><tbody>
+          <tr><td>1 · Prototype demo</td><td><span class="badge s-ok">Go</span></td><td class="tnum">7.4 / 10</td><td class="xs">3 of 3</td></tr>
+          <tr><td>2 · Final pitch &amp; sign-off</td><td><span class="badge s-ok">Finalist</span></td><td class="tnum">8.1 / 10</td><td class="xs">3 of 3</td></tr>
+        </tbody></table></div>
+        <div class="h3 mt4">Feedback from judges <i class="mk">2</i></div>
+        <div class="card mt2"><div class="xs muted">Judge 1 · Final pitch</div><div class="xs mt1">Strong demand evidence from the bus depot pilot. The pricing slide needs a clearer comparison with current fare cards.</div><div class="file mt2"><span class="ft">PDF</span><span class="grow">judge-1-feedback.pdf</span><span class="btn o sm">Download</span></div></div>
+        <div class="card mt2"><div class="xs muted">Judge 2 · Final pitch</div><div class="xs mt1">Good technical depth. Consider data privacy for location tracking before a city rollout.</div></div>
+        <div class="xs muted mt3">Only feedback marked external by the judges is shown. Judge names are hidden by event setting.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Scores are shown only if the event allows it. Outcome labels such as "Finalist" or a rank are not defined in v0.2. See Open questions.</span></li>
+    <li><span>External feedback only, with multiple documents. Internal feedback is never shown. <span class="ref">§5.5</span></span></li>
+    <li><span>Proposal: results link back to the student's PlacementHub record as an achievement. Needs PlacementHub sign-off. <span class="ref">D01</span></span></li>
+  </ol></aside>
+</section>
+
+<!-- ===================================================== P-12 -->
+<section class="frame" id="P-12">
+  <div class="frame-title"><span class="id">P-12</span><h2>Mobile: event workspace</h2><span class="who">Participant · 390 px wide</span></div>
+  <div>
+    <div class="mock phone">
+      <div class="mn">
+        <div class="hd" style="padding:0 12px"><span class="btn ic" aria-label="Open menu" style="width:44px;height:44px">☰</span><span class="crumb"><b>Business Plan Comp. 2026</b></span><span class="sp"></span><span class="bell" style="width:44px;height:44px">●<span class="d"></span></span></div>
+        <div class="ct" style="padding:14px">
+          <div class="h2">Quantum Ledger</div><div class="xs muted">You are the Team Leader (SPOC)</div>
+          <div class="alert red mt3 xs"><span class="ico">!</span><div><b>Version 2 can't be submitted yet.</b> Aman Verma is missing 2 profile fields. <span class="ulink">See team</span></div></div>
+          <div class="ms mt3" style="border-color:hsl(var(--primary))"><div class="row between"><b>2 · Presentation deck</b><span class="badge s-ok">Open</span></div><div class="xs mt1">Due Sat 12 Dec, 18:00 IST</div><div class="xs muted">3 days 7 hours left · grace 1 day</div><div class="btn p mt2" style="width:100%;justify-content:center;min-height:44px">Continue version 2</div></div>
+          <div class="ms"><div class="row between"><b>1 · Business plan brief</b><span class="badge s-ok">Go</span></div></div>
+          <div class="ms lock"><div class="row between"><b>3 · Evaluator Q&amp;A</b><span class="badge s-pend">Locked</span></div><div class="xs muted">Opens 15 Dec</div></div>
+          <div class="ms lock"><div class="row between"><b>4 · Final evaluation</b><span class="tag">Last</span></div></div>
+          <div class="card mt3"><div class="row between"><b class="xs">Q-004 awaiting your team</b><span class="btn o sm" style="min-height:44px">Reply</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><h3>Review notes</h3><ol>
+    <li><span>Students are mostly on phones (PlacementHub: mobile is primary for students). The participant flow is designed mobile-first.</span></li>
+    <li><span>Sidebar becomes a menu. Touch targets are at least 44 px. Tables turn into stacked cards.</span></li>
+    <li><span>Upload on mobile supports picking from files and the camera, with the same limits.</span></li>
+  </ol></aside>
+</section>
+
+</main>
+</body>
+</html>
