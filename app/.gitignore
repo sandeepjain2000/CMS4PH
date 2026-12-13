@@ -6,6 +6,3 @@ node_modules
 .vercel-cli
 next-env.d.ts
 *.tsbuildinfo
-
-.vercel
-.env*
