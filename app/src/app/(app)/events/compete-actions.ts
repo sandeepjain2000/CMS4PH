@@ -91,9 +91,11 @@ export async function saveSubmission(_: State, f: FormData): Promise<State> {
   if (!canSubmitNow(e, st, team)) return { error: 'This stage is not open for submissions.' };
   const submit = str(f, 'intent', 12) === 'submit';
   const summary = str(f, 'summary', 2000);
-  const files = str(f, 'files', 2000).split('\n').map(x => x.trim()).filter(Boolean).map(name => ({ name }));
+  let files: { name: string; key?: string; size?: number }[] = [];
+  try { files = JSON.parse(str(f, 'filesJson', 8000) || '[]'); } catch { files = []; }
+  files = files.filter(x => x && x.name && (!x.key || String(x.key).startsWith('competitions/')));
   const links = str(f, 'links', 2000).split('\n').map(x => x.trim()).filter(Boolean).map(url => ({ url, label: url }));
-  if (submit && !summary && !files.length && !links.length) return { error: 'Add a summary, a file name or a link.' };
+  if (submit && !summary && !files.length && !links.length) return { error: 'Add a summary, a file or a link.' };
   const latest = await latestSubmission(team.id, stageId);
   const version = latest ? (latest.status === 'draft' ? latest.version : latest.version + 1) : 1;
   if (latest && latest.status === 'submitted' && version > 3) return { error: 'Up to 3 versions per stage.' };

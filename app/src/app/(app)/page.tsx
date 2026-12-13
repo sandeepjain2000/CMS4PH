@@ -23,9 +23,9 @@ export default async function Home() {
   ].filter(Boolean) as { href: string; title: string; desc: string }[];
 
   const next: Record<string, string> = {
-    organiser: 'File-store uploads (submissions currently record names and links), PlacementHub SSO, and live AI assistance.',
+    organiser: 'PlacementHub SSO and live AI assistance.',
     admin: 'PlacementHub SSO and pushing disclosed results back. AI assistance is a flag only.',
-    participant: 'A full PlacementHub profile editor, and real file uploads instead of file names.',
+    participant: 'A full PlacementHub profile editor.',
     faculty: 'A richer college dashboard. Venues, teams and results are on each event.',
     judge: 'Email reminders when finals start. Scoring and session booking are on each event.',
     sponsor: 'A dedicated sponsor home. Sponsored events and results are under My events.',

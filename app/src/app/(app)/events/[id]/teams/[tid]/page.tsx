@@ -25,7 +25,10 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
       </section>
       <section className="card mt4"><h2 className="h3">Submissions</h2>
         {subs.length ? <div className="tbl mt2"><table className="t"><thead><tr><th>Stage</th><th>Version</th><th>Status</th><th>When</th></tr></thead>
-          <tbody>{subs.map(x => <tr key={x.id}><td className="xs">{stages.find(st => st.id === x.stageId)?.name}</td><td>v{x.version}</td><td>{x.status}</td><td className="xs">{fmt(x.at)}</td></tr>)}</tbody>
+          <tbody>{subs.map(x => <tr key={x.id}><td className="xs">{stages.find(st => st.id === x.stageId)?.name}</td><td>v{x.version}</td><td>{x.status}</td><td className="xs">{fmt(x.at)}
+            {parseJson<{ name: string; key?: string }[]>(x.files, []).map(f => f.key
+              ? <div key={f.key}><a className="ulink" href={`/api/files?key=${encodeURIComponent(f.key)}`}>{f.name}</a></div>
+              : <div key={f.name}>{f.name}</div>)}</td></tr>)}</tbody>
         </table></div> : <p className="xs mt2 muted">None yet.</p>}
       </section>
     </>

@@ -6,6 +6,7 @@ import {
   respondSurvey, saveCollege, saveEval, savePayout, savePrizes, saveSessionWindow, saveSubmission,
   saveSurvey, saveTeam, saveVenue, startThread, type State,
 } from '@/app/(app)/events/compete-actions';
+import { FileUpload, type UploadedFile } from './file-upload';
 
 const Err = ({ s }: { s: State }) => s.error ? <div className="alert red xs" role="alert"><span className="ico">!</span><div>{s.error}</div></div> : s.ok ? <div className="alert ok xs"><span className="ico">✓</span><div>{s.ok}</div></div> : null;
 
@@ -25,15 +26,15 @@ export function TeamForm({ eventId, people }: { eventId: string; people: { id: s
   );
 }
 
-export function SubmitForm({ eventId, stageId, draft }: { eventId: string; stageId: string; draft?: { summary: string | null; files: string | null; links: string | null } }) {
+export function SubmitForm({ eventId, stageId, s3ok, draft }: { eventId: string; stageId: string; s3ok: boolean; draft?: { summary: string | null; files: string | null; links: string | null } }) {
   const [state, action] = useActionState(saveSubmission, {});
-  const files = draft?.files ? JSON.parse(draft.files).map((x: { name: string }) => x.name).join('\n') : '';
+  const initialFiles: UploadedFile[] = draft?.files ? (JSON.parse(draft.files) as UploadedFile[]).filter(x => x.key) : [];
   const links = draft?.links ? JSON.parse(draft.links).map((x: { url: string }) => x.url).join('\n') : '';
   return (
     <form action={action} className="card">
       <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="stageId" value={stageId} />
       <Field label="Summary" name="summary">{p => <textarea className="in" id={p.id} name="summary" rows={4} defaultValue={draft?.summary ?? ''} />}</Field>
-      <Field label="File names" name="files" help="One per line. Upload to the file store is not wired yet; names are recorded.">{p => <textarea className="in" id={p.id} name="files" rows={3} defaultValue={files} />}</Field>
+      <FileUpload eventId={eventId} initial={initialFiles} s3ok={s3ok} />
       <Field label="Links" name="links" help="One URL per line.">{p => <textarea className="in" id={p.id} name="links" rows={3} defaultValue={links} />}</Field>
       <Err s={state} />
       <div className="row mt3">

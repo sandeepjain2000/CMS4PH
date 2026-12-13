@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/session';
 import { canManageEvents, getEventFor, stagesOf } from '@/lib/events';
 import { canSubmitNow, latestSubmission, myTeam, parseJson, teamWithMembers } from '@/lib/compete';
 import { SubmitForm } from '@/components/compete-forms';
+import { isS3Configured } from '@/lib/s3';
 import { fmt } from '@/lib/format';
 import { Empty } from '@/app/(app)/forum/ui';
 
@@ -27,8 +28,12 @@ export default async function SubmissionsPage({ params }: { params: Promise<{ id
           <section key={st.id} className="card mt3">
             <h2 className="h3">{st.name}</h2>
             <p className="xs mt1">{st.instructions || 'Submit files, links or text as the stage requires.'}</p>
-            {latest && <p className="xs mt1">Latest: v{latest.version} · {latest.status} · {fmt(latest.at)}{latest.summary ? ` · ${latest.summary}` : ''}</p>}
-            {open ? <div className="mt3"><SubmitForm eventId={id} stageId={st.id} draft={latest?.status === 'draft' ? latest : undefined} /></div> : <p className="xs muted mt2">Not open for you right now.</p>}
+            {latest && <p className="xs mt1">Latest: v{latest.version} · {latest.status} · {fmt(latest.at)}{latest.summary ? ` · ${latest.summary}` : ''}
+              {parseJson<{ name: string; key?: string }[]>(latest.files, []).map(f => f.key
+                ? <span key={f.key}> · <a className="ulink" href={`/api/files?key=${encodeURIComponent(f.key)}`}>{f.name}</a></span>
+                : <span key={f.name}> · {f.name}</span>)}
+            </p>}
+            {open ? <div className="mt3"><SubmitForm eventId={id} stageId={st.id} s3ok={isS3Configured()} draft={latest?.status === 'draft' ? latest : undefined} /></div> : <p className="xs muted mt2">Not open for you right now.</p>}
           </section>
         );
       })}

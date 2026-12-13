@@ -4,6 +4,7 @@ import { can } from '@/lib/permissions';
 import { getSetting } from '@/lib/settings';
 import { isMailConfigured } from '@/lib/mail';
 import { isTeamsConfigured } from '@/lib/graph';
+import { isS3Configured } from '@/lib/s3';
 import { saveIntegrations } from '@/app/(app)/events/compete-actions';
 
 export const metadata = { title: 'Integrations' };
@@ -17,7 +18,7 @@ export default async function IntegrationsPage() {
     ph_deeplink: await getSetting('ph_deeplink'), ph_results: await getSetting('ph_results'),
     ai_assist: await getSetting('ai_assist'),
   };
-  const mail = isMailConfigured(), teams = isTeamsConfigured();
+  const mail = isMailConfigured(), teams = isTeamsConfigured(), s3 = isS3Configured();
   const chk = (k: keyof typeof flags, label: string, help: string) => (
     <label className="chk" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, marginTop: 10 }}>
       <input type="checkbox" name={k} defaultChecked={flags[k] === 'true'} />
@@ -31,7 +32,8 @@ export default async function IntegrationsPage() {
         <h2 className="h3">Live connections</h2>
         <p className="xs mt2">Email (ZeptoMail): <b>{mail ? 'Set up' : 'Not set up'}</b></p>
         <p className="xs mt1">Microsoft Teams meetings: <b>{teams ? 'Set up' : 'Waiting for client secret'}</b></p>
-        <p className="xs muted mt2">Put MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET and MS_ORGANIZER_USER in Vercel env, or fill clientSecret in ms-teams.config.json locally.</p>
+        <p className="xs mt1">File uploads (AWS S3, same names as PlacementHub): <b>{s3 ? 'Set up' : 'Not set up'}</b></p>
+        <p className="xs muted mt2">S3 uses AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and S3_BUCKET_NAME. Objects are stored under competitions/.</p>
       </section>
       <form action={saveIntegrations} className="card mt4">
         <h2 className="h3">PlacementHub</h2>
