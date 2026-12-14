@@ -21,11 +21,19 @@ This note covers **product work that is not finished**. Integrations flags on Ad
 - **Notifications gap.** Q&A replies, topic approved or "needs a change", and results disclosed now email everyone involved (one email per person, so addresses are never shared) and add inbox notices.
 - Also fixed: `/api/files` now redirects to a 10-minute S3 link. Before, any file over 4.5 MB failed on Vercel. Judges can only book slots in their own events while booking is open (this was only checked in the page before).
 
+- **File storage fixed (14 Dec, later).** The old S3 settings pointed at a bucket that does not exist, and their key (`…5LT6`) was deleted, so no CMS upload had ever worked. CMS now uses the PlacementHub production bucket `placementhub-prod-ap-south-1-947927348471-ap-south-1-an` (ap-south-1) with the `placementhub-app` IAM key, on Vercel (all environments) and in `.env.local`. Checked on production: signed upload, download through `/api/files`, a 17 MB multipart copy (the recording path) and delete. PlacementHub's own `campus-placement/.env.vercel.production` still shows the dead key; check that PlacementHub production is not using it.
+
 **Needs you**
 
-- **AWS keys look invalid.** The `AWS_ACCESS_KEY_ID` on Vercel is the same as in `.env.local`, and AWS answers `InvalidAccessKeyId` for it, so submission uploads and recording copies most likely fail on production too. Create a new IAM access key for the PlacementHub bucket, then update `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` on Vercel and in `.env.local`, and redeploy.
+- **S3 CORS** (so browsers can upload straight to S3; until then uploads go through the server, which Vercel limits to 4.5 MB, so files of 4.5 to 25 MB fail). The `placementhub-app` IAM user may not change bucket CORS (`s3:PutBucketCORS`), which is right. In the AWS console, open the bucket, go to Permissions → CORS and paste:
+  ```json
+  [{"AllowedOrigins":["https://competition-management-ten.vercel.app","http://localhost:3000"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]
+  ```
+  The bucket has no CORS rules today, so this changes nothing for PlacementHub.
+- **Auto-deploy from GitHub.** `vercel git connect` fails with "You need to add a Login Connection to your GitHub account first". In Vercel (account internsafar), go to Account Settings → Authentication and connect GitHub (sandeepjain2000). After that the project needs Root Directory = `app` and the repo linked; I can do both. Until then, deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`.
 - **Priorities 2 to 5** (SSO, profile, deep links, results push) still need the PlacementHub identity and results APIs. **Priority 6** (AI) still needs a provider decision.
-- Smaller items not done: the organiser/admin permission split, S3 CORS, `vercel git connect`, mail variables on Preview, and public certificates.
+- **Decisions, not built:** mail on Preview deployments (Preview uses the same database, so it would email real accounts; the ZeptoMail values are write-only on Vercel and would need re-entering), the organiser/admin permission split (only matters once the platform owner is a different organisation), and a public winner page or certificates (only if CadraThon needs them).
+- **Recordings:** proven end to end only after the first recorded session (`sl-2211`, 22 Dec 11:00 IST). The daily job at 08:00 IST on 23 Dec should pick it up, or use **Fetch recording** on Sessions.
 
 ---
 
@@ -295,7 +303,7 @@ Confirm in Vercel → Settings → Environment Variables. Do not commit secrets.
 | Sessions | `SESSION_SECRET` | Production |
 | Site URL | `APP_URL` | Production |
 | Email | `ZEPTOMAIL_*` | Production only |
-| Document S3 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Production, Preview, Development |
+| Document S3 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Production, Preview, Development. Replaced 14 Dec with the PlacementHub production bucket and the `placementhub-app` key (the old bucket and key no longer existed) |
 | Teams | `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_ORGANIZER_USER`, `MS_ORGANIZER_ID` | Real values set 14 Dec (from `ms-teams.config.json`); connection test passes on production |
 | Cron | `CRON_SECRET` | Production, set 14 Dec (random; Vercel sends it to `/api/cron/reminders`) |
 | Ignore for CMS files | `COMPETITION_AWS_*` | Neon storage, not PlacementHub documents |
