@@ -7,17 +7,21 @@
      4. A forum question or reply is waiting for approval
    To the account holder (security):
      5. Password changed by the user, or reset by an administrator
+   To participants, judges, faculty and sponsors (see the second half of the file):
+     6. Topic approved / needs a change      7. Q&A reply          8. Results disclosed
+     9. Session booking opened (judges)      10. Team given a slot (judge digest + team)
+     11. Finals started (judges)             12. Session reminder, daily cron (judge + team)
 
    Call these with after() from next/server, so the email goes out after the page has responded and a slow or
    failed send never blocks or breaks the action. Each send is written to the audit log. */
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lt } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { EventStatus, Role } from '@/db/schema';
 import { ROLE_PERMISSIONS } from '@/lib/permissions';
 import { STATUS_LABEL } from '@/lib/events';
 import { fmt, fmtDate } from '@/lib/format';
-import { layout, sendMail, type MailResult } from '@/lib/mail';
+import { layout, sendMail, type Attachment, type MailResult } from '@/lib/mail';
 
 type Person = { id: string; name: string; email: string };
 
@@ -115,6 +119,198 @@ export async function notifyPasswordChanged(userId: string, byId: string | null)
     link: { label: 'Sign in', path: '/login' },
     footer: 'If you did not expect this, contact the organiser straight away.',
   });
+}
+
+/* =====================================================================================================
+   Participant, judge and faculty emails (added with the pending list, 14 Dec 2026).
+   Each also writes an in-app inbox notice. Emails to several people go one per person, so students
+   never see each other's addresses; the audit log gets one summary row per send.
+   ===================================================================================================== */
+
+async function sendEach(to: Person[], subject: string, body: Parameters<typeof layout>[0], eventId?: string | null, attachments?: Attachment[]) {
+  if (!to.length) return;
+  const { html, text } = layout(body);
+  const sent: Person[] = [], failed: string[] = [];
+  for (let i = 0; i < to.length; i += 5) {   // small batches, kind to the ZeptoMail rate limit
+    const part = to.slice(i, i + 5);
+    const res = await Promise.all(part.map(p => sendMail({ to: p.email, subject, html, text, attachments }).catch(e => ({ ok: false as const, error: String(e) }))));
+    res.forEach((r, j) => (r.ok ? sent.push(part[j]) : failed.push(`${part[j].name}: ${r.error}`)));
+  }
+  try {
+    if (sent.length) await record({ ok: true, to: sent.map(p => p.email), copiedTo: null, requestId: null }, subject, sent, eventId);
+    if (failed.length) await record({ ok: false, error: failed.join('; ').slice(0, 400) }, subject, [], eventId);
+  } catch (e) { console.warn('[mail] record failed:', e); }
+}
+
+// Everyone in an event with the given roles, with their email (active accounts only)
+async function eventPeople(eventId: string, roles: Role[]): Promise<Person[]> {
+  const rows = await db().selectDistinct({ id: s.users.id, name: s.users.name, email: s.users.email }).from(s.eventMembers)
+    .innerJoin(s.users, eq(s.users.id, s.eventMembers.userId))
+    .where(and(eq(s.eventMembers.eventId, eventId), inArray(s.eventMembers.role, roles), eq(s.users.status, 'active')));
+  return rows;
+}
+async function teamPeople(teamId: string): Promise<Person[]> {
+  return db().select({ id: s.users.id, name: s.users.name, email: s.users.email }).from(s.teamMembers)
+    .innerJoin(s.users, eq(s.users.id, s.teamMembers.userId)).where(and(eq(s.teamMembers.teamId, teamId), eq(s.users.status, 'active')));
+}
+async function inbox(to: Person[], title: string, body: string, href: string, eventId: string) {
+  if (!to.length) return;
+  await db().insert(s.notifications).values(to.map(p => ({ id: `n-${randomUUID()}`, userId: p.id, eventId, title, body: body.slice(0, 1000), href })));
+}
+const clip = (t: string, n = 300) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+
+/* ---------- 6. Topic decision (team members) ---------- */
+export async function notifyTopicDecision(eventId: string, teamId: string, status: 'approved' | 'change', note: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [t] = await db().select().from(s.teams).where(eq(s.teams.id, teamId)).limit(1); if (!t) return;
+  const ok = status === 'approved';
+  await sendEach(await teamPeople(teamId), ok ? `Topic approved: ${t.name} (${e.name})` : `Please change your topic: ${t.name} (${e.name})`, {
+    title: ok ? 'Your topic was approved' : 'Your topic needs a change',
+    intro: ok ? `The organiser approved the topic of ${t.name}. You can carry on with the next stage.` : `The organiser asked ${t.name} to change its topic. Read the note, then update the topic with the organiser.`,
+    rows: [['Event', e.name], ['Team', t.name], ['Topic', t.topic ?? ''], ['Note', note]],
+    link: { label: 'Open your team', path: `/events/${eventId}/teams` },
+  }, eventId);
+}
+
+/* ---------- 7. Q&A reply (the other side of the ticket) ---------- */
+export async function notifyQaReply(eventId: string, ticketId: string, byId: string, byOrganiser: boolean, body: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [tk] = await db().select().from(s.qaTickets).where(eq(s.qaTickets.id, ticketId)).limit(1); if (!tk) return;
+  const [team] = await db().select().from(s.teams).where(eq(s.teams.id, tk.teamId)).limit(1);
+  const by = (await people([byId]))[0];
+  const to = byOrganiser ? await teamPeople(tk.teamId) : await people([e.organiserId]);
+  const title = byOrganiser ? `Reply from the organiser: ${tk.subject}` : `${team?.name ?? 'A team'} replied: ${tk.subject}`;
+  await inbox(to, title, clip(body), `/events/${eventId}/qa`, eventId);
+  await sendEach(to, `${title} (${e.name})`, {
+    title, intro: byOrganiser ? 'The organiser replied to your team’s Q&A ticket.' : 'A team replied to a Q&A ticket and is waiting for you.',
+    rows: [['Event', e.name], ['Team', team?.name ?? ''], ['Ticket', tk.subject], ['From', by?.name ?? ''], ['Message', clip(body, 600)]],
+    link: { label: 'Open Q&A', path: `/events/${eventId}/qa` },
+  }, eventId);
+}
+
+/* ---------- 8. Results disclosed (everyone in the event) ---------- */
+export async function notifyResultsDisclosed(eventId: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const to = await eventPeople(eventId, ['participant', 'faculty', 'judge', 'sponsor']);
+  await inbox(to, `Results disclosed: ${e.name}`, 'Final results and judge feedback are now available.', `/events/${eventId}/results`, eventId);
+  await sendEach(to, `Results disclosed: ${e.name}`, {
+    title: `${e.name}: results are out`, intro: 'The organiser has disclosed the final results. Open the event to see them, along with judge feedback for your team.',
+    rows: [['Event', e.name], ['Sponsor', e.sponsor ?? ''], ['Prizes', e.prizeEnabled ? 'Winners are asked for payout details on the Prizes tab' : '']],
+    link: { label: 'See the results', path: `/events/${eventId}/results` },
+  }, eventId);
+}
+
+/* ---------- 9. Judges: booking opened ---------- */
+export async function notifyBookingOpen(eventId: string, stageId: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [st] = await db().select().from(s.stages).where(eq(s.stages.id, stageId)).limit(1); if (!st) return;
+  const [w] = await db().select().from(s.sessionWindows).where(eq(s.sessionWindows.stageId, stageId)).limit(1);
+  const to = await eventPeople(eventId, ['judge']);
+  await inbox(to, `Session booking is open: ${st.name}`, `Book your slots for ${e.name}.`, `/events/${eventId}/sessions`, eventId);
+  await sendEach(to, `Book your session slots: ${st.name} (${e.name})`, {
+    title: 'Session booking is open', intro: `The organiser opened booking for ${st.name}. Pick the slots you can judge; the organiser then gives each booked slot to a team and sends a Microsoft Teams invite.`,
+    rows: [['Event', e.name], ['Stage', `${st.seq} · ${st.name}`], ['Dates', w ? `${fmtDate(w.fromDate)} to ${fmtDate(w.toDate)}` : ''], ['Daily hours (IST)', w ? `${w.startTime} to ${w.endTime}, ${w.lenMinutes} minutes each` : '']],
+    link: { label: 'Book slots', path: `/events/${eventId}/sessions` },
+  }, eventId);
+}
+
+/* ---------- 10. A team was given a judge's slot (judge digest + team) ---------- */
+export async function notifySlotAssigned(eventId: string, slotId: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [sl] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1); if (!sl?.teamId || !sl.judgeId) return;
+  const [team] = await db().select().from(s.teams).where(eq(s.teams.id, sl.teamId)).limit(1);
+  const members = await teamPeople(sl.teamId), judge = (await people([sl.judgeId]))[0];
+  const when = `${fmt(sl.startsAt)} to ${fmt(sl.endsAt)} IST`;
+  if (judge) {
+    // The judge's whole schedule for this event, so one email is a digest of every team they will meet
+    const mine = await db().select({ startsAt: s.sessionSlots.startsAt, team: s.teams.name }).from(s.sessionSlots)
+      .innerJoin(s.stages, eq(s.stages.id, s.sessionSlots.stageId)).innerJoin(s.teams, eq(s.teams.id, s.sessionSlots.teamId))
+      .where(and(eq(s.stages.eventId, eventId), eq(s.sessionSlots.judgeId, judge.id))).orderBy(s.sessionSlots.startsAt);
+    await inbox([judge], `Team assigned: ${team?.name}`, when, `/events/${eventId}/sessions`, eventId);
+    await sendEach([judge], `Team assigned to your slot: ${team?.name} (${e.name})`, {
+      title: `${team?.name} will present to you`, intro: `The organiser gave your slot to ${team?.name}. Your schedule for ${e.name} is below.`,
+      rows: [['This slot', when], ['Team', `${team?.name} (${members.map(m => m.name).join(', ')})`], ['Topic', team?.topic ?? ''],
+        ...mine.map((m, i) => [`Session ${i + 1}`, `${fmt(m.startsAt)} · ${m.team}`] as [string, string])],
+      link: { label: 'Open sessions', path: `/events/${eventId}/sessions` },
+    }, eventId);
+  }
+  await inbox(members, `Your session time: ${fmt(sl.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, `/events/${eventId}/sessions`, eventId);
+  await sendEach(members, `Your session is booked: ${e.name}`, {
+    title: 'Your session time is set', intro: `${team?.name} presents to a judge at the time below. The Microsoft Teams invite follows separately.`,
+    rows: [['Event', e.name], ['When', when], ['Judge', judge?.name ?? '']],
+    link: { label: 'Open the event', path: `/events/${eventId}` },
+  }, eventId);
+}
+
+/* ---------- 11. Judges: finals started ---------- */
+export async function notifyFinalsStarted(eventId: string, stageId: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [st] = await db().select().from(s.stages).where(eq(s.stages.id, stageId)).limit(1); if (!st) return;
+  const judges = await eventPeople(eventId, ['judge']);
+  const assigned = await db().select({ judgeId: s.judgeAssignments.judgeId, team: s.teams.name }).from(s.judgeAssignments)
+    .innerJoin(s.teams, eq(s.teams.id, s.judgeAssignments.teamId)).where(eq(s.judgeAssignments.stageId, stageId));
+  await inbox(judges, `Finals started: ${st.name}`, `Score your teams for ${e.name}.`, `/events/${eventId}/judging`, eventId);
+  for (const j of judges) {
+    const mine = assigned.filter(a => a.judgeId === j.id).map(a => a.team);
+    await sendEach([j], `Finals started: ${st.name} (${e.name})`, {
+      title: 'The finals have started', intro: `The organiser started ${st.name}. Open Judging to score your teams.`,
+      rows: [['Event', e.name], ['Stage', `${st.seq} · ${st.name}`], ['Deadline', fmt(st.deadlineAt)], ['Your teams', mine.length ? mine.join(', ') : 'Not assigned yet']],
+      link: { label: 'Open judging', path: `/events/${eventId}/judging` },
+    }, eventId);
+  }
+}
+
+/* ---------- 13. Teams meeting created: join link + calendar file (the Online Meetings API sends no invite) ---------- */
+function ics(o: { uid: string; start: Date; end: Date; summary: string; url: string; description: string }) {
+  const d = (x: Date) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const t = (v: string) => v.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  // Lines longer than 75 octets are folded (RFC 5545); join links are long
+  const fold = (line: string) => { const out: string[] = []; let rest = line; while (Buffer.byteLength(rest) > 74) { let n = 74; while (Buffer.byteLength(rest.slice(0, n)) > 74) n--; out.push(rest.slice(0, n)); rest = rest.slice(n); } out.push(rest); return out.join('\r\n '); };
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PlacementHub//Competitions//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${o.uid}@placementhub.online`, `DTSTAMP:${d(new Date())}`, `DTSTART:${d(o.start)}`, `DTEND:${d(o.end)}`,
+    `SUMMARY:${t(o.summary)}`, 'LOCATION:Microsoft Teams', `URL:${o.url}`, `DESCRIPTION:${t(o.description)}`, 'END:VEVENT', 'END:VCALENDAR']
+    .map(fold).join('\r\n') + '\r\n';
+}
+export async function notifyMeetingCreated(eventId: string, slotId: string) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [sl] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1); if (!sl?.meetUrl || !sl.teamId) return;
+  const [team] = await db().select().from(s.teams).where(eq(s.teams.id, sl.teamId)).limit(1);
+  const members = await teamPeople(sl.teamId), judge = sl.judgeId ? (await people([sl.judgeId]))[0] : undefined;
+  const summary = `${e.name}: ${team?.name ?? 'session'}${judge ? ` with ${judge.name}` : ''}`;
+  const file = ics({ uid: slotId, start: sl.startsAt, end: sl.endsAt, summary, url: sl.meetUrl, description: `Join the Microsoft Teams meeting: ${sl.meetUrl}` });
+  const att: Attachment[] = [{ name: 'session.ics', mimeType: 'text/calendar', content: Buffer.from(file).toString('base64') }];
+  const rows: [string, string][] = [['Event', e.name], ['When', `${fmt(sl.startsAt)} to ${fmt(sl.endsAt)} IST`], ['Team', `${team?.name ?? ''} (${members.map(m => m.name).join(', ')})`], ['Judge', judge?.name ?? ''], ['Join link', sl.meetUrl]];
+  await sendEach([...members, ...(judge ? [judge] : [])], `Microsoft Teams session: ${fmt(sl.startsAt)} (${e.name})`, {
+    title: 'Your Microsoft Teams session', intro: 'Join with the link below at the session time; open the attached file to add it to your calendar. You go straight in, without a lobby. The session is recorded.',
+    rows, link: { label: 'Open sessions', path: `/events/${eventId}` },
+  }, eventId, att);
+}
+
+/* ---------- 12. Daily cron: sessions in the next 36 hours (judge and team), once per slot ---------- */
+export async function sendSessionReminders(now = new Date()) {
+  const until = new Date(now.getTime() + 36 * 3600_000);
+  const due = await db().select({ slot: s.sessionSlots, eventId: s.stages.eventId, stage: s.stages.name }).from(s.sessionSlots)
+    .innerJoin(s.stages, eq(s.stages.id, s.sessionSlots.stageId)).innerJoin(s.events, eq(s.events.id, s.stages.eventId))
+    .where(and(isNotNull(s.sessionSlots.judgeId), isNull(s.sessionSlots.remindedAt), gt(s.sessionSlots.startsAt, now), lt(s.sessionSlots.startsAt, until), eq(s.events.status, 'live')));
+  let sent = 0;
+  for (const d of due) {
+    // Claim the slot first, so two overlapping runs never send twice
+    const claimed = await db().update(s.sessionSlots).set({ remindedAt: new Date() }).where(and(eq(s.sessionSlots.id, d.slot.id), isNull(s.sessionSlots.remindedAt))).returning({ id: s.sessionSlots.id });
+    if (!claimed.length) continue;
+    const e = await eventFor(d.eventId); if (!e) continue;
+    const judge = (await people([d.slot.judgeId]))[0];
+    const [team] = d.slot.teamId ? await db().select().from(s.teams).where(eq(s.teams.id, d.slot.teamId)).limit(1) : [];
+    const members = team ? await teamPeople(team.id) : [];
+    const rows: [string, string][] = [['Event', e.name], ['Stage', d.stage], ['When', `${fmt(d.slot.startsAt)} to ${fmt(d.slot.endsAt)} IST`],
+      ['Team', team ? `${team.name} (${members.map(m => m.name).join(', ')})` : 'Not assigned yet'], ['Judge', judge?.name ?? ''], ['Microsoft Teams', d.slot.meetUrl ?? 'The invite is in your calendar once the organiser creates it']];
+    const link = { label: 'Open sessions', path: `/events/${e.id}/sessions` };
+    if (judge) { await inbox([judge], `Session reminder: ${fmt(d.slot.startsAt)}`, team?.name ?? 'Open slot', link.path, e.id);
+      await sendEach([judge], `Reminder: session at ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'You have a session coming up', intro: 'This is a reminder of a session you booked.', rows, link }, e.id); }
+    if (members.length) { await inbox(members, `Session reminder: ${fmt(d.slot.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, `/events/${e.id}`, e.id);
+      await sendEach(members, `Reminder: your session at ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'Your session is coming up', intro: `${team!.name} presents to a judge at the time below.`, rows, link: { label: 'Open the event', path: `/events/${e.id}` } }, e.id); }
+    sent++;
+  }
+  return { checked: due.length, reminded: sent };
 }
 
 /* ---------- Test from System settings ---------- */

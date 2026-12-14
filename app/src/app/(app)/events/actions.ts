@@ -9,7 +9,7 @@ import { and, asc, eq, gt, inArray, ne, notInArray, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { SESSION_KINDS, type Event, type EventStatus, type SessionKind } from '@/db/schema';
 import { currentUser } from '@/lib/session';
-import { notifyEventCreated, notifyStageAdded, notifyStatusChanged } from '@/lib/notify';
+import { notifyEventCreated, notifyResultsDisclosed, notifyStageAdded, notifyStatusChanged } from '@/lib/notify';
 import { canManageEvents, checkStageOrder, fromInputIST, isDate, isEditable, NEXT_STEP, stageState, STATUS_LABEL, type Errors } from '@/lib/events';
 
 export type EventFormState = { error?: string; fieldErrors?: Errors; values?: Record<string, string | string[]> };
@@ -49,7 +49,8 @@ export async function saveEvent(_: EventFormState, f: FormData): Promise<EventFo
   };
   const selfRegistration = on(f, 'selfRegistration');
   const faculty = [...new Set(f.getAll('faculty').map(String))];
-  const values = { ...v, selfRegistration: selfRegistration ? 'on' : '', faculty };
+  const judges = [...new Set(f.getAll('judges').map(String))], sponsors = [...new Set(f.getAll('sponsors').map(String))];
+  const values = { ...v, selfRegistration: selfRegistration ? 'on' : '', faculty, judges, sponsors };
 
   // Mode is locked once students have joined
   const [{ n: joined }] = existing ? await db().select({ n: sql<number>`count(*)::int` }).from(s.eventMembers).where(and(eq(s.eventMembers.eventId, existing.id), eq(s.eventMembers.role, 'participant'))) : [{ n: 0 }];
@@ -75,6 +76,10 @@ export async function saveEvent(_: EventFormState, f: FormData): Promise<EventFo
   if (v.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.contactEmail)) fe.contactEmail = 'Enter a valid email address, or leave it empty.';
   const validFaculty = faculty.length ? await db().select({ id: s.users.id }).from(s.users).where(and(eq(s.users.role, 'faculty'), inArray(s.users.id, faculty))) : [];
   if (validFaculty.length !== faculty.length) fe.faculty = 'Choose faculty from the list.';
+  const validJudges = judges.length ? await db().select({ id: s.users.id }).from(s.users).where(and(eq(s.users.role, 'judge'), inArray(s.users.id, judges))) : [];
+  if (validJudges.length !== judges.length) fe.judges = 'Choose judges from the list.';
+  const validSponsors = sponsors.length ? await db().select({ id: s.users.id }).from(s.users).where(and(eq(s.users.role, 'sponsor'), inArray(s.users.id, sponsors))) : [];
+  if (validSponsors.length !== sponsors.length) fe.sponsors = 'Choose sponsor accounts from the list.';
   if (Object.keys(fe).length) return { fieldErrors: fe, values };
 
   const row = {
@@ -83,10 +88,12 @@ export async function saveEvent(_: EventFormState, f: FormData): Promise<EventFo
     contactPhone: v.contactPhone || null, contactHours: v.contactHours || null,
   };
   const eventId = existing ? existing.id : newId('ev');
-  const syncFaculty = [
-    db().delete(s.eventMembers).where(and(eq(s.eventMembers.eventId, eventId), eq(s.eventMembers.role, 'faculty'), faculty.length ? notInArray(s.eventMembers.userId, faculty) : undefined)),
-    ...(faculty.length ? [db().insert(s.eventMembers).values(faculty.map(userId => ({ eventId, userId, role: 'faculty' as const }))).onConflictDoNothing()] : []),
+  // Faculty guides, judges and sponsor accounts are event members; the form holds the full list for each role
+  const sync = (role: 'faculty' | 'judge' | 'sponsor', ids: string[]) => [
+    db().delete(s.eventMembers).where(and(eq(s.eventMembers.eventId, eventId), eq(s.eventMembers.role, role), ids.length ? notInArray(s.eventMembers.userId, ids) : undefined)),
+    ...(ids.length ? [db().insert(s.eventMembers).values(ids.map(userId => ({ eventId, userId, role }))).onConflictDoNothing()] : []),
   ];
+  const syncFaculty = [...sync('faculty', faculty), ...sync('judge', judges), ...sync('sponsor', sponsors)];
   if (existing) {
     await db().batch([db().update(s.events).set({ ...row, updatedAt: new Date() }).where(eq(s.events.id, eventId)), ...syncFaculty, audit(u.id, 'Edited event', v.name, '', eventId)]);
   } else {
@@ -181,6 +188,7 @@ export async function advanceStatus(_: EventFormState, f: FormData): Promise<Eve
   ]);
   if (!res[0].length) return { error: 'Someone else changed the status at the same time. Reload the page.' };
   after(() => notifyStatusChanged(e.id, from, step.to, u.id, note));
+  if (step.to === 'disclosed') after(() => notifyResultsDisclosed(e.id));   // participants, faculty, judges, sponsors
   done(e.id);
   return {};
 }

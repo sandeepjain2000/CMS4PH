@@ -33,6 +33,9 @@ export const users = cms.table('users', {
   sessionVersion: integer('session_version').notNull().default(0),
   passwordChangedAt: ts('password_changed_at'),
   lastSignInAt: ts('last_sign_in_at'),
+  // Faculty: an organiser or admin confirmed that this person belongs to users.college
+  affiliationVerifiedAt: ts('affiliation_verified_at'),
+  affiliationVerifiedBy: text('affiliation_verified_by'),
   createdAt: createdAt(),
 }, t => [
   check('users_role_check', inList('role', ROLES)),
@@ -342,6 +345,8 @@ export const sessionSlots = cms.table('session_slots', {
   meetUrl: text('meet_url'),
   recordingUrl: text('recording_url'),
   graphEventId: text('graph_event_id'),
+  // Set when the "session tomorrow" reminder email went out (daily cron), so it is sent once
+  remindedAt: ts('reminded_at'),
 }, t => [index('session_slots_stage_idx').on(t.stageId, t.startsAt)]);
 
 export const messageThreads = cms.table('message_threads', {

@@ -28,10 +28,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <nav aria-label="Pages">
             <div className="navg">
               <NavLink href="/" exact>Home</NavLink>
+              {u.role === 'sponsor' && <NavLink href="/sponsor">Sponsor home</NavLink>}
               {showEvents && <NavLink href="/events">{can(u, 'events.manage') ? 'Events' : 'My events'}</NavLink>}
               {can(u, 'forum.use') && <NavLink href="/forum" count={waiting} countLabel="waiting for approval">Discussion forum</NavLink>}
               <NavLink href="/inbox" count={unread} countLabel="unread">Inbox</NavLink>
-              {(u.role === 'faculty' || u.role === 'organiser') && <NavLink href="/colleges">College</NavLink>}
+              {(u.role === 'faculty' || u.role === 'organiser') && <NavLink href="/colleges">{u.role === 'faculty' ? 'My college' : 'College'}</NavLink>}
             </div>
             {system && <>
               <div className="lbl">System</div>

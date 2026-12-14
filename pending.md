@@ -1,0 +1,322 @@
+# Pending features and functionality
+
+Competition Management System (CMS) for PlacementHub  
+Written: 14 December 2026  
+Production: https://competition-management-ten.vercel.app  
+Code: https://github.com/sandeepjain2000/CMS4PH
+
+This note covers **product work that is not finished**. Integrations flags on Admin → Integrations can be ticked without the underlying product existing. Those flags are called out as **simulated** below.
+
+---
+
+## Status update, 14 December 2026 (deployed to production)
+
+**Done and checked on production**
+
+- **Priority 1, Microsoft Teams.** Meetings now use the Online Meetings API (`POST /users/{organiser object id}/onlineMeetings`), matching the tenant's permissions (OnlineMeetings.ReadWrite.All, OnlineMeetingRecording.Read.All, application access policy). The old calendar route could never work: the app has no Calendars.ReadWrite. Real `MS_*` values are on Vercel, plus the new `MS_ORGANIZER_ID`. Meetings skip the lobby, let everyone present and record automatically. The team and judge get the join link by email with an `.ics` file. Admin → Integrations has **Test Microsoft Teams connection**: it creates and deletes a test meeting and explains failures in plain words. Failed creates go to the Audit log. Verified on production: the connection test passed, and a real meeting was created for slot `sl-2211` (e1, Quantum Ledger, 22 Dec) and emailed.
+- **Automatic recordings.** The daily cron, and a **Fetch recording** button on Sessions, copy the Teams recording into S3 (`competitions/<event>/recordings/`). The page then links it through `/api/files`. This is not yet tested with a real recording; the first one will exist after the 22 Dec session. It also needs working AWS keys (see below).
+- **Priority 7, Faculty: My college.** Students of the college across events, their teams and topic status, the session schedule across events, and a CSV export. Organisers and admins verify a faculty member's college on Users and passwords; until then, student emails and the export stay hidden.
+- **Priority 8, Sponsor home** (`/sponsor`). Sponsored events, prizes, team and college counts, and the winners once results are disclosed. The event form now has **Sponsor accounts** and **Judges** pickers, so these links no longer need the seed script.
+- **Priority 9, Judge reminders.** Emails go out when booking opens, when a team is given the judge's slot (with the judge's full schedule), when the finals start, and as a daily reminder (08:00 IST, Vercel cron, `CRON_SECRET`) for sessions in the next 36 hours, each slot once. The team gets the session time and the reminder as well.
+- **Notifications gap.** Q&A replies, topic approved or "needs a change", and results disclosed now email everyone involved (one email per person, so addresses are never shared) and add inbox notices.
+- Also fixed: `/api/files` now redirects to a 10-minute S3 link. Before, any file over 4.5 MB failed on Vercel. Judges can only book slots in their own events while booking is open (this was only checked in the page before).
+
+**Needs you**
+
+- **AWS keys look invalid.** The `AWS_ACCESS_KEY_ID` on Vercel is the same as in `.env.local`, and AWS answers `InvalidAccessKeyId` for it, so submission uploads and recording copies most likely fail on production too. Create a new IAM access key for the PlacementHub bucket, then update `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` on Vercel and in `.env.local`, and redeploy.
+- **Priorities 2 to 5** (SSO, profile, deep links, results push) still need the PlacementHub identity and results APIs. **Priority 6** (AI) still needs a provider decision.
+- Smaller items not done: the organiser/admin permission split, S3 CORS, `vercel git connect`, mail variables on Preview, and public certificates.
+
+---
+
+## Already live (so it is not pending)
+
+Use this as the baseline. Do not rebuild these unless a gap appears in testing.
+
+- Sign-in with local accounts, password change, demo accounts, user admin (reset, disable, enable)
+- Events, stages, publish, status history, closure
+- Teams, topic approval, submissions with real AWS S3 files (same PlacementHub production bucket, keys under `competitions/`)
+- Event Q&A, judging, results (disclose in-app), session booking, messages, announcements
+- Venues, prizes, surveys
+- Discussion forum (moderation), inbox, colleges list, audit log
+- ZeptoMail for transactional mail (configured on Vercel production)
+- File storage: `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` on Vercel (Production, Preview, Development) and in local `.env.local`
+
+Do **not** confuse Neon’s `COMPETITION_AWS_*` variables with document S3. CMS file uploads use the PlacementHub names `AWS_*` and `S3_BUCKET_NAME`.
+
+---
+
+## Priority 1 — Microsoft Teams (code exists; production credentials incomplete)
+
+**User-facing behaviour today**
+
+- Event stages can be set to live on Microsoft Teams.
+- Organiser opens a booking window; judges book slots; organiser assigns a team; **Create Teams meeting** calls Microsoft Graph.
+- Join link is stored on the slot. Calendar invite goes to attendees when Graph succeeds.
+- After a past session, the organiser can **paste a recording URL**. Nothing is fetched from Teams automatically.
+
+**What is missing**
+
+1. **Real Entra / Graph secrets on Vercel.**  
+   Variables exist: `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_ORGANIZER_USER`. They were created as placeholders. `MS_CLIENT_SECRET` must be the real app secret. Until Graph returns a token, Integrations shows “Waiting for client secret” (or equivalent) and meeting create fails or is skipped.
+
+2. **Local config.**  
+   Code also reads `app/ms-teams.config.json` (gitignored). Production uses Vercel env, not that file.
+
+3. **Automatic recordings.**  
+   Graph can list online-meeting recordings / drive items for the organiser mailbox. That is not implemented. Today: `recordingUrl` is a text field on `session_slots`.
+
+4. **Failure UX.**  
+   Token errors are logged server-side. Organisers need a clear in-app message if Graph is configured but the secret is wrong, or if the app lacks Calendar.ReadWrite / OnlineMeetings.
+
+**Where to look**
+
+- `app/src/lib/graph.ts` — token + calendar event with `isOnlineMeeting`
+- `app/src/app/(app)/events/[id]/sessions/page.tsx` — booking UI, join link, recording paste
+- `app/src/app/(app)/events/compete-actions.ts` — `createTeamsMeeting` after team assignment
+- Admin → Integrations — live connection status
+
+**How to finish**
+
+- Paste the real `MS_*` values in the Vercel dashboard (or CLI). Redeploy so serverless functions pick them up.
+- Create a Teams meeting on a test event and confirm join URL + calendar invite.
+- Later: poll Graph for recordings after `endsAt` and write `recordingUrl` (and optionally store the file under `competitions/` on S3).
+
+---
+
+## Priority 2 — PlacementHub single sign-on
+
+**Flag:** `ph_sso` (default in settings: on). **Simulated.** Ticking it does not change sign-in.
+
+**Today**
+
+- CMS has its own users table and `cms_session` cookie.
+- Roles: organiser, participant, faculty, judge, sponsor, admin.
+- No OAuth / OIDC / SAML against PlacementHub.
+
+**What “done” should mean**
+
+- A PlacementHub-authenticated student (and later faculty/judge if PH has those identities) lands in CMS with the matching role and college.
+- First visit creates or links a CMS user; later visits reuse the same account.
+- Local password sign-in remains for demo / organiser / accounts that are not in PH (or is limited to admin).
+- Logout and session expiry stay consistent with PH policy.
+
+**Open product questions**
+
+- Which PlacementHub identity API or cookie is authoritative?
+- How judges and sponsors who are not PH students sign in
+- Whether CMS admin stays a local account forever
+
+**Where to look**
+
+- `app/src/app/login/page.tsx`, `app/src/lib/session.ts`
+- Admin → Integrations checkbox “Single sign-on”
+- `app/src/lib/settings.ts` (`ph_sso`)
+
+---
+
+## Priority 3 — PlacementHub student profile
+
+**Flag:** `ph_profile` (default on). **Simulated.** There is no profile editor and no pull of PH fields.
+
+**Today**
+
+- User record: name, email, role, college, demo login name, password hash.
+- Participants change password only (`/account/password`).
+- Home copy for participants: “A full PlacementHub profile editor.”
+
+**What “done” should mean**
+
+- Read (and optionally refresh) name, college, course, year, contact fields from PlacementHub.
+- Show a read-only or lightly editable profile page in CMS.
+- Team and submission screens use that profile instead of a thin name + college line.
+- Decide whether CMS is allowed to write profile fields back to PH (likely no; PH remains source of truth).
+
+**Where to look**
+
+- Admin → Integrations “Student profile”
+- `app/src/db/schema.ts` users table
+- Home “Coming next” for `participant`
+
+---
+
+## Priority 4 — Deep links from PlacementHub
+
+**Flag:** `ph_deeplink` (default on). **Simulated.**
+
+**Today**
+
+- CMS URLs are `/events/[id]/…` on `competition-management-ten.vercel.app`.
+- PlacementHub cannot send a student to a specific competition with a trusted token.
+
+**What “done” should mean**
+
+- From a PlacementHub competition card, open CMS on that event (and the right tab: register, submit, sessions).
+- Link is signed or uses SSO so a student cannot open another event’s private pages.
+- Mapping table: PlacementHub competition id ↔ CMS `events.id`.
+
+**Where to look**
+
+- Admin → Integrations “Deep links”
+- Event detail routes under `app/src/app/(app)/events/`
+
+---
+
+## Priority 5 — Push disclosed results to PlacementHub
+
+**Flag:** `ph_results` (default **off**). UI text: off until that API exists.
+
+**Today**
+
+- Results live in CMS (scores, ranks, disclose to participants).
+- Nothing is posted to PlacementHub.
+
+**What “done” should mean**
+
+- After disclose, optionally POST winners / scores / certificates metadata to a PlacementHub API.
+- Retry, audit log, and a “last pushed at” stamp.
+- Do not push while results are still private.
+
+**Blocked on:** PlacementHub results API contract (auth, payload, idempotency).
+
+**Where to look**
+
+- `app/src/app/(app)/events/[id]/results/page.tsx`
+- Admin → Integrations “Push results”
+- Audit log already records CMS actions; extend it when push exists
+
+---
+
+## Priority 6 — AI assistance
+
+**Flag:** `ai_assist` (default **off**). **Placeholder.** No model is called.
+
+**Today**
+
+- Checkbox only. Neon also injects `COMPETITION_NEON_AI_GATEWAY_*` on Vercel; CMS does not use them.
+
+**Possible first uses (not built)**
+
+- Draft forum answers or announcement copy for organisers
+- Summarise a team’s submission for judges
+- Suggest rubric comments
+- Flag incomplete submissions before a deadline
+
+**What “done” should mean**
+
+- Choose a provider (or Neon AI gateway) and store its key as env, not in git.
+- One or two explicit actions (e.g. “Suggest a reply”) with human approval before send.
+- Logging without storing full student documents in a third-party log.
+- Feature stays off unless the flag is on **and** a key is present.
+
+**Where to look**
+
+- Admin → Integrations “AI assistance”
+- Home “Coming next” for organiser / admin
+
+---
+
+## Priority 7 — Faculty: college dashboard
+
+**Today**
+
+- Faculty are assigned on the event form.
+- They can see college page (`/colleges`), venues on an event, teams/submissions/Q&A on events they belong to.
+- Home: “A richer college dashboard. Venues, teams and results are on each event.”
+
+**What is missing**
+
+- One faculty home: all students from their college, across events
+- Verification of college affiliation (admin colleges list has `verifiedAt` but no faculty workflow)
+- Cross-event calendar of their college’s sessions
+- Export of college participation
+
+Forum: faculty may use the discussion forum (`forum.use`).
+
+---
+
+## Priority 8 — Sponsor home
+
+**Today**
+
+- Event has a free-text `sponsor` field (company name).
+- Sponsor **role** users can be members of an event and see My events / results as allowed by tabs.
+- No dedicated sponsor landing page, branding kit, or lead list.
+- Sponsors do **not** get the discussion forum.
+
+**What “done” should mean**
+
+- Home for the sponsor role: events they sponsor, disclosed results, prize list, optional brand assets.
+- Clearer link between the text “sponsor” on an event and sponsor user accounts.
+
+---
+
+## Priority 9 — Judge reminders
+
+**Today**
+
+- Judges book slots, score, see submissions on events they belong to.
+- No permission for forum.
+- Home: “Email reminders when finals start. Scoring and session booking are on each event.”
+
+**What is missing**
+
+- ZeptoMail (or inbox) reminder when booking opens, 24h before a slot, and when finals / a live stage starts.
+- Digest of teams assigned to their slots.
+
+Scoring and booking themselves are **not** pending.
+
+---
+
+## Smaller product gaps (not on the home “Coming next” list)
+
+These showed up in the implementation; they are worth tracking.
+
+| Gap | Today | Suggested finish |
+| --- | --- | --- |
+| Organiser vs platform admin | Organiser has `users.manage` and `system.settings` (same organisation). Comment in `permissions.ts`. | Split permissions when the platform owner is a different org. |
+| Session recordings | Manual URL | Graph fetch + optional S3 copy |
+| S3 CORS | Presigned PUT from the browser; server upload fallback if CORS/size fails | If browser PUT 403s, add `competition-management-ten.vercel.app` to the bucket CORS (PlacementHub bucket) |
+| GitHub → Vercel auto-deploy | Manual `vercel --prod` / push does not auto-build unless git is connected | `vercel git connect` |
+| Preview/dev mail | ZeptoMail env is **Production** only | Copy mail vars to Preview if preview sends mail |
+| Profile completeness | No CV-style profile; files are event submissions only | Depends on PH profile (priority 3) |
+| Certificates / public winner page | In-app disclose only | Public or PH-hosted certificates if CadraThon needs them |
+| Notifications | Inbox + some email | Consistent email for Q&A replies, topic “needs a change”, results disclose |
+
+---
+
+## Environment checklist (functionality, not new features)
+
+Confirm in Vercel → Settings → Environment Variables. Do not commit secrets.
+
+| Purpose | Names | Status as of 14 Dec 2026 |
+| --- | --- | --- |
+| Database | `COMPETITION_DATABASE_URL` (and Neon set) | Production / Preview |
+| Sessions | `SESSION_SECRET` | Production |
+| Site URL | `APP_URL` | Production |
+| Email | `ZEPTOMAIL_*` | Production only |
+| Document S3 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_BUCKET_NAME` | Production, Preview, Development |
+| Teams | `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET`, `MS_ORGANIZER_USER`, `MS_ORGANIZER_ID` | Real values set 14 Dec (from `ms-teams.config.json`); connection test passes on production |
+| Cron | `CRON_SECRET` | Production, set 14 Dec (random; Vercel sends it to `/api/cron/reminders`) |
+| Ignore for CMS files | `COMPETITION_AWS_*` | Neon storage, not PlacementHub documents |
+
+After changing env, **redeploy** production.
+
+---
+
+## Suggested build order
+
+1. Fill Teams secrets, redeploy, create one real meeting, then (optional) auto recordings.  
+2. PlacementHub SSO, then profile pull, then deep links.  
+3. Results push once PH documents an API.  
+4. Faculty dashboard and sponsor home (pure CMS, no PH API).  
+5. Judge reminder emails (ZeptoMail already works).  
+6. AI only after a provider and a narrow, human-approved use case.
+
+---
+
+## Out of scope unless asked
+
+- Sending marketing / campaign email (ZeptoMail is for product mail; do not run a campaign unless explicitly requested).
+- Changing PlacementHub production S3 IAM beyond CMS `competitions/` prefix usage.
+- Rewriting features listed under “Already live”.

@@ -9,7 +9,8 @@ import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
 import { canManageEvents, getEventFor, isDate, isEditable, stagesOf } from '@/lib/events';
 import { canSubmitNow, latestSubmission, MAPS_OK, membersOfTeam, myTeam, notify } from '@/lib/compete';
-import { createTeamsMeeting, isTeamsConfigured } from '@/lib/graph';
+import { checkTeamsConnection, createTeamsMeeting } from '@/lib/graph';
+import { notifyBookingOpen, notifyFinalsStarted, notifyMeetingCreated, notifyQaReply, notifySlotAssigned, notifyTopicDecision } from '@/lib/notify';
 
 export type State = { error?: string; ok?: string };
 
@@ -63,6 +64,7 @@ export async function setTopicStatus(f: FormData): Promise<void> {
   if (t) {
     const mem = await membersOfTeam(teamId);
     after(() => notify(mem.map(m => m.id), status === 'approved' ? 'Your topic was approved' : 'Please change your topic', note || t.topic || '', `/events/${eventId}/teams`, eventId));
+    after(() => notifyTopicDecision(eventId, teamId, status, note));
     await audit(u.id, status === 'approved' ? 'Approved topic' : 'Flagged topic', t.name, note, eventId);
   }
   refresh(eventId, '/teams');
@@ -136,6 +138,7 @@ export async function replyTicket(_: State, f: FormData): Promise<State> {
   await db().insert(s.qaMessages).values({ id: nid('qm'), ticketId, byId: u.id, body });
   const next: TicketStatus = org ? 'awaiting_team' : 'awaiting_organiser';
   await db().update(s.qaTickets).set({ status: next }).where(eq(s.qaTickets.id, ticketId));
+  after(() => notifyQaReply(eventId, ticketId, u.id, org, body));
   refresh(eventId, '/qa');
   return { ok: 'Reply sent.' };
 }
@@ -194,7 +197,8 @@ export async function startFinals(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
   const { org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can start the finals.');
-  await db().insert(s.finalsStarted).values({ stageId }).onConflictDoNothing();
+  const started = await db().insert(s.finalsStarted).values({ stageId }).onConflictDoNothing().returning({ stageId: s.finalsStarted.stageId });
+  if (started.length) after(() => notifyFinalsStarted(eventId, stageId));   // only the first time
   refresh(eventId, '/judging');
 }
 
@@ -238,16 +242,20 @@ export async function openBooking(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
   const { org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can open booking.');
-  await db().update(s.sessionWindows).set({ bookingOpen: true, openedAt: new Date() }).where(eq(s.sessionWindows.stageId, stageId));
+  const opened = await db().update(s.sessionWindows).set({ bookingOpen: true, openedAt: new Date() })
+    .where(and(eq(s.sessionWindows.stageId, stageId), eq(s.sessionWindows.bookingOpen, false))).returning({ stageId: s.sessionWindows.stageId });
+  if (opened.length) after(() => notifyBookingOpen(eventId, stageId));   // a second click does not email again
   refresh(eventId, '/sessions');
 }
 
 export async function bookSlot(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), slotId = str(f, 'slotId', 80);
-  const { u } = await ctx(eventId);
-  if (u.role !== 'judge' && !canManageEvents(u)) throw new Error('Only a judge can book a slot.');
+  const { u, roles, org } = await ctx(eventId);
+  if (!org && !(u.role === 'judge' && roles.includes('judge'))) throw new Error('Only a judge of this event can book a slot.');
   const [slot] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1);
   if (!slot || slot.judgeId) return;
+  const win = await db().select({ open: s.sessionWindows.bookingOpen }).from(s.sessionWindows).where(eq(s.sessionWindows.stageId, slot.stageId)).limit(1);
+  if (!org && !win[0]?.open) return;
   await db().update(s.sessionSlots).set({ judgeId: u.id }).where(and(eq(s.sessionSlots.id, slotId), sql`${s.sessionSlots.judgeId} is null`));
   refresh(eventId, '/sessions');
 }
@@ -273,6 +281,7 @@ export async function assignSlotTeam(_: State, f: FormData): Promise<State> {
     await db().insert(s.judgeAssignments).values({ stageId: slot.stageId, teamId, judgeId: slot.judgeId }).onConflictDoUpdate({
       target: [s.judgeAssignments.stageId, s.judgeAssignments.teamId], set: { judgeId: slot.judgeId },
     });
+    if (teamId !== slot.teamId) after(() => notifySlotAssigned(eventId, slotId));
   }
   refresh(eventId, '/sessions');
   return { ok: 'Slot updated.' };
@@ -287,17 +296,36 @@ export async function createMeetForSlot(_: State, f: FormData): Promise<State> {
   const [team] = await db().select().from(s.teams).where(eq(s.teams.id, slot.teamId)).limit(1);
   const people = await membersOfTeam(slot.teamId);
   const [judge] = await db().select().from(s.users).where(eq(s.users.id, slot.judgeId)).limit(1);
-  const attendees = [...people.map(p => p.email), judge?.email].filter(Boolean) as string[];
   const meeting = await createTeamsMeeting({
     subject: `${e.name}: ${team?.name ?? 'session'} with ${judge?.name ?? 'judge'}`,
-    start: slot.startsAt, end: slot.endsAt, attendees,
+    start: slot.startsAt, end: slot.endsAt,
   });
-  if (!meeting.ok) return { error: meeting.error };
+  if (!meeting.ok) {
+    // Keep a trace for the organiser and admins (Audit log), then explain on the page what to fix
+    await audit(null, 'Teams meeting not created', team?.name ?? slotId, meeting.error.slice(0, 500), eventId);
+    return { error: meeting.skipped ? 'Microsoft Teams is not set up yet, so no meeting was created. An admin can check Admin → Integrations.' : `Microsoft Teams: ${meeting.error}` };
+  }
   await db().update(s.sessionSlots).set({ meetUrl: meeting.joinUrl, graphEventId: meeting.eventId }).where(eq(s.sessionSlots.id, slotId));
   after(() => notify(people.map(p => p.id).concat(slot.judgeId!), 'Microsoft Teams meeting created', `${e.name} · ${team?.name}`, `/events/${eventId}/sessions`, eventId));
+  after(() => notifyMeetingCreated(eventId, slotId));   // join link + .ics to the team and the judge
   await audit(null, 'Created Teams meeting', team?.name ?? slotId, meeting.joinUrl, eventId);
   refresh(eventId, '/sessions');
-  return { ok: isTeamsConfigured() ? 'Teams meeting created.' : 'Meeting saved.' };
+  return { ok: 'Teams meeting created. The team and the judge get the join link by email.' };
+}
+
+// Organiser: copy the Teams recording of a finished session into S3 now (the daily cron also does this)
+export async function fetchRecording(_: State, f: FormData): Promise<State> {
+  const eventId = str(f, 'eventId', 80), slotId = str(f, 'slotId', 80);
+  const { org } = await ctx(eventId);
+  if (!org) return { error: 'Only the organiser fetches recordings.' };
+  const [slot] = await db().select({ stageId: s.sessionSlots.stageId }).from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1);
+  const stage = slot && (await stagesOf(eventId)).find(st => st.id === slot.stageId);
+  if (!stage) return { error: 'Slot not found in this event.' };
+  const { fetchRecordingForSlot } = await import('@/lib/recordings');
+  const r = await fetchRecordingForSlot(slotId);
+  refresh(eventId, '/sessions');
+  if (!r.ok) return { error: r.error };
+  return { ok: r.status === 'not_ready' ? 'Teams has not published the recording yet. Try again later; the daily job also checks.' : 'Recording saved.' };
 }
 
 export async function setRecording(f: FormData): Promise<void> {
@@ -454,4 +482,32 @@ export async function saveIntegrations(f: FormData): Promise<void> {
   const keys = ['ph_sso', 'ph_profile', 'ph_deeplink', 'ph_results', 'ai_assist'] as const;
   for (const k of keys) await setSetting(k, f.get(k) === 'on' ? 'true' : 'false', u.id);
   revalidatePath('/admin/integrations');
+}
+
+// Admin → Integrations: live Microsoft Teams check (token + organiser calendar). Shows the plain-language reason on failure.
+export async function testTeamsConnection(_: State, _f: FormData): Promise<State> {
+  const u = await currentUser();
+  if (!u) redirect('/login');
+  const { can } = await import('@/lib/permissions');
+  if (!can(u, 'system.settings')) return { error: 'You cannot change integrations.' };
+  const r = await checkTeamsConnection();
+  await db().insert(s.auditLog).values({ id: nid('a'), actorId: u.id, action: r.ok ? 'Teams connection OK' : 'Teams connection failed', object: 'Microsoft Teams', note: r.ok ? r.organizer : `${r.step}: ${r.error}`.slice(0, 500) });
+  if (r.ok) return { ok: `Connected. A test meeting was created for ${r.organizer} and deleted again.` };
+  const step = { config: 'Settings missing', token: 'Sign-in to Microsoft failed', meeting: 'Signed in, but a test meeting could not be created' }[r.step];
+  return { error: `${step}. ${r.error}` };
+}
+
+// Organiser or admin confirms that a faculty member belongs to the college on their account
+export async function setAffiliation(f: FormData): Promise<void> {
+  const u = await currentUser();
+  if (!u) redirect('/login');
+  const { can } = await import('@/lib/permissions');
+  if (!can(u, 'users.manage')) return;
+  const userId = str(f, 'userId', 80), verify = str(f, 'verify', 5) === 'yes';
+  const [t] = await db().select({ id: s.users.id, name: s.users.name, role: s.users.role, college: s.users.college }).from(s.users).where(eq(s.users.id, userId)).limit(1);
+  if (!t || t.role !== 'faculty' || !t.college) return;
+  await db().update(s.users).set(verify ? { affiliationVerifiedAt: new Date(), affiliationVerifiedBy: u.id } : { affiliationVerifiedAt: null, affiliationVerifiedBy: null }).where(eq(s.users.id, userId));
+  await db().insert(s.auditLog).values({ id: nid('a'), actorId: u.id, action: verify ? 'Verified faculty affiliation' : 'Removed faculty verification', object: t.name, note: t.college });
+  revalidatePath('/admin/users');
+  revalidatePath('/colleges');
 }

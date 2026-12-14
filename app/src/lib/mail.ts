@@ -33,7 +33,9 @@ export function appUrl(): string {
   return u.replace(/\/+$/, '');
 }
 
-export type Mail = { to: string | string[]; subject: string; html: string; text: string; replyTo?: string };
+// attachments: content is the file as base64 (e.g. an .ics calendar invite)
+export type Attachment = { name: string; mimeType: string; content: string };
+export type Mail = { to: string | string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: Attachment[] };
 export type MailResult = { ok: true; to: string[]; copiedTo: string | null; requestId: string | null } | { ok: false; skipped?: boolean; error: string };
 
 const recipients = (to: string | string[]) => [...new Set((Array.isArray(to) ? to : String(to).split(',')).map(x => x.trim().toLowerCase()).filter(isEmail))];
@@ -50,6 +52,7 @@ export async function sendMail(m: Mail): Promise<MailResult> {
     from: mailFrom(), to: all.map(address => ({ email_address: { address } })), subject: m.subject,
     htmlbody: note + m.html, textbody: m.text + (note ? `\n\n[QA copy] Sent to ${to.join(', ')} and also to ${copy}.` : ''),
     ...(m.replyTo && isEmail(m.replyTo) ? { reply_to: [{ address: m.replyTo }] } : {}),
+    ...(m.attachments?.length ? { attachments: m.attachments.map(a => ({ name: a.name, mime_type: a.mimeType, content: a.content })) } : {}),
   };
   try {
     const res = await fetch(env('ZEPTOMAIL_API_URL') || DEFAULT_API_URL, {

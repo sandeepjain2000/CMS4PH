@@ -8,6 +8,7 @@ import { can } from '@/lib/permissions';
 import { fmt, ROLE_TITLE } from '@/lib/format';
 import { UserRow } from '@/components/admin-forms';
 import { setAccountStatus } from '../actions';
+import { setAffiliation } from '@/app/(app)/events/compete-actions';
 
 export const metadata = { title: 'Users and passwords' };
 
@@ -26,7 +27,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   const all = await db().select({
     id: s.users.id, name: s.users.name, email: s.users.email, role: s.users.role, username: s.users.username, college: s.users.college, org: s.users.org,
-    status: s.users.status, lastSignInAt: s.users.lastSignInAt, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`,
+    status: s.users.status, lastSignInAt: s.users.lastSignInAt, affiliationVerifiedAt: s.users.affiliationVerifiedAt, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`,
   }).from(s.users).orderBy(asc(s.users.role), asc(s.users.name));
   const rows = tab[2].length ? all.filter(u => tab[2].includes(u.role)) : all;
 
@@ -45,7 +46,14 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <tbody>{rows.map(u => {
           const cells = <>
             <td><b>{u.name}</b><div className="sub">{u.email}</div></td>
-            <td className="xs">{roleLabel(u.role)}{(u.college || u.org) && <div className="sub">{u.college || u.org}</div>}</td>
+            <td className="xs">{roleLabel(u.role)}{(u.college || u.org) && <div className="sub">{u.college || u.org}</div>}
+              {u.role === 'faculty' && u.college && (
+                <form action={setAffiliation} className="mt1">
+                  <input type="hidden" name="userId" value={u.id} /><input type="hidden" name="verify" value={u.affiliationVerifiedAt ? 'no' : 'yes'} />
+                  {u.affiliationVerifiedAt ? <span className="badge s-ok">College verified</span> : <span className="badge s-warn">College not verified</span>}{' '}
+                  <button type="submit" className="ulink xs">{u.affiliationVerifiedAt ? 'Remove' : 'Verify'}<span className="sr-only"> college affiliation of {u.name}</span></button>
+                </form>
+              )}</td>
             <td><code>{u.username ?? '-'}</code></td>
             <td>{u.status === 'disabled' ? <span className="badge s-fail">Disabled</span> : <span className="badge s-ok">Active</span>}
               {!u.hasPassword && <div className="sub">No password</div>}</td>

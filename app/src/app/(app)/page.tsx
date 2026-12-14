@@ -10,6 +10,8 @@ export default async function Home() {
   const u = await currentUser();
   if (!u) redirect('/login');
   const ready = [
+    u.role === 'sponsor' && { href: '/sponsor', title: 'Sponsor home', desc: 'The events you sponsor, their prizes and the winners once results are disclosed.' },
+    u.role === 'faculty' && { href: '/colleges', title: 'My college', desc: 'Your students, their teams and sessions across every event, with a CSV export.' },
     can(u, 'events.manage') && { href: '/events', title: 'Events', desc: 'Create events, add their stages, publish them and move them through closure.' },
     !can(u, 'events.manage') && (await hasAnyEvent(u)) && { href: '/events', title: 'My events', desc: 'The events you take part in, with their stages and deadlines.' },
     can(u, 'forum.use') && { href: '/forum', title: 'Discussion forum', desc: can(u, 'forum.moderate') ? 'Approve or reject questions and replies, and answer them.' : 'Ask the organisers a question and read published answers.' },
@@ -25,10 +27,10 @@ export default async function Home() {
   const next: Record<string, string> = {
     organiser: 'PlacementHub SSO and live AI assistance.',
     admin: 'PlacementHub SSO and pushing disclosed results back. AI assistance is a flag only.',
-    participant: 'A full PlacementHub profile editor.',
-    faculty: 'A richer college dashboard. Venues, teams and results are on each event.',
-    judge: 'Email reminders when finals start. Scoring and session booking are on each event.',
-    sponsor: 'A dedicated sponsor home. Sponsored events and results are under My events.',
+    participant: 'Your PlacementHub profile, once PlacementHub sign-in is connected.',
+    faculty: 'Student profiles from PlacementHub. Your students, teams, the session schedule across events and the export are on My college.',
+    judge: 'You get an email when booking opens, when a team is given your slot, the day before each session and when the finals start.',
+    sponsor: 'Branding and a lead list of participants. Your events, prizes and winners are on Sponsor home.',
   };
 
   return (

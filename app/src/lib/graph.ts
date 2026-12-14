@@ -5,12 +5,17 @@ import { join } from 'node:path';
 
 type TeamsFile = {
   tenant?: { id?: string };
-  organiser?: { upn?: string };
+  organiser?: { upn?: string; objectId?: string };
   entraApp?: { clientId?: string; clientSecret?: string; tokenEndpoint?: string; scope?: string; graphBaseUrl?: string };
 };
 
+/* Meetings use the Online Meetings API (POST /users/{organiser object id}/onlineMeetings), which matches the
+   tenant set-up: application permissions OnlineMeetings.ReadWrite.All + OnlineMeetingRecording.Read.All, a Teams
+   application access policy for the organiser, and auto-recording on the organiser's meeting policy.
+   That API needs the organiser's Entra object ID (a GUID): MS_ORGANIZER_ID, or organiser.objectId in the file.
+   It sends no calendar invite, so the CMS emails the join link with an .ics file (lib/notify.ts). */
 export type GraphCfg = {
-  tenantId: string; clientId: string; clientSecret: string; organizer: string;
+  tenantId: string; clientId: string; clientSecret: string; organizer: string; organizerId: string;
   tokenUrl: string; scope: string; graph: string;
 };
 
@@ -28,9 +33,10 @@ export function graphConfig(): GraphCfg | null {
   const clientId = env('MS_CLIENT_ID') || f?.entraApp?.clientId || '';
   const clientSecret = env('MS_CLIENT_SECRET') || f?.entraApp?.clientSecret || '';
   const organizer = env('MS_ORGANIZER_USER') || f?.organiser?.upn || '';
+  const organizerId = env('MS_ORGANIZER_ID') || f?.organiser?.objectId || '';
   if (!tenantId || !clientId || !clientSecret || !organizer) return null;
   return {
-    tenantId, clientId, clientSecret, organizer,
+    tenantId, clientId, clientSecret, organizer, organizerId,
     tokenUrl: env('MS_TOKEN_URL') || f?.entraApp?.tokenEndpoint || `https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token`,
     scope: env('MS_GRAPH_SCOPE') || f?.entraApp?.scope || 'https://graph.microsoft.com/.default',
     graph: (env('MS_GRAPH_BASE') || f?.entraApp?.graphBaseUrl || 'https://graph.microsoft.com/v1.0').replace(/\/+$/, ''),
@@ -39,55 +45,144 @@ export function graphConfig(): GraphCfg | null {
 
 export const isTeamsConfigured = () => !!graphConfig();
 
-let cached: { token: string; exp: number } | null = null;
+/** The mailbox meetings are created in, for display (no secrets) */
+export const teamsOrganizer = () => graphConfig()?.organizer ?? null;
 
-async function token(cfg: GraphCfg): Promise<string | null> {
-  if (cached && cached.exp > Date.now() + 60_000) return cached.token;
+let cached: { token: string; exp: number; key: string } | null = null;
+
+/* Plain-language explanation of the usual Entra ID / Graph failures, so an organiser knows what to fix */
+const AADSTS: [RegExp, string][] = [
+  [/AADSTS7000215|AADSTS7000222/, 'The client secret is wrong or has expired. Create a new secret in Entra ID and paste its Value (not the Secret ID) into MS_CLIENT_SECRET.'],
+  [/AADSTS700016/, 'The application (client) ID was not found in this tenant. Check MS_CLIENT_ID and MS_TENANT_ID.'],
+  [/AADSTS90002|AADSTS900023/, 'The tenant was not found. Check MS_TENANT_ID.'],
+  [/AADSTS7000112|AADSTS700024/, 'The Entra app is disabled or the client assertion is not valid.'],
+];
+export function explainGraphError(raw: string, status?: number): string {
+  for (const [re, msg] of AADSTS) if (re.test(raw)) return msg;
+  if (status === 401) return 'Microsoft Graph refused the token. Check that admin consent was granted for the app permissions.';
+  if (/not a valid GUID/i.test(raw)) return 'MS_ORGANIZER_ID must be the organiser’s Entra object ID (a GUID), not the email address.';
+  if (status === 403 || /Authorization_RequestDenied|ErrorAccessDenied|Access is denied|Forbidden/i.test(raw))
+    return 'Microsoft refused the request. Check that the Entra app has OnlineMeetings.ReadWrite.All with admin consent, and that the Teams application access policy is granted to the organiser (Grant-CsApplicationAccessPolicy).';
+  if (status === 404 || /ResourceNotFound|ErrorInvalidUser|Request_ResourceNotFound/i.test(raw))
+    return 'The organiser account (MS_ORGANIZER_ID) was not found in this tenant.';
+  return raw;
+}
+const graphError = async (res: Response) => {
+  const d = await res.json().catch(() => null) as { error?: { code?: string; message?: string } } | null;
+  const raw = `${d?.error?.code ?? ''} ${d?.error?.message ?? ''}`.trim() || `Graph ${res.status}`;
+  return `${explainGraphError(raw, res.status)} (Graph ${res.status}${d?.error?.code ? `, ${d.error.code}` : ''})`;
+};
+
+type TokenResult = { ok: true; token: string } | { ok: false; error: string };
+async function token(cfg: GraphCfg): Promise<TokenResult> {
+  const key = `${cfg.tenantId}:${cfg.clientId}:${cfg.clientSecret.length}`;
+  if (cached && cached.key === key && cached.exp > Date.now() + 60_000) return { ok: true, token: cached.token };
   const body = new URLSearchParams({ client_id: cfg.clientId, client_secret: cfg.clientSecret, grant_type: 'client_credentials', scope: cfg.scope });
   try {
     const res = await fetch(cfg.tokenUrl, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(20_000) });
-    const data = await res.json().catch(() => null) as { access_token?: string; expires_in?: number; error_description?: string } | null;
-    if (!res.ok || !data?.access_token) { console.warn('[graph] token failed:', data?.error_description || res.status); return null; }
-    cached = { token: data.access_token, exp: Date.now() + (data.expires_in ?? 3600) * 1000 };
-    return cached.token;
+    const data = await res.json().catch(() => null) as { access_token?: string; expires_in?: number; error?: string; error_description?: string } | null;
+    if (!res.ok || !data?.access_token) {
+      const raw = data?.error_description || data?.error || `HTTP ${res.status}`;
+      console.warn('[graph] token failed:', raw);
+      return { ok: false, error: explainGraphError(raw.split('\r\n')[0], res.status === 401 ? undefined : res.status) };
+    }
+    cached = { token: data.access_token, exp: Date.now() + (data.expires_in ?? 3600) * 1000, key };
+    return { ok: true, token: cached.token };
   } catch (e) {
-    console.warn('[graph] token error:', e instanceof Error ? e.message : e);
-    return null;
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn('[graph] token error:', msg);
+    return { ok: false, error: 'Microsoft sign-in (login.microsoftonline.com) not reachable: ' + msg };
   }
 }
 
-export type MeetingInput = { subject: string; start: Date; end: Date; attendees: string[]; body?: string };
+
+type Ready = { ok: true; cfg: GraphCfg; tok: string } | { ok: false; skipped?: boolean; step: 'config' | 'token'; error: string };
+async function ready(): Promise<Ready> {
+  const cfg = graphConfig();
+  if (!cfg) return { ok: false, skipped: true, step: 'config', error: 'MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET and MS_ORGANIZER_USER must all be set.' };
+  if (!/^[0-9a-f-]{36}$/i.test(cfg.organizerId)) return { ok: false, step: 'config', error: 'Set MS_ORGANIZER_ID to the organiser’s Entra object ID (a GUID). The Online Meetings API does not accept the email address.' };
+  const t = await token(cfg);
+  return t.ok ? { ok: true, cfg, tok: t.token } : { ok: false, step: 'token', error: t.error };
+}
+const meetingsUrl = (cfg: GraphCfg, rest = '') => `${cfg.graph}/users/${encodeURIComponent(cfg.organizerId)}/onlineMeetings${rest}`;
+const fail = (e: unknown) => 'Microsoft Graph not reachable: ' + (e instanceof Error ? e.message : String(e));
+
+export type TeamsCheck = { ok: true; organizer: string } | { ok: false; step: 'config' | 'token' | 'meeting'; error: string };
+
+/** Live check for Admin → Integrations: settings, sign-in, then create and delete a test meeting. Never throws. */
+export async function checkTeamsConnection(): Promise<TeamsCheck> {
+  const r = await ready();
+  if (!r.ok) return { ok: false, step: r.step, error: r.error };
+  const { cfg, tok } = r, H = { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' };
+  try {
+    const start = new Date(Date.now() + 30 * 86400_000);
+    const res = await fetch(meetingsUrl(cfg), { method: 'POST', headers: H, signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({ subject: 'PlacementHub Competitions connection test (deleted at once)', startDateTime: start.toISOString(), endDateTime: new Date(start.getTime() + 900_000).toISOString() }) });
+    if (!res.ok) return { ok: false, step: 'meeting', error: await graphError(res) };
+    const d = await res.json() as { id?: string };
+    if (d.id) await fetch(meetingsUrl(cfg, `/${d.id}`), { method: 'DELETE', headers: H, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+    return { ok: true, organizer: cfg.organizer };
+  } catch (e) {
+    return { ok: false, step: 'meeting', error: fail(e) };
+  }
+}
+
+export type MeetingInput = { subject: string; start: Date; end: Date };
+// eventId holds the online meeting id (stored in session_slots.graph_event_id), used later to find the recording
 export type MeetingResult = { ok: true; joinUrl: string; eventId: string | null } | { ok: false; skipped?: boolean; error: string };
 
-/** Create a Teams online meeting on the organiser calendar and invite attendees. Never throws. */
+/** Create a Teams online meeting owned by the organiser. Guests skip the lobby, because no organiser is in the
+    meeting to admit them; everyone can present, so teams can share their screen. Never throws. */
 export async function createTeamsMeeting(m: MeetingInput): Promise<MeetingResult> {
-  const cfg = graphConfig();
-  if (!cfg) return { ok: false, skipped: true, error: 'Microsoft Teams is not configured (MS_CLIENT_SECRET or ms-teams.config.json)' };
-  const to = [...new Set(m.attendees.map(a => a.trim().toLowerCase()).filter(a => a.includes('@')))];
-  const tok = await token(cfg);
-  if (!tok) return { ok: false, error: 'Could not get a Microsoft Graph token. Check the client secret.' };
-  const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, '');
-  const payload = {
-    subject: m.subject.slice(0, 250),
-    body: { contentType: 'HTML', content: m.body || '<p>PlacementHub Competitions session with a judge. Join with Microsoft Teams.</p>' },
-    start: { dateTime: iso(m.start), timeZone: 'UTC' },
-    end: { dateTime: iso(m.end), timeZone: 'UTC' },
-    attendees: to.map(address => ({ emailAddress: { address }, type: 'required' })),
-    isOnlineMeeting: true,
-    onlineMeetingProvider: 'teamsForBusiness',
-  };
+  const r = await ready();
+  if (!r.ok) return { ok: false, skipped: r.skipped, error: r.error };
   try {
-    const res = await fetch(`${cfg.graph}/users/${encodeURIComponent(cfg.organizer)}/calendar/events`, {
+    const res = await fetch(meetingsUrl(r.cfg), {
       method: 'POST', signal: AbortSignal.timeout(20_000),
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: { Authorization: `Bearer ${r.tok}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subject: m.subject.slice(0, 250), startDateTime: m.start.toISOString(), endDateTime: m.end.toISOString(),
+        lobbyBypassSettings: { scope: 'everyone', isDialInBypassEnabled: true }, allowedPresenters: 'everyone', recordAutomatically: true,
+      }),
     });
-    const data = await res.json().catch(() => null) as { id?: string; onlineMeeting?: { joinUrl?: string }; error?: { message?: string } } | null;
-    if (!res.ok) return { ok: false, error: data?.error?.message || `Graph ${res.status}` };
-    const joinUrl = data?.onlineMeeting?.joinUrl || '';
-    if (!joinUrl) return { ok: false, error: 'Graph created the event but returned no Teams join URL.' };
-    return { ok: true, joinUrl, eventId: data?.id ?? null };
+    if (!res.ok) return { ok: false, error: await graphError(res) };
+    const d = await res.json() as { id?: string; joinWebUrl?: string };
+    if (!d.joinWebUrl) return { ok: false, error: 'Graph created the meeting but returned no join link.' };
+    return { ok: true, joinUrl: d.joinWebUrl, eventId: d.id ?? null };
   } catch (e) {
-    return { ok: false, error: 'Microsoft Graph not reachable: ' + (e instanceof Error ? e.message : String(e)) };
+    return { ok: false, error: fail(e) };
+  }
+}
+
+export type Recording = { id: string; contentUrl: string; createdAt: string };
+export type RecordingResult = { ok: true; recording: Recording | null } | { ok: false; error: string };
+
+/** The newest recording of an online meeting, or null while there is none yet. Never throws. */
+export async function findRecording(meetingId: string): Promise<RecordingResult> {
+  const r = await ready();
+  if (!r.ok) return { ok: false, error: r.error };
+  try {
+    const res = await fetch(meetingsUrl(r.cfg, `/${encodeURIComponent(meetingId)}/recordings`), { headers: { Authorization: `Bearer ${r.tok}` }, signal: AbortSignal.timeout(20_000) });
+    if (res.status === 404) return { ok: true, recording: null };
+    if (!res.ok) return { ok: false, error: await graphError(res) };
+    const d = await res.json() as { value?: { id: string; recordingContentUrl?: string; createdDateTime?: string }[] };
+    const list = (d.value ?? []).filter(x => x.recordingContentUrl).sort((a, b) => String(b.createdDateTime).localeCompare(String(a.createdDateTime)));
+    const x = list[0];
+    return { ok: true, recording: x ? { id: x.id, contentUrl: x.recordingContentUrl!, createdAt: x.createdDateTime ?? '' } : null };
+  } catch (e) {
+    return { ok: false, error: fail(e) };
+  }
+}
+
+/** Open the recording file (MP4) as a stream. The caller copies it to S3. */
+export async function openRecording(contentUrl: string): Promise<{ ok: true; res: Response } | { ok: false; error: string }> {
+  const r = await ready();
+  if (!r.ok) return { ok: false, error: r.error };
+  if (!contentUrl.startsWith(r.cfg.graph)) return { ok: false, error: 'Unexpected recording address.' };
+  try {
+    const res = await fetch(contentUrl, { headers: { Authorization: `Bearer ${r.tok}` }, redirect: 'follow' });
+    return res.ok && res.body ? { ok: true, res } : { ok: false, error: await graphError(res) };
+  } catch (e) {
+    return { ok: false, error: fail(e) };
   }
 }

@@ -3,9 +3,10 @@ import { currentUser } from '@/lib/session';
 import { can } from '@/lib/permissions';
 import { getSetting } from '@/lib/settings';
 import { isMailConfigured } from '@/lib/mail';
-import { isTeamsConfigured } from '@/lib/graph';
+import { isTeamsConfigured, teamsOrganizer } from '@/lib/graph';
 import { isS3Configured } from '@/lib/s3';
 import { saveIntegrations } from '@/app/(app)/events/compete-actions';
+import { TeamsTestButton } from '@/components/compete-forms';
 
 export const metadata = { title: 'Integrations' };
 
@@ -31,7 +32,10 @@ export default async function IntegrationsPage() {
       <section className="card">
         <h2 className="h3">Live connections</h2>
         <p className="xs mt2">Email (ZeptoMail): <b>{mail ? 'Set up' : 'Not set up'}</b></p>
-        <p className="xs mt1">Microsoft Teams meetings: <b>{teams ? 'Set up' : 'Waiting for client secret'}</b></p>
+        <p className="xs mt1">Microsoft Teams meetings: <b>{teams ? `Settings present (organiser ${teamsOrganizer()})` : 'Waiting for MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET and MS_ORGANIZER_USER'}</b></p>
+        <p className="xs muted mt1">Settings present does not prove the secret works. Test the connection: it signs in to Microsoft, creates a test meeting for the organiser and deletes it, and tells you what to fix if a step fails. MS_ORGANIZER_ID (the organiser’s Entra object ID) is also needed. Failed meeting creates are in the Audit log.</p>
+        <TeamsTestButton />
+        <p className="xs mt3">Session reminder emails (daily at 08:00 IST): <b>{process.env.CRON_SECRET ? 'Set up' : 'Waiting for CRON_SECRET'}</b></p>
         <p className="xs mt1">File uploads (AWS S3, same names as PlacementHub): <b>{s3 ? 'Set up' : 'Not set up'}</b></p>
         <p className="xs muted mt2">S3 uses AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and S3_BUCKET_NAME. Objects are stored under competitions/.</p>
       </section>

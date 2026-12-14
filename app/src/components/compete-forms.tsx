@@ -2,9 +2,9 @@
 import { useActionState } from 'react';
 import { Field, Submit } from './forms';
 import {
-  assignSlotTeam, createMeetForSlot, openTicket, postAnnouncement, replyThread, replyTicket,
+  assignSlotTeam, createMeetForSlot, fetchRecording, openTicket, postAnnouncement, replyThread, replyTicket,
   respondSurvey, saveCollege, saveEval, savePayout, savePrizes, saveSessionWindow, saveSubmission,
-  saveSurvey, saveTeam, saveVenue, startThread, type State,
+  saveSurvey, saveTeam, saveVenue, startThread, testTeamsConnection, type State,
 } from '@/app/(app)/events/compete-actions';
 import { FileUpload, type UploadedFile } from './file-upload';
 
@@ -132,8 +132,31 @@ export function MeetButton({ eventId, slotId }: { eventId: string; slotId: strin
     <form action={action}>
       <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="slotId" value={slotId} />
       <Submit busy="Creating…" className="btn p sm">Create Teams meeting</Submit>
-      {state.error && <div className="sub">{state.error}</div>}
-      {state.ok && <div className="sub">{state.ok}</div>}
+      {state.error && <div className="sub" role="alert" style={{ color: 'var(--red, #b91c1c)', maxWidth: 260 }}>{state.error}</div>}
+      {state.ok && <div className="sub" role="status">{state.ok}</div>}
+    </form>
+  );
+}
+
+// Admin → Integrations: live check of the Microsoft Graph credentials
+export function TeamsTestButton() {
+  const [state, action] = useActionState(testTeamsConnection, {});
+  return (
+    <form action={action} className="mt2">
+      <Submit busy="Checking…" className="btn o sm">Test Microsoft Teams connection</Submit>
+      <div className="mt2" aria-live="polite"><Err s={state} /></div>
+    </form>
+  );
+}
+
+export function FetchRecordingButton({ eventId, slotId }: { eventId: string; slotId: string }) {
+  const [state, action] = useActionState(fetchRecording, {});
+  return (
+    <form action={action}>
+      <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="slotId" value={slotId} />
+      <Submit busy="Fetching…" className="btn o sm">Fetch recording</Submit>
+      {state.error && <div className="sub" role="alert" style={{ color: 'var(--red, #b91c1c)', maxWidth: 260 }}>{state.error}</div>}
+      {state.ok && <div className="sub" role="status">{state.ok}</div>}
     </form>
   );
 }

@@ -18,13 +18,31 @@ function Check({ name, label, checked, help, onChange }: { name: string; label: 
 }
 
 /* ---------- Event details ---------- */
-export type EventInitial = Vals & { faculty?: string[] };
-export function EventForm({ initial, facultyList, modeLocked, cancelHref }: { initial: EventInitial; facultyList: { id: string; name: string; college: string | null }[]; modeLocked: boolean; cancelHref: string }) {
+type Person = { id: string; name: string; college: string | null };
+// Checkbox list of accounts for one event role (faculty guides, judges, sponsor accounts)
+function PeoplePick({ name, legend, help, list, chosen, error }: { name: string; legend: string; help?: string; list: Person[]; chosen: string[]; error?: string }) {
+  return (
+    <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px' }} aria-describedby={error ? `${name}-e` : help ? `${name}-h` : undefined}>
+      <legend className="lbl">{legend}</legend>
+      {help && <div className="help" id={`${name}-h`} style={{ marginBottom: 6 }}>{help}</div>}
+      <div className="row wrap" style={{ gap: 16 }}>
+        {list.length ? list.map(x => <label key={x.id} className="chk"><input type="checkbox" name={name} value={x.id} defaultChecked={chosen.includes(x.id)} /> {x.name}{x.college && <span className="xs muted"> · {x.college}</span>}</label>)
+          : <span className="xs muted">No accounts with this role yet.</span>}
+      </div>
+      {error && <div className="errt" id={`${name}-e`}>{error}</div>}
+    </fieldset>
+  );
+}
+
+export type EventInitial = Vals & { faculty?: string[]; judges?: string[]; sponsors?: string[] };
+export function EventForm({ initial, facultyList, judgeList, sponsorList, modeLocked, cancelHref }: {
+  initial: EventInitial; facultyList: Person[]; judgeList: Person[]; sponsorList: Person[]; modeLocked: boolean; cancelHref: string;
+}) {
   const [state, action] = useActionState<EventFormState, FormData>(saveEvent, {});
   const ref = useRef<HTMLFormElement>(null);
   useFocusFirstError(state, ref);
   const fe = state.fieldErrors ?? {}, v: Vals = { ...initial, ...(state.values ?? {}) };
-  const chosen = (state.values?.faculty as string[] | undefined) ?? initial.faculty ?? [];
+  const picked = (k: 'faculty' | 'judges' | 'sponsors') => (state.values?.[k] as string[] | undefined) ?? initial[k] ?? [];
   const [mode, setMode] = useState(val(v, 'mode') || 'team');
   const N = (name: string, label: string, help?: string, min = 1) => (
     <Field label={label} name={name} error={fe[name]} required help={help}>
@@ -73,13 +91,11 @@ export function EventForm({ initial, facultyList, modeLocked, cancelHref }: { in
         <Field label="Sponsor" name="sponsor" help="Company name, for example Northwind Capital. Optional.">
           {p => <input className="in" id={p.id} name="sponsor" maxLength={120} defaultValue={val(v, 'sponsor')} aria-describedby={p.describedBy} />}
         </Field>
-        <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px' }} aria-describedby={fe.faculty ? 'fac-e' : undefined}>
-          <legend className="lbl">Faculty guides</legend>
-          <div className="row wrap" style={{ gap: 16 }}>
-            {facultyList.map(x => <label key={x.id} className="chk"><input type="checkbox" name="faculty" value={x.id} defaultChecked={chosen.includes(x.id)} /> {x.name}{x.college && <span className="xs muted"> · {x.college}</span>}</label>)}
-          </div>
-          {fe.faculty && <div className="errt" id="fac-e">{fe.faculty}</div>}
-        </fieldset>
+        <PeoplePick name="sponsors" legend="Sponsor accounts" list={sponsorList} chosen={picked('sponsors')} error={fe.sponsors}
+          help="People from the sponsor company. They see this event, its prizes and the disclosed results on their sponsor home." />
+        <PeoplePick name="faculty" legend="Faculty guides" list={facultyList} chosen={picked('faculty')} error={fe.faculty} />
+        <PeoplePick name="judges" legend="Judges" list={judgeList} chosen={picked('judges')} error={fe.judges}
+          help="Judges of this event get the booking, finals and session reminder emails. Unticking a judge removes their access; slots they booked stay booked." />
       </section>
 
       <section className="card mt4" aria-labelledby="h-rules">

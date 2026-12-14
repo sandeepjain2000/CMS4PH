@@ -98,6 +98,10 @@ export const hasAnyEvent = async (u: User) =>
 export const facultyAccounts = () => db().select({ id: s.users.id, name: s.users.name, college: s.users.college }).from(s.users)
   .where(and(eq(s.users.role, 'faculty'), ne(s.users.status, 'disabled'))).orderBy(asc(s.users.name));
 
+// Judge or sponsor accounts that can be added to an event (org is the company or institution)
+export const accountsWithRole = (role: 'judge' | 'sponsor') => db().select({ id: s.users.id, name: s.users.name, college: s.users.org }).from(s.users)
+  .where(and(eq(s.users.role, role), ne(s.users.status, 'disabled'))).orderBy(asc(s.users.name));
+
 export async function membersOf(eventId: string, roles: Role[]) {
   return db().select({ id: s.users.id, name: s.users.name, role: s.eventMembers.role, college: s.users.college, org: s.users.org })
     .from(s.eventMembers).innerJoin(s.users, eq(s.users.id, s.eventMembers.userId))

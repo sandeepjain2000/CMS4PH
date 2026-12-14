@@ -1,5 +1,7 @@
 /* Same AWS env names as PlacementHub / Internship Portal. Objects live under competitions/. */
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CreateMultipartUploadCommand, GetObjectCommand, PutObjectCommand, S3Client, UploadPartCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 import { MAX_FILE_BYTES } from '@/lib/s3-limits';
@@ -71,4 +73,47 @@ export async function getCmsObject(key: string) {
   if (!isS3Configured()) throw new Error('S3 is not configured (missing AWS env vars).');
   if (!isCmsKey(key)) throw new Error('Invalid file location');
   return client().send(new GetObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key }));
+}
+
+/** Short-lived download link. Files are served from S3 directly: a Vercel function can return at most 4.5 MB. */
+export async function presignCmsGet(key: string, fileName: string, expiresIn = 600) {
+  if (!isS3Configured()) throw new Error('S3 is not configured (missing AWS env vars).');
+  if (!isCmsKey(key)) throw new Error('Invalid file location');
+  const disposition = `inline; filename="${sanitizeFilename(fileName)}"`;
+  return getSignedUrl(client(), new GetObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key, ResponseContentDisposition: disposition }), { expiresIn });
+}
+
+/** Key for a session recording (unguessable, under the event so /api/files checks event access) */
+export const recordingKey = (eventId: string, slotId: string) => `${PREFIX}${eventId}/recordings/${randomUUID()}-${sanitizeFilename(slotId)}.mp4`;
+
+/** Copy a stream (e.g. a Teams recording) into S3 with a multipart upload, 16 MB at a time. Returns the byte count. */
+export async function uploadStreamToCms(key: string, body: ReadableStream<Uint8Array>, contentType: string) {
+  if (!isS3Configured()) throw new Error('S3 is not configured (missing AWS env vars).');
+  if (!isCmsKey(key)) throw new Error('Invalid file location');
+  const c = client(), Bucket = env('S3_BUCKET_NAME'), PART = 16 * 1024 * 1024;
+  const { UploadId } = await c.send(new CreateMultipartUploadCommand({ Bucket, Key: key, ContentType: contentType }));
+  const parts: { ETag?: string; PartNumber: number }[] = [];
+  let buf: Uint8Array[] = [], size = 0, total = 0;
+  const flush = async () => {
+    if (!size) return;
+    const PartNumber = parts.length + 1, Body = Buffer.concat(buf, size);
+    const r = await c.send(new UploadPartCommand({ Bucket, Key: key, UploadId, PartNumber, Body }));
+    parts.push({ ETag: r.ETag, PartNumber }); total += size; buf = []; size = 0;
+  };
+  try {
+    const reader = body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf.push(value); size += value.byteLength;
+      if (size >= PART) await flush();
+    }
+    await flush();
+    if (!parts.length) throw new Error('The recording was empty.');
+    await c.send(new CompleteMultipartUploadCommand({ Bucket, Key: key, UploadId, MultipartUpload: { Parts: parts } }));
+    return total;
+  } catch (e) {
+    await c.send(new AbortMultipartUploadCommand({ Bucket, Key: key, UploadId })).catch(() => null);
+    throw e;
+  }
 }
