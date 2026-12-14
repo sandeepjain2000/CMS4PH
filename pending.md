@@ -30,7 +30,7 @@ This note covers **product work that is not finished**. Integrations flags on Ad
   [{"AllowedOrigins":["https://competition-management-ten.vercel.app","http://localhost:3000"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]
   ```
   The bucket has no CORS rules today, so this changes nothing for PlacementHub.
-- **Auto-deploy from GitHub.** `vercel git connect` fails with "You need to add a Login Connection to your GitHub account first". In Vercel (account internsafar), go to Account Settings → Authentication and connect GitHub (sandeepjain2000). After that the project needs Root Directory = `app` and the repo linked; I can do both. Until then, deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`.
+- **Deploys stay manual by choice** (decided 14 Dec): GitHub is not linked to Vercel. Deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`; pushing to GitHub is only for the code history.
 - **Priorities 2 to 5** (SSO, profile, deep links, results push) still need the PlacementHub identity and results APIs. **Priority 6** (AI) still needs a provider decision.
 - **Decisions, not built:** mail on Preview deployments (Preview uses the same database, so it would email real accounts; the ZeptoMail values are write-only on Vercel and would need re-entering), the organiser/admin permission split (only matters once the platform owner is a different organisation), and a public winner page or certificates (only if CadraThon needs them).
 - **Recordings:** proven end to end only after the first recorded session (`sl-2211`, 22 Dec 11:00 IST). The daily job at 08:00 IST on 23 Dec should pick it up, or use **Fetch recording** on Sessions.
@@ -285,7 +285,7 @@ These showed up in the implementation; they are worth tracking.
 | Organiser vs platform admin | Organiser has `users.manage` and `system.settings` (same organisation). Comment in `permissions.ts`. | Split permissions when the platform owner is a different org. |
 | Session recordings | Manual URL | Graph fetch + optional S3 copy |
 | S3 CORS | Presigned PUT from the browser; server upload fallback if CORS/size fails | If browser PUT 403s, add `competition-management-ten.vercel.app` to the bucket CORS (PlacementHub bucket) |
-| GitHub → Vercel auto-deploy | Manual `vercel --prod` / push does not auto-build unless git is connected | `vercel git connect` |
+| GitHub → Vercel auto-deploy | Manual `vercel --prod` | Not wanted: deploys stay manual (decided 14 Dec) |
 | Preview/dev mail | ZeptoMail env is **Production** only | Copy mail vars to Preview if preview sends mail |
 | Profile completeness | No CV-style profile; files are event submissions only | Depends on PH profile (priority 3) |
 | Certificates / public winner page | In-app disclose only | Public or PH-hosted certificates if CadraThon needs them |
