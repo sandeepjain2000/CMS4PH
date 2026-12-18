@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
@@ -37,15 +37,25 @@ export async function saveTeam(_: State, f: FormData): Promise<State> {
   if (!org) return { error: 'Only the organiser can add a team.' };
   if (!isEditable(e)) return { error: 'This event is read-only.' };
   const name = str(f, 'name', 80), topic = str(f, 'topic', 200), leadId = str(f, 'leadId', 80);
-  const members = str(f, 'members', 2000).split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+  const members = str(f, 'members', 2000).split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
   if (!name) return { error: 'Enter a team name.' };
   if (!leadId) return { error: 'Choose a team lead.' };
   const ids = [...new Set([leadId, ...members])];
+  const found = await db().select({ id: s.users.id }).from(s.users).where(inArray(s.users.id, ids));
+  if (found.length !== ids.length) {
+    const ok = new Set(found.map(x => x.id));
+    const missing = ids.filter(id => !ok.has(id));
+    return { error: `Unknown user id${missing.length > 1 ? 's' : ''}: ${missing.join(', ')}. Use ids from the people list, separated by commas or spaces.` };
+  }
   const id = nid('t');
-  await db().insert(s.teams).values({ id, eventId, name, leadId, topic: topic || null, topicStatus: topic ? 'pending' : 'approved' });
-  await db().insert(s.teamMembers).values(ids.map(userId => ({ teamId: id, userId })));
-  for (const userId of ids) {
-    await db().insert(s.eventMembers).values({ eventId, userId, role: 'participant' }).onConflictDoNothing();
+  try {
+    await db().insert(s.teams).values({ id, eventId, name, leadId, topic: topic || null, topicStatus: topic ? 'pending' : 'approved' });
+    await db().insert(s.teamMembers).values(ids.map(userId => ({ teamId: id, userId })));
+    for (const userId of ids) {
+      await db().insert(s.eventMembers).values({ eventId, userId, role: 'participant' }).onConflictDoNothing();
+    }
+  } catch {
+    return { error: 'Could not save the team. Check the member ids and try again.' };
   }
   await audit(u.id, 'Created team', name, topic, eventId);
   refresh(eventId, '/teams');
@@ -179,6 +189,20 @@ export async function publishStage(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
   const { u, org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can publish results.');
+  // Roll submitted judge (and organiser) recommendations into stage results so the Results page shows them.
+  const evals = await db().select().from(s.evaluations).where(and(eq(s.evaluations.stageId, stageId), eq(s.evaluations.status, 'submitted')));
+  const byTeam = new Map<string, typeof evals>();
+  for (const ev of evals) {
+    const list = byTeam.get(ev.teamId) ?? [];
+    list.push(ev);
+    byTeam.set(ev.teamId, list);
+  }
+  for (const [teamId, list] of byTeam) {
+    const preferred = list.find(x => x.organiserReview && x.rec) || list.find(x => x.rec) || list[0];
+    const decision = (preferred?.rec || '').trim() || 'Reviewed';
+    await db().insert(s.stageResults).values({ stageId, teamId, decision })
+      .onConflictDoUpdate({ target: [s.stageResults.stageId, s.stageResults.teamId], set: { decision } });
+  }
   await db().insert(s.stagePublished).values({ stageId, byId: u.id }).onConflictDoNothing();
   await audit(u.id, 'Published stage results', stageId, '', eventId);
   refresh(eventId, '/results');

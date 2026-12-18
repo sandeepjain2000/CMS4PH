@@ -21,16 +21,24 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         const show = org || !!pub || disclosed;
         if (!show) return null;
         const rows = await resultsOf(st.id);
-        const evals = org ? await evalsFor(st.id) : [];
+        const evals = await evalsFor(st.id);
         return (
           <section key={st.id} className="card mt3">
             <h2 className="h3">{st.name}</h2>
             <p className="xs muted">{pub ? 'Published' : 'Not published yet (organiser view).'}</p>
-            <div className="tbl mt2"><table className="t"><thead><tr><th>Team</th><th>Decision</th>{org && <th>Evaluations</th>}</tr></thead>
+            <div className="tbl mt2"><table className="t"><thead><tr><th>Team</th><th>Decision</th><th>Scores / feedback</th>{org && <th>Evaluations</th>}</tr></thead>
               <tbody>{teams.map(t => {
                 const d = rows.find(r => r.teamId === t.id);
+                const submitted = evals.filter(v => v.teamId === t.id && v.status === 'submitted');
+                const scoreLine = submitted.map(v => {
+                  const scores = v.scores ? (() => { try { return Object.values(JSON.parse(v.scores) as Record<string, number>); } catch { return []; } })() : [];
+                  const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : null;
+                  // Participants see scores and external feedback only (never internal notes).
+                  return [avg ? `Avg ${avg}` : null, v.external || null].filter(Boolean).join(' · ');
+                }).filter(Boolean).join('; ');
                 return <tr key={t.id}><td><b>{t.name}</b></td><td>{d?.decision ?? (t.award && st.sessions !== 'none' ? t.award : '—')}</td>
-                  {org && <td className="xs">{evals.filter(v => v.teamId === t.id && v.status === 'submitted').length} submitted</td>}</tr>;
+                  <td className="xs">{scoreLine || '—'}</td>
+                  {org && <td className="xs">{submitted.length} submitted</td>}</tr>;
               })}</tbody></table></div>
           </section>
         );

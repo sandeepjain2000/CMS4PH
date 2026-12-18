@@ -94,7 +94,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
               <dt>Capacity</dt><dd>{plural(e.capacity, 'entry', 'entries')}</dd>
               <dt>Judges</dt><dd>{group('judge').length} of {e.judgesNeeded} needed</dd>
               <dt>Self-registration</dt><dd>{e.selfRegistration ? 'Students can register themselves' : 'College list only'}</dd>
-              <dt>Sponsor</dt><dd>{e.sponsor || 'None'}</dd>
+              <dt>Sponsor</dt><dd>{e.sponsor || group('sponsor').map(p => p.name).join(', ') || 'None'}
+                {e.sponsor && group('sponsor').length > 0 && <div className="sub">{group('sponsor').map(p => p.name).join(', ')}</div>}</dd>
               <dt>Faculty</dt><dd>{group('faculty').map(p => p.name).join(', ') || 'None yet'}</dd>
               {org && <><dt>Judges assigned</dt><dd>{group('judge').map(p => p.name).join(', ') || 'None yet'}</dd></>}
             </dl>

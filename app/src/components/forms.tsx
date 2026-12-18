@@ -36,10 +36,10 @@ export function LoginForm() {
   return (
     <form ref={ref} action={action} className="mt4" noValidate>
       <Field label="Username" name="username" error={fe.username} required>
-        {p => <input className={'in' + (p.invalid || state.error ? ' err' : '')} id={p.id} name="username" defaultValue={state.username} autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={p.invalid || !!state.error} aria-required="true" aria-describedby={[p.describedBy, state.error ? 'login-err' : ''].filter(Boolean).join(' ') || undefined} autoFocus />}
+        {p => <input className={'in' + (fe.username || state.error ? ' err' : '')} id={p.id} name="username" defaultValue={state.username} autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={fe.username || state.error ? true : undefined} aria-required="true" aria-describedby={[fe.username ? p.id + '-e' : '', state.error ? 'login-err' : ''].filter(Boolean).join(' ') || undefined} autoFocus />}
       </Field>
       <Field label="Password" name="password" error={fe.password} required>
-        {p => <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="password" type="password" autoComplete="current-password" aria-invalid={p.invalid} aria-required="true" aria-describedby={p.describedBy} />}
+        {p => <input className={'in' + (fe.password ? ' err' : '')} id={p.id} name="password" type="password" autoComplete="current-password" aria-invalid={fe.password ? true : undefined} aria-required="true" aria-describedby={fe.password ? p.id + '-e' : undefined} />}
       </Field>
       {state.error && <div id="login-err" className="alert red xs" role="alert" style={{ marginBottom: 12 }}><span className="ico">!</span><div>{state.error}</div></div>}
       <Submit busy="Signing in…" className="btn p wide">Sign in</Submit>

@@ -5,21 +5,29 @@ import { MAX_FILES } from '@/lib/s3-limits';
 export type UploadedFile = { name: string; key: string; size: number };
 
 async function sendFile(eventId: string, file: File): Promise<UploadedFile> {
-  const pre = await fetch('/api/files/presign', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ eventId, fileName: file.name, size: file.size }),
-  });
-  const pj = await pre.json().catch(() => ({})) as { ok?: boolean; key?: string; uploadUrl?: string; error?: string };
-  if (pre.ok && pj.uploadUrl && pj.key) {
-    const put = await fetch(pj.uploadUrl, { method: 'PUT', body: file });
-    if (put.ok) return { name: file.name, key: pj.key, size: file.size };
-  }
+  let preError = '';
+  try {
+    const pre = await fetch('/api/files/presign', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventId, fileName: file.name, size: file.size }),
+    });
+    const pj = await pre.json().catch(() => ({})) as { ok?: boolean; key?: string; uploadUrl?: string; error?: string };
+    preError = pj.error || '';
+    // Browser PUT to S3 often throws "Failed to fetch" on CORS; catch and fall through to the server upload.
+    if (pre.ok && pj.uploadUrl && pj.key) {
+      try {
+        const put = await fetch(pj.uploadUrl, { method: 'PUT', body: file });
+        if (put.ok) return { name: file.name, key: pj.key, size: file.size };
+      } catch { /* use server upload below */ }
+    }
+  } catch { /* use server upload below */ }
+
   const fd = new FormData();
   fd.set('eventId', eventId);
   fd.set('file', file);
   const res = await fetch('/api/files/upload', { method: 'POST', body: fd });
   const j = await res.json().catch(() => ({})) as { ok?: boolean; key?: string; name?: string; size?: number; error?: string };
-  if (!res.ok || !j.key) throw new Error(j.error || pj.error || 'Upload failed.');
+  if (!res.ok || !j.key) throw new Error(j.error || preError || 'Upload failed.');
   return { name: j.name || file.name, key: j.key, size: j.size || file.size };
 }
 

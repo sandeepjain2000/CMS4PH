@@ -19,7 +19,7 @@ export function TeamForm({ eventId, people }: { eventId: string; people: { id: s
       <Field label="Team name" name="name" required>{p => <input className="in" id={p.id} name="name" required />}</Field>
       <Field label="Topic" name="topic">{p => <input className="in" id={p.id} name="topic" />}</Field>
       <Field label="Team lead" name="leadId" required>{p => <select className="in" id={p.id} name="leadId" required><option value="">Choose</option>{people.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}</Field>
-      <Field label="Members" name="members" help="User ids, comma-separated. The lead is included automatically.">{p => <input className="in" id={p.id} name="members" />}</Field>
+      <Field label="Members" name="members" help="User ids, separated by commas, spaces or new lines. The lead is included automatically.">{p => <textarea className="in" id={p.id} name="members" rows={2} />}</Field>
       <Err s={state} />
       <div className="mt3"><Submit busy="Saving…">Add team</Submit></div>
     </form>
@@ -114,14 +114,15 @@ export function SessionWindowForm({ eventId, stageId }: { eventId: string; stage
   );
 }
 
-export function AssignTeamForm({ eventId, slotId, teams }: { eventId: string; slotId: string; teams: { id: string; name: string }[] }) {
+export function AssignTeamForm({ eventId, slotId, teamId, teams }: { eventId: string; slotId: string; teamId?: string | null; teams: { id: string; name: string }[] }) {
   const [state, action] = useActionState(assignSlotTeam, {});
   return (
     <form action={action} className="row wrap" style={{ gap: 6 }}>
       <input type="hidden" name="eventId" value={eventId} /><input type="hidden" name="slotId" value={slotId} />
-      <select className="in sm" name="teamId" defaultValue=""><option value="">No team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+      <select className="in sm" name="teamId" defaultValue={teamId ?? ''}><option value="">No team</option>{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
       <Submit busy="…" className="btn o sm">Assign</Submit>
       {state.error && <span className="xs" style={{ color: 'var(--danger, #b91c1c)' }}>{state.error}</span>}
+      {state.ok && <span className="xs muted">{state.ok}</span>}
     </form>
   );
 }

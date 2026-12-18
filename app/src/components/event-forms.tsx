@@ -44,9 +44,9 @@ export function EventForm({ initial, facultyList, judgeList, sponsorList, modeLo
   const fe = state.fieldErrors ?? {}, v: Vals = { ...initial, ...(state.values ?? {}) };
   const picked = (k: 'faculty' | 'judges' | 'sponsors') => (state.values?.[k] as string[] | undefined) ?? initial[k] ?? [];
   const [mode, setMode] = useState(val(v, 'mode') || 'team');
-  const N = (name: string, label: string, help?: string, min = 1) => (
+  const N = (name: string, label: string, help?: string, min = 1, max = 999999) => (
     <Field label={label} name={name} error={fe[name]} required help={help}>
-      {p => <input className={cls(p.invalid)} id={p.id} name={name} type="number" inputMode="numeric" min={min} defaultValue={val(v, name)} aria-invalid={p.invalid} aria-required="true" aria-describedby={p.describedBy} />}
+      {p => <input className={cls(p.invalid)} id={p.id} name={name} type="number" inputMode="numeric" min={min} max={max} step={1} defaultValue={val(v, name)} aria-invalid={p.invalid ? true : undefined} aria-required="true" aria-describedby={p.describedBy} />}
     </Field>
   );
   return (

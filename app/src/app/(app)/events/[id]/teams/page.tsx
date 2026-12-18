@@ -46,9 +46,11 @@ export default async function TeamsPage({ params }: { params: Promise<{ id: stri
                 )}
               </td>
               <td><span className={'badge ' + TEAM_BADGE[t.status]}>{t.status}</span></td>
-              {org && <td className="right"><form action={setTeamStatus}><input type="hidden" name="eventId" value={id} /><input type="hidden" name="teamId" value={t.id} />
+              {org && <td className="right"><form action={setTeamStatus} className="col" style={{ gap: 6, alignItems: 'flex-end' }}>
+                <input type="hidden" name="eventId" value={id} /><input type="hidden" name="teamId" value={t.id} />
                 <select className="in sm" name="status" defaultValue={t.status}><option value="active">Active</option><option value="closed">Closed</option><option value="eliminated">Eliminated</option></select>
-                <button className="btn o sm mt1" type="submit">Update</button></form></td>}
+                <input className="in sm" name="closedReason" defaultValue={t.closedReason ?? ''} placeholder="Reason (optional)" maxLength={300} aria-label="Reason for status change" />
+                <button className="btn o sm" type="submit">Update</button></form></td>}
             </tr>
           ))}</tbody>
         </table></div>

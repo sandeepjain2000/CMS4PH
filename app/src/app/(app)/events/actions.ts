@@ -43,7 +43,8 @@ export async function saveEvent(_: EventFormState, f: FormData): Promise<EventFo
 
   const v = {
     name: str(f, 'name', 120), description: str(f, 'description'), mode: str(f, 'mode') === 'individual' ? 'individual' as const : 'team' as const,
-    capacity: str(f, 'capacity', 6), teamMin: str(f, 'teamMin', 3), teamMax: str(f, 'teamMax', 3), judgesNeeded: str(f, 'judgesNeeded', 3),
+    // Keep enough digits to reject values above 999999 (do not slice to 6 before validating).
+    capacity: str(f, 'capacity', 12), teamMin: str(f, 'teamMin', 6), teamMax: str(f, 'teamMax', 6), judgesNeeded: str(f, 'judgesNeeded', 6),
     startsOn: str(f, 'startsOn', 10), endsOn: str(f, 'endsOn', 10), sponsor: str(f, 'sponsor', 120), rules: str(f, 'rules', 5000),
     contactName: str(f, 'contactName', 120), contactEmail: str(f, 'contactEmail', 160), contactPhone: str(f, 'contactPhone', 40), contactHours: str(f, 'contactHours', 120),
   };
@@ -63,7 +64,7 @@ export async function saveEvent(_: EventFormState, f: FormData): Promise<EventFo
     if (dup) fe.name = 'An event with this name already exists.';
   }
   const capacity = int(v.capacity), teamMin = mode === 'individual' ? 1 : int(v.teamMin), teamMax = mode === 'individual' ? 1 : int(v.teamMax), judgesNeeded = int(v.judgesNeeded);
-  if (!(capacity >= 1)) fe.capacity = 'Enter a number of 1 or more.';
+  if (!/^\d+$/.test(v.capacity) || !(capacity >= 1 && capacity <= 999999)) fe.capacity = 'Enter a whole number from 1 to 999999.';
   if (mode === 'team') {
     if (!(teamMin >= 1)) fe.teamMin = 'Enter a number of 1 or more.';
     if (!(teamMax >= 1)) fe.teamMax = 'Enter a number of 1 or more.';

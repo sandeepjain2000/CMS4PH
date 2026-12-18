@@ -56,7 +56,9 @@ export default async function SessionsPage({ params }: { params: Promise<{ id: s
                           <form action={unbookSlot}><input type="hidden" name="eventId" value={id} /><input type="hidden" name="slotId" value={sl.id} /><button className="ulink xs">Release</button></form>
                         )}
                       </td>
-                      <td>{org && sl.judgeId && !past ? <AssignTeamForm eventId={id} slotId={sl.id} teams={teams.filter(t => t.status === 'active')} /> : (team?.name ?? <span className="muted">—</span>)}</td>
+                      <td>{org && sl.judgeId
+                        ? <AssignTeamForm eventId={id} slotId={sl.id} teamId={sl.teamId} teams={teams.filter(t => t.status === 'active' || t.status === 'overdue' || t.id === sl.teamId)} />
+                        : (team?.name ?? <span className="muted">—</span>)}</td>
                       <td className="xs">{sl.meetUrl ? <a className="ulink" href={sl.meetUrl} target="_blank" rel="noreferrer">Join Teams</a>
                         : org && sl.teamId && !past ? <MeetButton eventId={id} slotId={sl.id} /> : <span className="muted">—</span>}</td>
                       <td className="xs">{sl.recordingUrl ? <a className="ulink" href={sl.recordingUrl} target="_blank" rel="noreferrer">Open</a>
