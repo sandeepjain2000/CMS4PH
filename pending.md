@@ -25,7 +25,7 @@ This note covers **product work that is not finished**. Integrations flags on Ad
 
 **Teams meeting creation fails with `InternalServerError 9037` (22 Dec evening)**
 
-**Cause confirmed:** the organiser account `organizer@PlacementHub.onmicrosoft.com` is **Unlicensed** in the Microsoft 365 admin centre. Fix: `.\scripts\fix-organiser.ps1 -Policy -Watch` from `app/` (signs in as an admin, assigns a free Teams licence, checks the access policy, then waits until a meeting can be created). Use `-DryRun` first to see the licences the tenant owns. If none is free, a licence (for example Microsoft 365 Business Basic, or its trial) must be bought or started in the admin centre first. Recordings of sessions held while unlicensed may not exist.
+**RESOLVED 22 Dec, 6:09 pm.** The Microsoft 365 Business Basic subscription (bought 13 Dec) had been **disabled**, so the organiser `organizer@PlacementHub.onmicrosoft.com` showed Unlicensed and Teams refused every create. After the subscription was reactivated, `.\scripts\fix-organiser.ps1 -Policy -Watch` confirmed the licence, re-granted the access policy, and meetings were created again about 5 minutes later. Full app test: 12 of 12 steps passed (`npm run test:meeting`). Real meetings were then created for the Wed 23 Dec slots `sl-2311`, `sl-2312`, `sl-2313`; their team and judge were emailed. Keep the subscription active: if it lapses again, creates fail with 9037 and `npm run test:meeting -- --graph-only` shows it in a minute. Recordings of sessions held while unlicensed may not exist.
 
 Details of the investigation:
 

@@ -229,7 +229,7 @@ async function watch(minutes) {
     const a4 = await step('Press "Create Teams meeting"', 'the app creates the meeting through Microsoft and saves the link', async () => {
       if (!a3.ok) return skip('needs step 9');
       const out = await (await postForm(sessionsPath, slot, cookie)).text();
-      const m = out.match(/role="(?:alert|status)"[^>]*>([^<]*(?:Teams|Microsoft)[^<]*)</);
+      const m = out.match(/>\s*((?:Teams meeting created|Microsoft Teams:)[^<]*)</);
       const msg = decode(m?.[1] ?? '(no message shown)');
       const ok = /Teams meeting created/.test(out);
       return { ok, detail: msg.slice(0, 260), means: ok ? undefined : 'the app reached Microsoft and Microsoft refused (the message above is what the organiser sees)', todo: ok ? undefined : 'compare with layer 1: if layer 1 failed too, the cause is on the Microsoft side' };
