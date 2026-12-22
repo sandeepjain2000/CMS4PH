@@ -25,6 +25,10 @@ This note covers **product work that is not finished**. Integrations flags on Ad
 
 **Teams meeting creation fails with `InternalServerError 9037` (22 Dec evening)**
 
+**Cause confirmed:** the organiser account `organizer@PlacementHub.onmicrosoft.com` is **Unlicensed** in the Microsoft 365 admin centre. Fix: `.\scripts\fix-organiser.ps1 -Policy -Watch` from `app/` (signs in as an admin, assigns a free Teams licence, checks the access policy, then waits until a meeting can be created). Use `-DryRun` first to see the licences the tenant owns. If none is free, a licence (for example Microsoft 365 Business Basic, or its trial) must be bought or started in the admin centre first. Recordings of sessions held while unlicensed may not exist.
+
+Details of the investigation:
+
 Found with the guided runner (`npm run test:meeting` in `app/`, options in the file header of `scripts/meeting-runner.mjs`). Sign-in works, existing meetings can be read, but every create call is refused by Microsoft with a 500, whatever the body (plain, empty, with or without our settings, `createOrGet`, beta endpoint). The same call created real meetings a few hours earlier. So the cause is on the Microsoft side: a transient fault, a changed or still-provisioning Teams licence for `organizer@placementhub.onmicrosoft.com`, or the application access policy not applying. To find out: `npm run test:meeting -- --graph-only --watch 60` retries every minute and says when it recovers; check the licence in the Microsoft 365 admin centre; in Teams PowerShell run `Get-CsApplicationAccessPolicy -Identity PlacementHubMeetingPolicy` and, if needed, `Grant-CsApplicationAccessPolicy -PolicyName PlacementHubMeetingPolicy -Identity 13056461-50f4-4e11-a061-07d80494901a`. The app now retries a 5xx up to three times and shows a plain-language message.
 
 **Needs you**
