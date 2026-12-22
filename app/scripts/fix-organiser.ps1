@@ -77,6 +77,11 @@ $rows = foreach ($s in $skus) {
 }
 $rows | Sort-Object { -not $_.Teams } | Format-Table SkuPartNumber,Status,Free,Teams,OneDrive -AutoSize | Out-String | Write-Host
 $usable = $rows | Where-Object { $_.Teams -and $_.Status -eq 'Enabled' -and $_.Free -gt 0 }
+$off = $rows | Where-Object { $_.Status -ne 'Enabled' }
+if ($off) {
+  Warn ("Not active: " + (($off | ForEach-Object { "$($_.SkuPartNumber) ($($_.Status))" }) -join ', ') + '. A suspended or expired subscription gives no seats, and its Teams/OneDrive columns show False because its plans are switched off.')
+  Warn 'Reactivate or buy it: https://admin.microsoft.com/#/subscriptions  (Billing > Your products). One seat is enough: only the organiser needs a licence; judges and students join as guests.'
+}
 
 if ($have -and ($rows | Where-Object { $have -contains $_.SkuPartNumber -and $_.Teams })) {
   Ok 'the organiser already has a licence that includes Teams: nothing to assign'
