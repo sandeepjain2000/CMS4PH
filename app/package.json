@@ -10,7 +10,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:check": "tsx scripts/check.ts",
-    "test:smoke": "node scripts/smoke.mjs && node scripts/cleanup-smoke.mjs"
+    "test:smoke": "node scripts/smoke.mjs && node scripts/cleanup-smoke.mjs",
+    "test:meeting": "node scripts/meeting-runner.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",

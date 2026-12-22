@@ -60,6 +60,8 @@ const AADSTS: [RegExp, string][] = [
 export function explainGraphError(raw: string, status?: number): string {
   for (const [re, msg] of AADSTS) if (re.test(raw)) return msg;
   if (status === 401) return 'Microsoft Graph refused the token. Check that admin consent was granted for the app permissions.';
+  if (/9037|InternalServerError/i.test(raw) || (status && status >= 500))
+    return 'Microsoft Teams could not create the meeting (an internal error on Microsoft’s side). Sign-in and permissions are fine. Usually the organiser’s Teams licence or access policy is still being set up, or Microsoft is having a fault. Try again in a few minutes. An admin can run “npm run test:meeting” in app/ for a step-by-step diagnosis.';
   if (/not a valid GUID/i.test(raw)) return 'MS_ORGANIZER_ID must be the organiser’s Entra object ID (a GUID), not the email address.';
   if (status === 403 || /Authorization_RequestDenied|ErrorAccessDenied|Access is denied|Forbidden/i.test(raw))
     return 'Microsoft refused the request. Check that the Entra app has OnlineMeetings.ReadWrite.All with admin consent, and that the Teams application access policy is granted to the organiser (Grant-CsApplicationAccessPolicy).';
@@ -137,14 +139,20 @@ export async function createTeamsMeeting(m: MeetingInput): Promise<MeetingResult
   const r = await ready();
   if (!r.ok) return { ok: false, skipped: r.skipped, error: r.error };
   try {
-    const res = await fetch(meetingsUrl(r.cfg), {
+    const init = {
       method: 'POST', signal: AbortSignal.timeout(20_000),
       headers: { Authorization: `Bearer ${r.tok}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         subject: m.subject.slice(0, 250), startDateTime: m.start.toISOString(), endDateTime: m.end.toISOString(),
         lobbyBypassSettings: { scope: 'everyone', isDialInBypassEnabled: true }, allowedPresenters: 'everyone', recordAutomatically: true,
       }),
-    });
+    };
+    // A 5xx from Microsoft is sometimes a blip: try up to three times, a second or two apart
+    let res = await fetch(meetingsUrl(r.cfg), init);
+    for (let i = 1; i < 3 && res.status >= 500; i++) {
+      await new Promise(done => setTimeout(done, i * 1500));
+      res = await fetch(meetingsUrl(r.cfg), { ...init, signal: AbortSignal.timeout(20_000) });
+    }
     if (!res.ok) return { ok: false, error: await graphError(res) };
     const d = await res.json() as { id?: string; joinWebUrl?: string };
     if (!d.joinWebUrl) return { ok: false, error: 'Graph created the meeting but returned no join link.' };
