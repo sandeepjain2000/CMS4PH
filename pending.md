@@ -49,9 +49,10 @@ Found with the guided runner (`npm run test:meeting` in `app/`, options in the f
   ```
   The bucket has no CORS rules today, so this changes nothing for PlacementHub.
 - **Deploys stay manual by choice** (decided 14 Dec): GitHub is not linked to Vercel. Deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`; pushing to GitHub is only for the code history.
-- **Priorities 2 to 5** (SSO, profile, deep links, results push) still need the PlacementHub identity and results APIs. **Priority 6** (AI) still needs a provider decision.
-- **Decisions, not built:** mail on Preview deployments (Preview uses the same database, so it would email real accounts; the ZeptoMail values are write-only on Vercel and would need re-entering), the organiser/admin permission split (only matters once the platform owner is a different organisation), and a public winner page or certificates (only if CadraThon needs them).
-- **Recordings:** proven end to end only after the first recorded session (`sl-2211`, 22 Dec 11:00 IST). The daily job at 08:00 IST on 23 Dec should pick it up, or use **Fetch recording** on Sessions.
+- **Out of scope (decided 23 Dec):** everything that needs PlacementHub's own APIs: Priorities 2 to 5 (single sign-on, student profile, deep links from PlacementHub, pushing results back). The CMS keeps its own sign-in. Not planned, not pending.
+- **Priority 6 (AI)** still needs a provider decision, if it is wanted at all.
+- **Decisions, not built:** mail on Preview deployments (Preview uses the same database, so it would email real accounts; the ZeptoMail values are write-only on Vercel and would need re-entering), and the organiser/admin permission split (only matters once the platform owner is a different organisation). Certificates are now built (see above).
+- **Recordings:** proven end to end only after the first recorded session. The daily job at 08:00 IST copies recordings of finished sessions, or use **Fetch recording** on Sessions.
 
 ---
 
