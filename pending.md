@@ -46,7 +46,7 @@ Found with the guided runner (`npm run test:meeting` in `app/`, options in the f
 - **S3 CORS: done (23 Dec).** The rule was added from AWS CloudShell. The bucket now answers the CMS site and refuses other websites. Checked: a 12 MB file uploaded from the signed-in browser straight to S3 (status 200, no errors), so submission files up to 25 MB now work. `.\scripts\set-s3-cors.ps1 -CheckOnly` repeats the check; the same script (`-Prompt`) can re-apply the rule with an admin key.
 - **Deploys stay manual by choice** (decided 14 Dec): GitHub is not linked to Vercel. Deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`; pushing to GitHub is only for the code history.
 - **Out of scope (decided 23 Dec):** everything that needs PlacementHub's own APIs: Priorities 2 to 5 (single sign-on, student profile, deep links from PlacementHub, pushing results back). The CMS keeps its own sign-in. Not planned, not pending.
-- **Priority 6 (AI)** still needs a provider decision, if it is wanted at all.
+- **Priority 6 (AI): dropped (decided 23 Dec).** No feature needs it. Nothing is pending for AI.
 - **Decisions, not built:** mail on Preview deployments (Preview uses the same database, so it would email real accounts; the ZeptoMail values are write-only on Vercel and would need re-entering), and the organiser/admin permission split (only matters once the platform owner is a different organisation). Certificates are now built (see above).
 - **Recordings:** proven end to end only after the first recorded session. The daily job at 08:00 IST copies recordings of finished sessions, or use **Fetch recording** on Sessions.
 
@@ -211,6 +211,8 @@ Do **not** confuse Neon’s `COMPETITION_AWS_*` variables with document S3. CMS 
 ---
 
 ## Priority 6 — AI assistance
+
+> **Dropped (23 Dec 2026):** no feature needs AI, so this is not planned. The text below is kept only as history.
 
 **Flag:** `ai_assist` (default **off**). **Placeholder.** No model is called.
 
