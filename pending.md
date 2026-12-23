@@ -43,10 +43,8 @@ Found with the guided runner (`npm run test:meeting` in `app/`, options in the f
 
 **Needs you**
 
-- **S3 CORS** (so browsers can upload straight to S3; until then uploads go through the server, which Vercel limits to 4.5 MB, so files of 4.5 to 25 MB fail). The `placementhub-app` IAM user may not change bucket CORS (`s3:PutBucketCORS`), which is right. In the AWS console, open the bucket, go to Permissions → CORS and paste:
-  ```json
-  [{"AllowedOrigins":["https://competition-management-ten.vercel.app","http://localhost:3000"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["ETag"],"MaxAgeSeconds":3600}]
-  ```
+- **S3 CORS** (so browsers can upload straight to S3; until then uploads go through the server, which Vercel limits to 4.5 MB, so submission files of 4.5 to 25 MB fail). The `placementhub-app` IAM user may not change bucket CORS (`s3:PutBucketCORS`), which is right, so an AWS admin key is needed once. From `app/`, run `.\scripts\set-s3-cors.ps1 -Prompt`: it asks for the admin access key (used for that run only, never saved), adds the CMS rule (keeping any rules already there), and checks the result the way a browser does. `.\scripts\set-s3-cors.ps1 -CheckOnly` tests without any login. Then delete the admin key if it was made only for this.
+  The rule itself, if it is ever pasted by hand (S3 > bucket > Permissions > CORS), is the one in the script header: allow PUT, GET and HEAD from `https://competition-management-ten.vercel.app` and `http://localhost:3000`.
   The bucket has no CORS rules today, so this changes nothing for PlacementHub.
 - **Deploys stay manual by choice** (decided 14 Dec): GitHub is not linked to Vercel. Deploy with `npx vercel --prod --global-config .vercel-cli` from `app/`; pushing to GitHub is only for the code history.
 - **Out of scope (decided 23 Dec):** everything that needs PlacementHub's own APIs: Priorities 2 to 5 (single sign-on, student profile, deep links from PlacementHub, pushing results back). The CMS keeps its own sign-in. Not planned, not pending.
