@@ -15,6 +15,8 @@ export async function GET(req: Request) {
   if (!isCmsKey(key)) return NextResponse.json({ error: 'Invalid file.' }, { status: 400 });
   const eventId = eventIdFromKey(key);
   if (!eventId || !(await getEventFor(u, eventId))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  // Certificates belong to one participant: they are served only by /api/certificates/<id>, which checks who is asking
+  if (key.split('/')[2] === 'certificates') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   try {
     const url = await presignCmsGet(key, key.split('/').pop() || 'file');
     return NextResponse.redirect(url, { status: 302, headers: { 'Cache-Control': 'no-store' } });

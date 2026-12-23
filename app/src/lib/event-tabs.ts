@@ -13,6 +13,7 @@ export function tabList(org: boolean, roles: Role[], e: Event) {
   tabs.push({ href: `/events/${e.id}/announce`, label: 'Announcements' });
   tabs.push({ href: `/events/${e.id}/venues`, label: 'Venues' });
   if (org || roles.includes('participant') || e.status === 'disclosed') tabs.push({ href: `/events/${e.id}/prizes`, label: 'Prizes' });
+  if ((org && e.status !== 'draft') || roles.includes('participant')) tabs.push({ href: `/events/${e.id}/certificates`, label: 'Certificates' });
   tabs.push({ href: `/events/${e.id}/surveys`, label: 'Survey' });
   return tabs;
 }

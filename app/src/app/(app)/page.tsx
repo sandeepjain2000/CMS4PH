@@ -35,7 +35,7 @@ export default async function Home() {
 
   return (
     <>
-      <div className="ph"><div><h1>Welcome, {u.name}</h1><p>Signed in as {u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role]}.</p></div></div>
+      <div className="ph"><div><h1>Welcome, {u.name}</h1><p>Signed in as {u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role]}.{u.participantCode && <> Your participant ID is <b>{u.participantCode}</b>. It identifies you on certificates.</>}</p></div></div>
       <h2 className="h3">Ready to use</h2>
       <div className="cards mt2">
         {ready.map(r => (

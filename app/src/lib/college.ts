@@ -4,7 +4,7 @@ import { and, asc, eq, gte, inArray, ne } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 
 export async function collegeOverview(college: string) {
-  const students = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, status: s.users.status })
+  const students = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, status: s.users.status, code: s.users.participantCode })
     .from(s.users).where(and(eq(s.users.college, college), eq(s.users.role, 'participant'))).orderBy(asc(s.users.name));
   const ids = students.map(x => x.id);
 
@@ -41,13 +41,14 @@ const csvCell = (v: unknown) => { const t = v == null ? '' : String(v); return /
 /** CSV of participation: one line per student and event (team or not) */
 export async function collegeCsv(college: string) {
   const { students, rows, joined } = await collegeOverview(college);
-  const lines = [['Student', 'Email', 'Event', 'Event status', 'Team', 'Topic', 'Topic status', 'Team status', 'Award']];
+  const lines = [['Student', 'Participant ID', 'Email', 'Event', 'Event status', 'Team', 'Topic', 'Topic status', 'Team status', 'Award']];
   for (const st of students) {
     const mine = rows.filter(r => r.userId === st.id);
     const extra = joined.filter(j => j.userId === st.id && !mine.some(m => m.eventId === j.eventId));
-    for (const r of mine) lines.push([st.name, st.email, r.event, r.eventStatus, r.team, r.topic ?? '', r.topicStatus, r.teamStatus, r.award ?? '']);
-    for (const j of extra) lines.push([st.name, st.email, j.event, '', 'No team yet', '', '', '', '']);
-    if (!mine.length && !extra.length) lines.push([st.name, st.email, 'No events yet', '', '', '', '', '', '']);
+    const who = [st.name, st.code ?? '', st.email];
+    for (const r of mine) lines.push([...who, r.event, r.eventStatus, r.team, r.topic ?? '', r.topicStatus, r.teamStatus, r.award ?? '']);
+    for (const j of extra) lines.push([...who, j.event, '', 'No team yet', '', '', '', '']);
+    if (!mine.length && !extra.length) lines.push([...who, 'No events yet', '', '', '', '', '', '']);
   }
   return '\uFEFF' + lines.map(l => l.map(csvCell).join(',')).join('\r\n');
 }

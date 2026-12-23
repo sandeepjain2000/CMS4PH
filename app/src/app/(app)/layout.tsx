@@ -56,7 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/" className="b hd-title">Competition Management System</Link>
             <span className="sp" />
             <span className="qa-env">QA environment</span>
-            <span className="xs hd-name" aria-hidden="true">{u.name} · {roleName}</span>
+            <span className="xs hd-name" aria-hidden="true">{u.name} · {roleName}{u.participantCode ? ` · ${u.participantCode}` : ''}</span>
             <span className="av" role="img" aria-label={`Signed in as ${u.name}, ${roleName}`}>{initials(u.name)}</span>
           </header>
           <main className="ct" id="view" tabIndex={-1}>{children}</main>

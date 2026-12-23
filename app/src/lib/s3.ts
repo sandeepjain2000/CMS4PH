@@ -1,6 +1,6 @@
 /* Same AWS env names as PlacementHub / Internship Portal. Objects live under competitions/. */
 import {
-  AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CreateMultipartUploadCommand, GetObjectCommand, PutObjectCommand, S3Client, UploadPartCommand,
+  AbortMultipartUploadCommand, CompleteMultipartUploadCommand, CreateMultipartUploadCommand, DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client, UploadPartCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
@@ -75,12 +75,25 @@ export async function getCmsObject(key: string) {
   return client().send(new GetObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key }));
 }
 
-/** Short-lived download link. Files are served from S3 directly: a Vercel function can return at most 4.5 MB. */
-export async function presignCmsGet(key: string, fileName: string, expiresIn = 600) {
+/** Write an object at a chosen key under competitions/ */
+export async function putCmsObject(key: string, body: Buffer, contentType: string) {
   if (!isS3Configured()) throw new Error('S3 is not configured (missing AWS env vars).');
   if (!isCmsKey(key)) throw new Error('Invalid file location');
-  const disposition = `inline; filename="${sanitizeFilename(fileName)}"`;
-  return getSignedUrl(client(), new GetObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key, ResponseContentDisposition: disposition }), { expiresIn });
+  await client().send(new PutObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key, Body: body, ContentType: contentType }));
+}
+
+/** Delete an object under competitions/. A missing object is not an error. */
+export async function deleteCmsObject(key: string) {
+  if (!isS3Configured() || !isCmsKey(key)) return;
+  await client().send(new DeleteObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key }));
+}
+
+/** Short-lived download link. Files are served from S3 directly: a Vercel function can return at most 4.5 MB. */
+export async function presignCmsGet(key: string, fileName: string, expiresIn = 600, disposition: 'inline' | 'attachment' = 'inline') {
+  if (!isS3Configured()) throw new Error('S3 is not configured (missing AWS env vars).');
+  if (!isCmsKey(key)) throw new Error('Invalid file location');
+  const dispositionHeader = `${disposition}; filename="${sanitizeFilename(fileName)}"`;
+  return getSignedUrl(client(), new GetObjectCommand({ Bucket: env('S3_BUCKET_NAME'), Key: key, ResponseContentDisposition: dispositionHeader }), { expiresIn });
 }
 
 /** Key for a session recording (unguessable, under the event so /api/files checks event access) */

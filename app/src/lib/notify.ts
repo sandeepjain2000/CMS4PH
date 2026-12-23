@@ -313,6 +313,20 @@ export async function sendSessionReminders(now = new Date()) {
   return { checked: due.length, reminded: sent };
 }
 
+/* ---------- 14. A certificate was uploaded (or replaced) for a participant ---------- */
+export async function notifyCertificate(eventId: string, userId: string, replaced: boolean) {
+  const e = await eventFor(eventId); if (!e) return;
+  const [u] = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, code: s.users.participantCode, status: s.users.status }).from(s.users).where(eq(s.users.id, userId)).limit(1);
+  if (!u || u.status !== 'active') return;
+  const to: Person[] = [{ id: u.id, name: u.name, email: u.email }], path = `/events/${eventId}/certificates`;
+  const title = replaced ? 'Your certificate was updated' : 'Your certificate is ready';
+  await inbox(to, `${title}: ${e.name}`, 'Open the Certificates tab to see it and download it.', path, eventId);
+  await sendEach(to, `${title}: ${e.name}`, {
+    title, intro: replaced ? `Your certificate for ${e.name} was replaced with a new file. The earlier one is no longer available.` : `Your certificate for ${e.name} has been uploaded. You can preview it and download it from the event.`,
+    rows: [['Event', e.name], ['Participant', u.name], ['Participant ID', u.code ?? '']], link: { label: 'View and download your certificate', path },
+  }, eventId);
+}
+
 /* ---------- Test from System settings ---------- */
 export async function sendTestEmail(userId: string): Promise<MailResult> {
   const [u] = await people([userId]); if (!u) return { ok: false, error: 'Account not found' };

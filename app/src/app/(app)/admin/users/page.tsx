@@ -27,7 +27,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   const all = await db().select({
     id: s.users.id, name: s.users.name, email: s.users.email, role: s.users.role, username: s.users.username, college: s.users.college, org: s.users.org,
-    status: s.users.status, lastSignInAt: s.users.lastSignInAt, affiliationVerifiedAt: s.users.affiliationVerifiedAt, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`,
+    status: s.users.status, lastSignInAt: s.users.lastSignInAt, affiliationVerifiedAt: s.users.affiliationVerifiedAt, participantCode: s.users.participantCode, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`,
   }).from(s.users).orderBy(asc(s.users.role), asc(s.users.name));
   const rows = tab[2].length ? all.filter(u => tab[2].includes(u.role)) : all;
 
@@ -45,7 +45,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         <thead><tr><th scope="col">Person</th><th scope="col">Role</th><th scope="col">Username</th><th scope="col">Status</th><th scope="col">Last sign-in</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
         <tbody>{rows.map(u => {
           const cells = <>
-            <td><b>{u.name}</b><div className="sub">{u.email}</div></td>
+            <td><b>{u.name}</b><div className="sub">{u.email}{u.participantCode && <> · ID <code>{u.participantCode}</code></>}</div></td>
             <td className="xs">{roleLabel(u.role)}{(u.college || u.org) && <div className="sub">{u.college || u.org}</div>}
               {u.role === 'faculty' && u.college && (
                 <form action={setAffiliation} className="mt1">

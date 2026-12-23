@@ -79,7 +79,7 @@ export default async function FacultyCollegesPage() {
             <tbody>{o.students.map(st => {
               const ev = [...new Set([...o.rows.filter(r => r.userId === st.id).map(r => `${r.event} (${r.team})`), ...o.joined.filter(j => j.userId === st.id && !o.rows.some(r => r.userId === st.id && r.eventId === j.eventId)).map(j => `${j.event} (no team yet)`)])];
               return <tr key={st.id}>
-                <td className="xs"><b>{st.name}</b>{verified && <div className="sub">{st.email}</div>}{st.status === 'disabled' && <div className="sub">Account disabled</div>}</td>
+                <td className="xs"><b>{st.name}</b><div className="sub"><code>{st.code}</code>{verified && <> · {st.email}</>}</div>{st.status === 'disabled' && <div className="sub">Account disabled</div>}</td>
                 <td className="xs">{ev.length ? ev.join(' · ') : <span className="muted">No events yet</span>}</td>
               </tr>;
             })}</tbody></table></div> : <Empty title="No students yet" desc="Students appear here once their accounts carry your college." />}
