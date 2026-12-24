@@ -194,3 +194,13 @@ export async function openRecording(contentUrl: string): Promise<{ ok: true; res
     return { ok: false, error: fail(e) };
   }
 }
+
+/** Delete an online meeting, so its link stops working. Best effort: never throws; a meeting that is already gone counts as deleted. */
+export async function deleteTeamsMeeting(meetingId: string): Promise<boolean> {
+  const r = await ready();
+  if (!r.ok) return false;
+  try {
+    const res = await fetch(meetingsUrl(r.cfg, `/${encodeURIComponent(meetingId)}`), { method: 'DELETE', headers: { Authorization: `Bearer ${r.tok}` }, signal: AbortSignal.timeout(15_000) });
+    return res.ok || res.status === 404;
+  } catch { return false; }
+}

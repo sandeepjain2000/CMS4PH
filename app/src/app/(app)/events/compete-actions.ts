@@ -9,8 +9,9 @@ import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
 import { canManageEvents, getEventFor, isDate, isEditable, stagesOf } from '@/lib/events';
 import { canSubmitNow, latestSubmission, MAPS_OK, membersOfTeam, myTeam, notify } from '@/lib/compete';
-import { checkTeamsConnection, createTeamsMeeting } from '@/lib/graph';
-import { notifyBookingOpen, notifyFinalsStarted, notifyMeetingCreated, notifyQaReply, notifySlotAssigned, notifyTopicDecision } from '@/lib/notify';
+import { checkTeamsConnection } from '@/lib/graph';
+import { dropMeeting, ensureMeeting } from '@/lib/session-meetings';
+import { notifyBookingOpen, notifyFinalsStarted, notifyQaReply, notifySlotAssigned, notifyTopicDecision } from '@/lib/notify';
 
 export type State = { error?: string; ok?: string };
 
@@ -300,41 +301,41 @@ export async function assignSlotTeam(_: State, f: FormData): Promise<State> {
   if (!org) return { error: 'Only the organiser assigns a team to a slot.' };
   const [slot] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1);
   if (!slot || !slot.judgeId) return { error: 'Give the slot to a booked judge first.' };
-  await db().update(s.sessionSlots).set({ teamId: teamId || null, meetUrl: teamId ? slot.meetUrl : null }).where(eq(s.sessionSlots.id, slotId));
+  if (teamId) {
+    const [t] = await db().select({ id: s.teams.id }).from(s.teams).where(and(eq(s.teams.id, teamId), eq(s.teams.eventId, eventId))).limit(1);
+    if (!t) return { error: 'That team is not part of this event.' };
+  }
+  const changed = (teamId || null) !== (slot.teamId ?? null);
+  // A different team (or none) gets a different meeting: the old team's link must stop working
+  if (changed && slot.graphEventId) await dropMeeting(slot.graphEventId);
+  await db().update(s.sessionSlots).set({ teamId: teamId || null, ...(changed ? { meetUrl: null, graphEventId: null } : {}) }).where(eq(s.sessionSlots.id, slotId));
+  let note = 'Slot updated.';
   if (teamId) {
     await db().insert(s.judgeAssignments).values({ stageId: slot.stageId, teamId, judgeId: slot.judgeId }).onConflictDoUpdate({
       target: [s.judgeAssignments.stageId, s.judgeAssignments.teamId], set: { judgeId: slot.judgeId },
     });
-    if (teamId !== slot.teamId) after(() => notifySlotAssigned(eventId, slotId));
+    if (changed) {
+      // The link is made now, so the team can open it as soon as the slot is theirs
+      const m = await ensureMeeting(slotId);
+      if (m.ok) note = 'Team assigned. The Teams link is ready; the team and the judge were emailed it.';
+      else {
+        after(() => notifySlotAssigned(eventId, slotId));   // at least tell them the time
+        note = `Team assigned, but the Teams link could not be created yet: ${m.skipped ? 'Microsoft Teams is not set up.' : m.error} It is retried each morning, or press Create Teams meeting.`;
+      }
+    }
   }
   refresh(eventId, '/sessions');
-  return { ok: 'Slot updated.' };
+  return { ok: note };
 }
 
 export async function createMeetForSlot(_: State, f: FormData): Promise<State> {
   const eventId = str(f, 'eventId', 80), slotId = str(f, 'slotId', 80);
-  const { org, event: e } = await ctx(eventId);
+  const { org } = await ctx(eventId);
   if (!org) return { error: 'Only the organiser creates the Teams meeting.' };
-  const [slot] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1);
-  if (!slot?.teamId || !slot.judgeId) return { error: 'Assign a team to a booked slot first.' };
-  const [team] = await db().select().from(s.teams).where(eq(s.teams.id, slot.teamId)).limit(1);
-  const people = await membersOfTeam(slot.teamId);
-  const [judge] = await db().select().from(s.users).where(eq(s.users.id, slot.judgeId)).limit(1);
-  const meeting = await createTeamsMeeting({
-    subject: `${e.name}: ${team?.name ?? 'session'} with ${judge?.name ?? 'judge'}`,
-    start: slot.startsAt, end: slot.endsAt,
-  });
-  if (!meeting.ok) {
-    // Keep a trace for the organiser and admins (Audit log), then explain on the page what to fix
-    await audit(null, 'Teams meeting not created', team?.name ?? slotId, meeting.error.slice(0, 500), eventId);
-    return { error: meeting.skipped ? 'Microsoft Teams is not set up yet, so no meeting was created. An admin can check Admin → Integrations.' : `Microsoft Teams: ${meeting.error}` };
-  }
-  await db().update(s.sessionSlots).set({ meetUrl: meeting.joinUrl, graphEventId: meeting.eventId }).where(eq(s.sessionSlots.id, slotId));
-  after(() => notify(people.map(p => p.id).concat(slot.judgeId!), 'Microsoft Teams meeting created', `${e.name} · ${team?.name}`, `/events/${eventId}/sessions`, eventId));
-  after(() => notifyMeetingCreated(eventId, slotId));   // join link + .ics to the team and the judge
-  await audit(null, 'Created Teams meeting', team?.name ?? slotId, meeting.joinUrl, eventId);
+  const r = await ensureMeeting(slotId);   // the same routine that runs when a team is assigned
   refresh(eventId, '/sessions');
-  return { ok: 'Teams meeting created. The team and the judge get the join link by email.' };
+  if (!r.ok) return { error: r.skipped ? 'Microsoft Teams is not set up yet, so no meeting was created. An admin can check Admin → Integrations.' : `Microsoft Teams: ${r.error}` };
+  return { ok: r.created ? 'Teams meeting created. The team and the judge get the join link by email.' : 'This slot already has its Teams meeting.' };
 }
 
 // Organiser: copy the Teams recording of a finished session into S3 now (the daily cron also does this)

@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@/lib/session';
 import { canManageEvents, getEventFor, membersOf, stagesOf } from '@/lib/events';
 import { isTeamsConfigured, teamsOrganizer } from '@/lib/graph';
-import { slotsOf, teamWithMembers, windowOf } from '@/lib/compete';
+import { myTeams, slotsOf, teamWithMembers, windowOf } from '@/lib/compete';
 import { bookSlot, openBooking, setRecording, unbookSlot } from '@/app/(app)/events/compete-actions';
 import { AssignTeamForm, FetchRecordingButton, MeetButton, SessionWindowForm } from '@/components/compete-forms';
 import { fmt } from '@/lib/format';
@@ -16,6 +16,42 @@ export default async function SessionsPage({ params }: { params: Promise<{ id: s
   if (!found) notFound();
   const org = canManageEvents(u);
   const live = (await stagesOf(id)).filter(st => st.sessions === 'live');
+
+  /* A participant sees only their own team's sessions and the Teams link. Other teams' slots and the judges' bookings stay private. */
+  if (!org && !found.roles.includes('judge')) {
+    if (!found.roles.includes('participant')) redirect(`/events/${id}`);
+    const myIds = new Set((await myTeams(id, u.id)).map(t => t.id));
+    const judgeNames = await membersOf(id, ['judge']);
+    const mine = myIds.size ? (await Promise.all(live.map(async st => ({ st, slots: (await slotsOf(st.id)).filter(sl => sl.teamId && myIds.has(sl.teamId)) })))).filter(x => x.slots.length) : [];
+    return (
+      <>
+        <div className="ph"><div><h1>Your sessions</h1><p>{myIds.size ? 'The time with your judge and the Microsoft Teams link, for your team.' : 'You are not on a team in this event.'}</p></div></div>
+        {!mine.length && <Empty title="No session for your team yet" desc="When a judge's slot is given to your team, the time and the Microsoft Teams link appear here, and you get them by email." />}
+        {mine.map(({ st, slots }) => (
+          <section key={st.id} className="card mt3" aria-labelledby={`h-${st.id}`}>
+            <h2 className="h3" id={`h-${st.id}`}>{st.name}</h2>
+            <div className="tbl mt2"><table className="t">
+              <thead><tr><th scope="col">When (IST)</th><th scope="col">Judge</th><th scope="col">Microsoft Teams</th></tr></thead>
+              <tbody>{slots.map(sl => {
+                const over = sl.endsAt.getTime() < Date.now();
+                return (
+                  <tr key={sl.id}>
+                    <td className="xs"><b>{fmt(sl.startsAt)}</b><div className="sub">to {fmt(sl.endsAt)}</div></td>
+                    <td className="xs">{judgeNames.find(j => j.id === sl.judgeId)?.name ?? '—'}</td>
+                    <td className="xs">{sl.meetUrl
+                      ? (over ? <span className="muted">Session over</span> : <a className="btn p sm" href={sl.meetUrl} target="_blank" rel="noreferrer">Join Teams meeting</a>)
+                      : <span className="muted">The link is being prepared. It will appear here and be emailed to you.</span>}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table></div>
+          </section>
+        ))}
+        {mine.length > 0 && <p className="xs muted mt3">Open the link at the start time. The meeting is recorded.</p>}
+      </>
+    );
+  }
+
   const teams = await teamWithMembers(id);
   const judges = await membersOf(id, ['judge']);
   const teamsOn = isTeamsConfigured();

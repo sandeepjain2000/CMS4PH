@@ -31,6 +31,14 @@ Details of the investigation:
 
 Found with the guided runner (`npm run test:meeting` in `app/`, options in the file header of `scripts/meeting-runner.mjs`). Sign-in works, existing meetings can be read, but every create call is refused by Microsoft with a 500, whatever the body (plain, empty, with or without our settings, `createOrGet`, beta endpoint). The same call created real meetings a few hours earlier. So the cause is on the Microsoft side: a transient fault, a changed or still-provisioning Teams licence for `organizer@placementhub.onmicrosoft.com`, or the application access policy not applying. To find out: `npm run test:meeting -- --graph-only --watch 60` retries every minute and says when it recovers; check the licence in the Microsoft 365 admin centre; in Teams PowerShell run `Get-CsApplicationAccessPolicy -Identity PlacementHubMeetingPolicy` and, if needed, `Grant-CsApplicationAccessPolicy -PolicyName PlacementHubMeetingPolicy -Identity 13056461-50f4-4e11-a061-07d80494901a`. The app now retries a 5xx up to three times and shows a plain-language message.
 
+**Teams link for the team (24 Dec, live on production)**
+
+- **Automatic link:** the Teams meeting is created the moment the organiser gives a team a judge's booked slot (Assign), not when someone presses a button. The team and the judge get the link by email (with a calendar file) and an inbox notice. If Microsoft is unavailable at that moment, the slot is saved anyway and the link is retried by the daily job (08:00 IST) or by the **Create Teams meeting** button.
+- **Team swapped:** giving the slot to another team deletes the first team's meeting at Microsoft and makes a new one, so the first team's link stops working.
+- **Where the team finds it:** a participant now has a **Sessions** tab showing only their own team's sessions: time, judge and a **Join Teams meeting** button. Other teams' slots and the judges' bookings are hidden. Emails and inbox notices open this page.
+- **Checked:** `scripts/session-link-e2e.mjs` (browser test on production, 17 checks; cleans up after itself).
+- **Still the tenant's call:** a guest who is not signed in can only start the meeting if the organiser's Teams meeting policy allows it (`AllowAnonymousUsersToStartMeeting`). Until the admin sets it to True, a judge or student who arrives first waits in the lobby. Retest after the change.
+
 **Certificates (built 23 Dec, live on production)**
 
 - **Organiser:** event > **Certificates** tab, one college at a time. Pick a **zip** (opened in the browser) or several files. Each file is checked first and shown as Ready or Not uploaded with the reason; then **Upload**. A **Replace/Upload** button on each participant's row handles one person (needed for a participant with no last name).

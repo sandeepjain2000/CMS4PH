@@ -236,9 +236,9 @@ export async function notifySlotAssigned(eventId: string, slotId: string) {
   }
   await inbox(members, `Your session time: ${fmt(sl.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, `/events/${eventId}/sessions`, eventId);
   await sendEach(members, `Your session is booked: ${e.name}`, {
-    title: 'Your session time is set', intro: `${team?.name} presents to a judge at the time below. The Microsoft Teams invite follows separately.`,
+    title: 'Your session time is set', intro: `${team?.name} presents to a judge at the time below. The Microsoft Teams link will appear on the Sessions tab and be emailed to you.`,
     rows: [['Event', e.name], ['When', when], ['Judge', judge?.name ?? '']],
-    link: { label: 'Open the event', path: `/events/${eventId}` },
+    link: { label: 'See your session', path: `/events/${eventId}/sessions` },
   }, eventId);
 }
 
@@ -282,7 +282,7 @@ export async function notifyMeetingCreated(eventId: string, slotId: string) {
   const rows: [string, string][] = [['Event', e.name], ['When', `${fmt(sl.startsAt)} to ${fmt(sl.endsAt)} IST`], ['Team', `${team?.name ?? ''} (${members.map(m => m.name).join(', ')})`], ['Judge', judge?.name ?? ''], ['Join link', sl.meetUrl]];
   await sendEach([...members, ...(judge ? [judge] : [])], `Microsoft Teams session: ${fmt(sl.startsAt)} (${e.name})`, {
     title: 'Your Microsoft Teams session', intro: 'Join with the link below at the session time; open the attached file to add it to your calendar. You go straight in, without a lobby. The session is recorded.',
-    rows, link: { label: 'Open sessions', path: `/events/${eventId}` },
+    rows, link: { label: 'Open your session', path: `/events/${eventId}/sessions` },
   }, eventId, att);
 }
 
@@ -306,8 +306,8 @@ export async function sendSessionReminders(now = new Date()) {
     const link = { label: 'Open sessions', path: `/events/${e.id}/sessions` };
     if (judge) { await inbox([judge], `Session reminder: ${fmt(d.slot.startsAt)}`, team?.name ?? 'Open slot', link.path, e.id);
       await sendEach([judge], `Reminder: session at ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'You have a session coming up', intro: 'This is a reminder of a session you booked.', rows, link }, e.id); }
-    if (members.length) { await inbox(members, `Session reminder: ${fmt(d.slot.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, `/events/${e.id}`, e.id);
-      await sendEach(members, `Reminder: your session at ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'Your session is coming up', intro: `${team!.name} presents to a judge at the time below.`, rows, link: { label: 'Open the event', path: `/events/${e.id}` } }, e.id); }
+    if (members.length) { await inbox(members, `Session reminder: ${fmt(d.slot.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, `/events/${e.id}/sessions`, e.id);
+      await sendEach(members, `Reminder: your session at ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'Your session is coming up', intro: `${team!.name} presents to a judge at the time below.`, rows, link: { label: 'Open your session', path: `/events/${e.id}/sessions` } }, e.id); }
     sent++;
   }
   return { checked: due.length, reminded: sent };

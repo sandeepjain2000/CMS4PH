@@ -24,6 +24,14 @@ export async function myTeam(eventId: string, userId: string) {
   return row?.team ?? null;
 }
 
+/** Every team the person is on in this event (normally one; the demo data has a student on two) */
+export async function myTeams(eventId: string, userId: string) {
+  const rows = await db().select({ team: s.teams }).from(s.teamMembers)
+    .innerJoin(s.teams, eq(s.teams.id, s.teamMembers.teamId))
+    .where(and(eq(s.teamMembers.userId, userId), eq(s.teams.eventId, eventId))).orderBy(asc(s.teams.name));
+  return rows.map(r => r.team);
+}
+
 export async function teamsOf(eventId: string, college?: string | null) {
   const rows = await db().select().from(s.teams).where(eq(s.teams.eventId, eventId)).orderBy(asc(s.teams.name));
   if (!college) return rows;

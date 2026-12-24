@@ -7,7 +7,8 @@ export function tabList(org: boolean, roles: Role[], e: Event) {
   if (org || roles.includes('participant') || roles.includes('faculty') || roles.includes('judge')) tabs.push({ href: `/events/${e.id}/submissions`, label: 'Submissions' });
   if (org || roles.includes('participant') || roles.includes('faculty')) tabs.push({ href: `/events/${e.id}/qa`, label: 'Q&A' });
   if (org || roles.includes('judge')) tabs.push({ href: `/events/${e.id}/judging`, label: 'Judging' });
-  if (org || roles.includes('judge')) tabs.push({ href: `/events/${e.id}/sessions`, label: 'Sessions' });
+  // Judges book slots here; a participant sees their own team's sessions and the Teams link
+  if (org || roles.includes('judge') || roles.includes('participant')) tabs.push({ href: `/events/${e.id}/sessions`, label: 'Sessions' });
   tabs.push({ href: `/events/${e.id}/results`, label: 'Results' });
   if (org || roles.includes('participant')) tabs.push({ href: `/events/${e.id}/messages`, label: 'Messages' });
   tabs.push({ href: `/events/${e.id}/announce`, label: 'Announcements' });
