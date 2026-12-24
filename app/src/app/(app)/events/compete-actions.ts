@@ -7,6 +7,8 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
+import { fmt } from '@/lib/format';
+import { recordAudit } from '@/lib/audit';
 import { canManageEvents, getEventFor, isDate, isEditable, stagesOf } from '@/lib/events';
 import { canSubmitNow, latestSubmission, MAPS_OK, membersOfTeam, myTeam, notify } from '@/lib/compete';
 import { checkTeamsConnection } from '@/lib/graph';
@@ -30,6 +32,16 @@ async function ctx(eventId: string) {
 async function audit(actorId: string | null, action: string, object: string, note: string, eventId: string) {
   await db().insert(s.auditLog).values({ id: nid('a'), actorId, action, object, note, eventId });
 }
+
+// Readable names for the audit trail ("Quantum Ledger Â· Final evaluation") instead of ids
+async function teamLabel(teamId: string, stageId?: string) {
+  const [t] = await db().select({ n: s.teams.name }).from(s.teams).where(eq(s.teams.id, teamId)).limit(1);
+  if (!stageId) return t?.n ?? teamId;
+  const [st] = await db().select({ n: s.stages.name }).from(s.stages).where(eq(s.stages.id, stageId)).limit(1);
+  return `${t?.n ?? teamId} Â· ${st?.n ?? stageId}`;
+}
+const stageName = async (stageId: string) => (await db().select({ n: s.stages.name }).from(s.stages).where(eq(s.stages.id, stageId)).limit(1))[0]?.n ?? stageId;
+const userName = async (id: string) => (await db().select({ n: s.users.name }).from(s.users).where(eq(s.users.id, id)).limit(1))[0]?.n ?? id;
 
 /* ---------- teams ---------- */
 export async function saveTeam(_: State, f: FormData): Promise<State> {
@@ -156,11 +168,13 @@ export async function replyTicket(_: State, f: FormData): Promise<State> {
 
 export async function setTicketStatus(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), ticketId = str(f, 'ticketId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can close a ticket.');
   const status = str(f, 'status', 30) as TicketStatus;
   if (!['resolved', 'reopened', 'awaiting_team'].includes(status)) return;
   await db().update(s.qaTickets).set({ status }).where(eq(s.qaTickets.id, ticketId));
+  const [tk] = await db().select({ subject: s.qaTickets.subject }).from(s.qaTickets).where(eq(s.qaTickets.id, ticketId)).limit(1);
+  await audit(u.id, 'Changed ticket status', tk?.subject ?? ticketId, status.replace('_', ' '), eventId);
   refresh(eventId, '/qa');
 }
 
@@ -182,6 +196,7 @@ export async function saveEval(_: State, f: FormData): Promise<State> {
   if (existing) await db().update(s.evaluations).set(row).where(eq(s.evaluations.id, existing.id));
   else await db().insert(s.evaluations).values({ id: nid('v'), teamId, stageId, judgeId: u.id, ...row });
   if (org && rec) await db().insert(s.stageResults).values({ stageId, teamId, decision: rec }).onConflictDoUpdate({ target: [s.stageResults.stageId, s.stageResults.teamId], set: { decision: rec } });
+  await audit(u.id, submit ? 'Submitted evaluation' : 'Saved evaluation draft', await teamLabel(teamId, stageId), rec ? `Recommendation: ${rec}` : '', eventId);
   refresh(eventId, '/judging');
   return { ok: submit ? 'Evaluation submitted.' : 'Draft saved.' };
 }
@@ -211,19 +226,20 @@ export async function publishStage(f: FormData): Promise<void> {
 
 export async function assignJudge(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80), teamId = str(f, 'teamId', 80), judgeId = str(f, 'judgeId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can assign judges.');
   if (!judgeId) await db().delete(s.judgeAssignments).where(and(eq(s.judgeAssignments.stageId, stageId), eq(s.judgeAssignments.teamId, teamId)));
   else await db().insert(s.judgeAssignments).values({ stageId, teamId, judgeId }).onConflictDoUpdate({ target: [s.judgeAssignments.stageId, s.judgeAssignments.teamId], set: { judgeId } });
+  await audit(u.id, judgeId ? 'Assigned judge' : 'Removed judge assignment', await teamLabel(teamId, stageId), judgeId ? await userName(judgeId) : '', eventId);
   refresh(eventId, '/judging');
 }
 
 export async function startFinals(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can start the finals.');
   const started = await db().insert(s.finalsStarted).values({ stageId }).onConflictDoNothing().returning({ stageId: s.finalsStarted.stageId });
-  if (started.length) after(() => notifyFinalsStarted(eventId, stageId));   // only the first time
+  if (started.length) { after(() => notifyFinalsStarted(eventId, stageId)); await audit(u.id, 'Started finals', await stageName(stageId), '', eventId); }   // only the first time
   refresh(eventId, '/judging');
 }
 
@@ -246,7 +262,7 @@ function expandSlots(fromDate: string, toDate: string, startTime: string, endTim
 
 export async function saveSessionWindow(_: State, f: FormData): Promise<State> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
-  const { org, event: e } = await ctx(eventId);
+  const { u, org, event: e } = await ctx(eventId);
   if (!org) return { error: 'Only the organiser can set the booking window.' };
   if (!isEditable(e)) return { error: 'This event is read-only.' };
   const fromDate = str(f, 'fromDate', 10), toDate = str(f, 'toDate', 10), startTime = str(f, 'startTime', 5), endTime = str(f, 'endTime', 5);
@@ -259,17 +275,18 @@ export async function saveSessionWindow(_: State, f: FormData): Promise<State> {
   const have = new Set(existing.map(x => x.startsAt.toISOString()));
   const made = expandSlots(fromDate, toDate, startTime, endTime, len, skipWeekends).filter(x => !have.has(x.start.toISOString()));
   if (made.length) await db().insert(s.sessionSlots).values(made.map(x => ({ id: nid('sl'), stageId, startsAt: x.start, endsAt: x.end })));
+  await audit(u.id, 'Saved booking window', await stageName(stageId), `${fromDate} to ${toDate}, ${startTime} to ${endTime}, ${len} min each, ${made.length} new slots`, eventId);
   refresh(eventId, '/sessions');
   return { ok: `Saved ${made.length} new slots.` };
 }
 
 export async function openBooking(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), stageId = str(f, 'stageId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) throw new Error('Only the organiser can open booking.');
   const opened = await db().update(s.sessionWindows).set({ bookingOpen: true, openedAt: new Date() })
     .where(and(eq(s.sessionWindows.stageId, stageId), eq(s.sessionWindows.bookingOpen, false))).returning({ stageId: s.sessionWindows.stageId });
-  if (opened.length) after(() => notifyBookingOpen(eventId, stageId));   // a second click does not email again
+  if (opened.length) { after(() => notifyBookingOpen(eventId, stageId)); await audit(u.id, 'Opened slot booking', await stageName(stageId), '', eventId); }   // a second click does nothing
   refresh(eventId, '/sessions');
 }
 
@@ -281,7 +298,8 @@ export async function bookSlot(f: FormData): Promise<void> {
   if (!slot || slot.judgeId) return;
   const win = await db().select({ open: s.sessionWindows.bookingOpen }).from(s.sessionWindows).where(eq(s.sessionWindows.stageId, slot.stageId)).limit(1);
   if (!org && !win[0]?.open) return;
-  await db().update(s.sessionSlots).set({ judgeId: u.id }).where(and(eq(s.sessionSlots.id, slotId), sql`${s.sessionSlots.judgeId} is null`));
+  const booked = await db().update(s.sessionSlots).set({ judgeId: u.id }).where(and(eq(s.sessionSlots.id, slotId), sql`${s.sessionSlots.judgeId} is null`)).returning({ id: s.sessionSlots.id });
+  if (booked.length) await audit(u.id, 'Booked slot', fmt(slot.startsAt), `${u.name} took this slot`, eventId);
   refresh(eventId, '/sessions');
 }
 
@@ -292,12 +310,13 @@ export async function unbookSlot(f: FormData): Promise<void> {
   if (!slot || slot.teamId) return;
   if (!org && slot.judgeId !== u.id) return;
   await db().update(s.sessionSlots).set({ judgeId: null }).where(eq(s.sessionSlots.id, slotId));
+  await audit(u.id, 'Released slot', fmt(slot.startsAt), `${slot.judgeId ? await userName(slot.judgeId) : 'The judge'} gave this slot back`, eventId);
   refresh(eventId, '/sessions');
 }
 
 export async function assignSlotTeam(_: State, f: FormData): Promise<State> {
   const eventId = str(f, 'eventId', 80), slotId = str(f, 'slotId', 80), teamId = str(f, 'teamId', 80);
-  const { org, event: e } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) return { error: 'Only the organiser assigns a team to a slot.' };
   const [slot] = await db().select().from(s.sessionSlots).where(eq(s.sessionSlots.id, slotId)).limit(1);
   if (!slot || !slot.judgeId) return { error: 'Give the slot to a booked judge first.' };
@@ -309,6 +328,7 @@ export async function assignSlotTeam(_: State, f: FormData): Promise<State> {
   // A different team (or none) gets a different meeting: the old team's link must stop working
   if (changed && slot.graphEventId) await dropMeeting(slot.graphEventId);
   await db().update(s.sessionSlots).set({ teamId: teamId || null, ...(changed ? { meetUrl: null, graphEventId: null } : {}) }).where(eq(s.sessionSlots.id, slotId));
+  if (changed) await audit(u.id, teamId ? 'Assigned team to slot' : 'Removed team from slot', await teamLabel(teamId || slot.teamId!), `${fmt(slot.startsAt)}, judge ${await userName(slot.judgeId)}`, eventId);
   let note = 'Slot updated.';
   if (teamId) {
     await db().insert(s.judgeAssignments).values({ stageId: slot.stageId, teamId, judgeId: slot.judgeId }).onConflictDoUpdate({
@@ -355,9 +375,11 @@ export async function fetchRecording(_: State, f: FormData): Promise<State> {
 
 export async function setRecording(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), slotId = str(f, 'slotId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) return;
-  await db().update(s.sessionSlots).set({ recordingUrl: str(f, 'recordingUrl', 500) || null }).where(eq(s.sessionSlots.id, slotId));
+  const recordingUrl = str(f, 'recordingUrl', 500) || null;
+  await db().update(s.sessionSlots).set({ recordingUrl }).where(eq(s.sessionSlots.id, slotId));
+  await audit(u.id, recordingUrl ? 'Set recording link' : 'Cleared recording link', slotId, recordingUrl ?? '', eventId);
   refresh(eventId, '/sessions');
 }
 
@@ -404,26 +426,30 @@ export async function saveVenue(_: State, f: FormData): Promise<State> {
   if (!label || !address) return { error: 'Enter a label and an address.' };
   if (maps && !MAPS_OK(maps)) return { error: 'Paste a Google Maps link, or leave it empty.' };
   await db().insert(s.venues).values({ id: nid('vn'), eventId, label, address, maps: maps || null, byId: u.id });
+  await audit(u.id, 'Added venue', label, address, eventId);
   refresh(eventId, '/venues');
   return { ok: 'Venue added.' };
 }
 
 export async function deleteVenue(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), venueId = str(f, 'venueId', 80);
-  const { org, roles } = await ctx(eventId);
+  const { u, org, roles } = await ctx(eventId);
   if (!org && !roles.includes('faculty')) return;
+  const [v] = await db().select({ label: s.venues.label }).from(s.venues).where(eq(s.venues.id, venueId)).limit(1);
   await db().delete(s.venues).where(eq(s.venues.id, venueId));
+  await audit(u.id, 'Removed venue', v?.label ?? venueId, '', eventId);
   refresh(eventId, '/venues');
 }
 
 export async function savePrizes(_: State, f: FormData): Promise<State> {
   const eventId = str(f, 'eventId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) return { error: 'Only the organiser sets prizes.' };
   const n = (k: string) => Math.max(0, Number(str(f, k, 8)) || 0);
   await db().update(s.events).set({
     prizeEnabled: f.get('prizeEnabled') === 'on', prizeWinner: n('prizeWinner'), prizeRunnerUp: n('prizeRunnerUp'), prizeFinalist: n('prizeFinalist'),
   }).where(eq(s.events.id, eventId));
+  await audit(u.id, 'Saved prizes', 'Cash prizes', f.get('prizeEnabled') === 'on' ? `Winner ${n('prizeWinner')}, runner-up ${n('prizeRunnerUp')}, finalist ${n('prizeFinalist')}` : 'Switched off', eventId);
   refresh(eventId, '/prizes');
   return { ok: 'Prizes saved.' };
 }
@@ -436,17 +462,19 @@ export async function savePayout(_: State, f: FormData): Promise<State> {
   if (!team || team.id !== teamId || team.leadId !== u.id) return { error: 'Only the team lead can provide the payout number.' };
   if (!/^\d{10}$/.test(gpay)) return { error: 'Enter a 10-digit Google Pay / UPI mobile number.' };
   await db().update(s.payouts).set({ status: 'provided', gpay, holder: holder || u.name, byId: u.id, at: new Date() }).where(and(eq(s.payouts.eventId, eventId), eq(s.payouts.teamId, teamId)));
+  await audit(u.id, 'Payout details provided', team.name, 'The team lead gave a payout number (not shown here)', eventId);
   refresh(eventId, '/prizes');
   return { ok: 'Saved.' };
 }
 
 export async function saveSurvey(_: State, f: FormData): Promise<State> {
   const eventId = str(f, 'eventId', 80);
-  const { org } = await ctx(eventId);
+  const { u, org } = await ctx(eventId);
   if (!org) return { error: 'Only the organiser creates the survey.' };
   const title = str(f, 'title', 160), body = str(f, 'body', 2000);
   if (!title) return { error: 'Enter a title.' };
   await db().insert(s.surveys).values({ id: nid('sv'), eventId, title, body: body || null, open: true });
+  await audit(u.id, 'Opened survey', title, '', eventId);
   refresh(eventId, '/surveys');
   return { ok: 'Survey opened.' };
 }
@@ -484,6 +512,7 @@ export async function saveCollege(_: State, f: FormData): Promise<State> {
   const [existing] = await db().select({ id: s.colleges.id }).from(s.colleges).where(eq(s.colleges.id, id)).limit(1);
   if (existing) await db().update(s.colleges).set(row).where(eq(s.colleges.id, id));
   else await db().insert(s.colleges).values({ id, ...row });
+  await recordAudit({ actorId: u.id, action: existing ? 'Edited college' : 'Added college', object: name, note: [row.city, row.state].filter(Boolean).join(', ') });
   revalidatePath('/admin/colleges');
   return { ok: 'College saved.' };
 }
@@ -494,6 +523,8 @@ export async function verifyCollege(f: FormData): Promise<void> {
   if (u.role !== 'faculty' && !canManageEvents(u)) return;
   const id = str(f, 'id', 80);
   await db().update(s.colleges).set({ verifiedBy: u.id, verifiedAt: new Date() }).where(eq(s.colleges.id, id));
+  const [col] = await db().select({ name: s.colleges.name }).from(s.colleges).where(eq(s.colleges.id, id)).limit(1);
+  await recordAudit({ actorId: u.id, action: 'Verified college address', object: col?.name ?? id });
   revalidatePath('/admin/colleges');
   revalidatePath('/colleges');
 }
@@ -506,6 +537,7 @@ export async function saveIntegrations(f: FormData): Promise<void> {
   const { setSetting } = await import('@/lib/settings');
   const keys = ['ph_sso', 'ph_profile', 'ph_deeplink', 'ph_results', 'ai_assist'] as const;
   for (const k of keys) await setSetting(k, f.get(k) === 'on' ? 'true' : 'false', u.id);
+  await recordAudit({ actorId: u.id, action: 'Changed integration settings', object: 'Integrations', note: keys.map(k => `${k} ${f.get(k) === 'on' ? 'on' : 'off'}`).join(', ') });
   revalidatePath('/admin/integrations');
 }
 

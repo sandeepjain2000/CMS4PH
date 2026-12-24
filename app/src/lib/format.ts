@@ -11,6 +11,10 @@ export const ROLE_TITLE: Record<Role, string> = {
 
 export const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
+// With seconds, for the audit trail
+const F3 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+export const fmtSec = (d: Date | null | undefined) => (d ? F3.format(d) : '');
+
 // Calendar dates stored as YYYY-MM-DD
 const F2 = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
 export const fmtDate = (d: string | null | undefined) => (d ? F2.format(new Date(d + 'T00:00:00Z')) : 'Not set');

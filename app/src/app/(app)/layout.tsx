@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const waiting = can(u, 'forum.moderate') ? await pendingCount() : 0;
   const unread = await unreadCount(u.id);
   const roleName = u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role];
-  const system = can(u, 'users.manage') || can(u, 'system.settings');
+  const system = can(u, 'users.manage') || can(u, 'system.settings') || can(u, 'audit.view');
   const showEvents = await hasAnyEvent(u);
   return (
     <>
@@ -30,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <NavLink href="/" exact>Home</NavLink>
               {u.role === 'sponsor' && <NavLink href="/sponsor">Sponsor home</NavLink>}
               {showEvents && <NavLink href="/events">{can(u, 'events.manage') ? 'Events' : 'My events'}</NavLink>}
+              {can(u, 'reports.view') && <NavLink href="/reports/teams">Teams and members</NavLink>}
               {can(u, 'forum.use') && <NavLink href="/forum" count={waiting} countLabel="waiting for approval">Discussion forum</NavLink>}
               <NavLink href="/inbox" count={unread} countLabel="unread">Inbox</NavLink>
               {(u.role === 'faculty' || u.role === 'organiser') && <NavLink href="/colleges">{u.role === 'faculty' ? 'My college' : 'College'}</NavLink>}
@@ -39,7 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <div className="navg">
                 {can(u, 'users.manage') && <NavLink href="/admin/users">Users and passwords</NavLink>}
                 {(can(u, 'users.manage') || can(u, 'system.settings')) && <NavLink href="/admin/colleges">Colleges</NavLink>}
-                {(can(u, 'users.manage') || can(u, 'system.settings')) && <NavLink href="/admin/audit">Audit log</NavLink>}
+                {can(u, 'audit.view') && <NavLink href="/admin/audit">Audit trail</NavLink>}
                 {can(u, 'system.settings') && <NavLink href="/admin/integrations">Integrations</NavLink>}
                 {can(u, 'system.settings') && <NavLink href="/admin/settings">System settings</NavLink>}
               </div>

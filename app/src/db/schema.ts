@@ -180,7 +180,7 @@ export const auditLog = cms.table('audit_log', {
   object: text('object').notNull(),
   note: text('note'),
   eventId: text('event_id'),
-}, t => [index('audit_log_at_idx').on(t.at)]);
+}, t => [index('audit_log_at_idx').on(t.at), index('audit_log_actor_idx').on(t.actorId), index('audit_log_event_idx').on(t.eventId), index('audit_log_action_idx').on(t.action)]);
 
 // System-wide settings, changed by the super admin (and, for now, the organiser)
 export const settings = cms.table('settings', {

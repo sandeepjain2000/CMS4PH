@@ -70,6 +70,8 @@ async function signIn(browser, username) {
     const s1 = await slotRow();
     ok(s1.team_id === teams[teamA] && !!s1.meet_url && !!s1.graph_event_id, 'the slot now holds the team and a Teams link');
     if (s1.graph_event_id) meetingIds.push(s1.graph_event_id);
+    const aud = (await sql`select action, object, note from cms.audit_log where event_id = ${EVENT} and action = 'Assigned team to slot' and created_at > ${started} order by created_at desc limit 1`)[0];
+    ok(!!aud && aud.object === teamA, 'the assignment is in the audit trail, with the team and the time', aud ? `${aud.object}: ${aud.note}` : 'missing');
     const g1 = s1.graph_event_id ? await G('GET', `/${encodeURIComponent(s1.graph_event_id)}`) : null;
     ok(g1?.status === 200, 'Microsoft confirms the meeting exists', `HTTP ${g1?.status}`);
     let sent = null;   // the emails go out just after the page answers
@@ -134,7 +136,7 @@ async function signIn(browser, username) {
     await sql`delete from cms.judge_assignments where stage_id = ${STAGE}`;
     for (const r of assignmentsBefore) await sql`insert into cms.judge_assignments (stage_id, team_id, judge_id) values (${r.stage_id}, ${r.team_id}, ${r.judge_id})`;
     await sql`delete from cms.notifications where created_at > ${started} and (title like 'Your Microsoft Teams link%' or title like 'Team assigned%' or title like 'Your session time%' or title like 'Microsoft Teams session%')`;
-    await sql`delete from cms.audit_log where created_at > ${started} and event_id = ${EVENT} and (action in ('Created Teams meeting', 'Teams meeting not created') or object like 'Microsoft Teams session%' or object like 'Team assigned to your slot%' or object like 'Your session is booked%')`;
+    await sql`delete from cms.audit_log where created_at > ${started} and event_id = ${EVENT} and (action in ('Created Teams meeting', 'Teams meeting not created', 'Assigned team to slot', 'Removed team from slot') or object like 'Microsoft Teams session%' or object like 'Team assigned to your slot%' or object like 'Your session is booked%')`;
     console.log(`\nclean-up: ${deleted} Teams meeting(s) deleted, test slot removed, judge assignments restored (${assignmentsBefore.length} row(s))`);
   }
   console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
