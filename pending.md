@@ -37,7 +37,7 @@ Found with the guided runner (`npm run test:meeting` in `app/`, options in the f
 - **Team swapped:** giving the slot to another team deletes the first team's meeting at Microsoft and makes a new one, so the first team's link stops working.
 - **Where the team finds it:** a participant now has a **Sessions** tab showing only their own team's sessions: time, judge and a **Join Teams meeting** button. Other teams' slots and the judges' bookings are hidden. Emails and inbox notices open this page.
 - **Checked:** `scripts/session-link-e2e.mjs` (browser test on production, 17 checks; cleans up after itself).
-- **Still the tenant's call:** a guest who is not signed in can only start the meeting if the organiser's Teams meeting policy allows it (`AllowAnonymousUsersToStartMeeting`). Until the admin sets it to True, a judge or student who arrives first waits in the lobby. Retest after the change.
+- **Guest start policy: set (24 Dec 2026).** `AllowAnonymousUsersToStartMeeting` is now `True` on the organiser's policy "PlacementHub Organizer Recording" (checked in Teams PowerShell). Before this, a judge or student who was not signed in waited in the lobby ("Someone will let you in when the meeting starts"). To be confirmed by a real join in an InPrivate window once Microsoft has applied the change (minutes to a few hours).
 
 **Certificates (built 23 Dec, live on production)**
 
