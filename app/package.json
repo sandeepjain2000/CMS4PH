@@ -16,7 +16,8 @@
     "test:certificates": "node scripts/certificates-e2e.mjs",
     "test:permissions": "tsx scripts/test-permissions.ts",
     "test:audit-reports": "node scripts/audit-reports-e2e.mjs",
-    "test:session-link": "node scripts/session-link-e2e.mjs"
+    "test:session-link": "node scripts/session-link-e2e.mjs",
+    "test:accounts": "node scripts/accounts-e2e.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",

@@ -202,7 +202,7 @@ async function watch(minutes) {
       const lp = await (await fetch(BASE + '/login')).text();
       const form = formsOf(lp).find(f => f.includes('name="password"'));
       if (!form) return { ok: false, detail: 'sign-in form not found', todo: 'check the --base address' };
-      const r = await postForm('/login', { ...hiddenOf(form), username: USER, password: USER + '123' });
+      const cm = /what is (\d+) \+ (\d+)\?/.exec(lp), r = await postForm('/login', { ...hiddenOf(form), username: USER, password: USER + '123', captchaAnswer: cm ? String(+cm[1] + +cm[2]) : '' });
       cookie = cookieOf(r);
       return { ok: !!cookie, detail: cookie ? 'signed in' : 'sign-in refused', todo: cookie ? undefined : 'use --user with an organiser account whose password is username + 123' };
     });

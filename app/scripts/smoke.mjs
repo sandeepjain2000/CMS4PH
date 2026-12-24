@@ -28,8 +28,8 @@ const html = async (path, cookie) => (await get(path, cookie)).text();
 const allowed = async (path, cookie) => (await get(path, cookie)).status === 200;
 
 async function login(username, password = username + '123') {
-  const h = formFields(await html('/login'), 'name="password"');
-  const res = await post('/login', { ...h, username, password });
+  const lp = await html('/login'), m = /what is (\d+) \+ (\d+)\?/.exec(lp), h = formFields(lp, 'name="password"');
+  const res = await post('/login', { ...h, username, password, captchaAnswer: m ? String(+m[1] + +m[2]) : '' });
   return { cookie: cookieOf(res), status: res.status, location: res.headers.get('location'), body: res.status === 200 ? await res.text() : '' };
 }
 

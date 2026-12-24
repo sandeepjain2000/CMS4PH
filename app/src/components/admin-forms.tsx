@@ -1,14 +1,48 @@
 'use client';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { Field, Submit, useFocusFirstError } from './forms';
-import { resetPassword, restoreDemoPasswords, sendTestEmail, type AdminState } from '@/app/(app)/admin/actions';
-import { changePassword, type PasswordState } from '@/app/(app)/account/actions';
+import { importUsers, resetPassword, restoreDemoPasswords, sendTestEmail, type AdminState, type ImportState } from '@/app/(app)/admin/actions';
+import { changePassword, updateProfile, type PasswordState, type ProfileState } from '@/app/(app)/account/actions';
 
 const Err = ({ msg }: { msg?: string }) => msg ? <div className="alert red xs" role="alert" style={{ marginBottom: 8 }}><span className="ico">!</span><div>{msg}</div></div> : null;
 
 /* One row of the Users table. "Reset password" opens a full-width panel in an extra row underneath,
    so the action buttons keep the same position on every row. The panel stays in the HTML (hidden),
    so the form also works without JavaScript. */
+export function ImportForm({ mailReady }: { mailReady: boolean }) {
+  const [state, action] = useActionState<ImportState, FormData>(importUsers, {});
+  const r = state.report;
+  return (
+    <form action={action} className="mt4" noValidate>
+      <Err msg={state.error} />
+      <div className="fld">
+        <label className="lbl" htmlFor="csv-file">CSV file</label>
+        <input className="in" id="csv-file" name="file" type="file" accept=".csv,text/csv" />
+      </div>
+      <div className="fld">
+        <label className="lbl" htmlFor="csv-text">Or paste the rows here</label>
+        <textarea className="in" id="csv-text" name="csv" rows={5} spellCheck={false} placeholder={'name,email,role,college\nAsha Rao,asha@example.edu,student,Westbridge Institute of Technology'} />
+      </div>
+      <label className="row xs" style={{ gap: 8 }}>
+        <input type="checkbox" name="invite" defaultChecked={mailReady} disabled={!mailReady} /> Email each person a link to choose a password
+        {!mailReady && <span className="muted">(email is not set up, so use Send invitation on the Users page later)</span>}
+      </label>
+      <div className="row mt3" style={{ justifyContent: 'flex-end' }}><Submit busy="Importing…">Import</Submit></div>
+      <div role="status" aria-live="polite">
+        {r && <div className={'alert xs mt3 ' + (r.created ? 'ok' : 'red')}><span className="ico">{r.created ? '✓' : '!'}</span>
+          <div><b>{r.created} account{r.created === 1 ? '' : 's'} created.</b>{r.emailed ? ' Invitations are being emailed.' : r.created ? ' No emails were sent.' : ''}
+            {r.skipped.length > 0 && <>
+              <div className="mt2"><b>{r.skipped.length} row{r.skipped.length === 1 ? '' : 's'} skipped:</b></div>
+              <ul style={{ paddingLeft: 20 }}>{r.skipped.slice(0, 50).map(x => <li key={x.row}>Row {x.row}, {x.who}: {x.why}</li>)}</ul>
+              {r.skipped.length > 50 && <div>…and {r.skipped.length - 50} more.</div>}
+            </>}
+            {r.created > 0 && <div className="mt2"><a className="ulink" href="/admin/users">See the users</a></div>}
+          </div></div>}
+      </div>
+    </form>
+  );
+}
+
 export function UserRow({ userId, name, cells, disable, colSpan }: { userId: string; name: string; cells: React.ReactNode; disable: React.ReactNode; colSpan: number }) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null), pid = 'reset-' + userId;
@@ -83,6 +117,22 @@ export function TestEmailForm({ to }: { to: string }) {
       <Err msg={state.error} />
       <div role="status" aria-live="polite">{state.ok && <div className="alert ok xs" style={{ marginBottom: 8 }}><span className="ico">✓</span><div>{state.ok}</div></div>}</div>
       <Submit busy="Sending…" className="btn o">Send a test email to {to}</Submit>
+    </form>
+  );
+}
+
+export function ProfileForm({ name }: { name: string }) {
+  const [state, action] = useActionState<ProfileState, FormData>(updateProfile, {});
+  const ref = useRef<HTMLFormElement>(null);
+  useFocusFirstError(state, ref);
+  return (
+    <form ref={ref} action={action} noValidate>
+      <Field label="Name" name="name" error={state.fieldErrors?.name} required>
+        {p => <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="name" defaultValue={name} maxLength={120} autoComplete="name" aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} />}
+      </Field>
+      <Err msg={state.error} />
+      <div role="status" aria-live="polite">{state.ok && <div className="alert ok xs" style={{ marginBottom: 8 }}><span className="ico">✓</span><div>{state.ok}</div></div>}</div>
+      <Submit busy="Saving…">Save</Submit>
     </form>
   );
 }

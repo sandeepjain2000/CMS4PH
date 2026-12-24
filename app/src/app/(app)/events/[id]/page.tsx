@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { EVENT_STATUS } from '@/db/schema';
 import { currentUser } from '@/lib/session';
-import { canManageEvents, getEventFor, isEditable, membersOf, NEXT_STEP, STAGE_BADGE, stagesOf, stageState, STATUS_BADGE, STATUS_LABEL, statusHistory, statusIndex } from '@/lib/events';
+import { canManageEvents, deletedStagesOf, getEventFor, isEditable, membersOf, NEXT_STEP, STAGE_BADGE, stagesOf, stageState, STATUS_BADGE, STATUS_LABEL, statusHistory, statusIndex } from '@/lib/events';
+import { archiveEvent, restoreEvent, restoreStage } from '@/app/(app)/events/actions';
 import { dateRange, fmt, plural, roleLabel } from '@/lib/format';
 import { AdvanceForm, DeleteStageForm } from '@/components/event-forms';
 
@@ -13,7 +14,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const found = await getEventFor(u, id);
   if (!found) notFound();
   const { event: e, roles } = found, org = canManageEvents(u), editable = org && isEditable(e);
-  const [stages, people, history] = await Promise.all([stagesOf(id), membersOf(id, ['faculty', 'judge', 'sponsor']), org ? statusHistory(id) : Promise.resolve([])]);
+  const [stages, people, history, removed] = await Promise.all([stagesOf(id), membersOf(id, ['faculty', 'judge', 'sponsor']), org ? statusHistory(id) : Promise.resolve([]), editable ? deletedStagesOf(id) : Promise.resolve([])]);
+  const canArchive = org && !e.archivedAt && (['draft', 'evaluation_closed', 'disclosed'] as string[]).includes(e.status);
   const now = new Date(), step = org ? NEXT_STEP[e.status] : undefined, at = statusIndex(e.status);
   const when = (k: number) => history.filter(h => h.to === EVENT_STATUS[k]).at(-1)?.at;
   const accepts = (x: (typeof stages)[number]) => [x.acceptsFiles && 'Files', x.acceptsLinks && 'Links', x.acceptsText && 'Text'].filter(Boolean).join(', ');
@@ -30,6 +32,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </div>
         <div className="row"><span className={'badge ' + STATUS_BADGE[e.status]}>{STATUS_LABEL[e.status]}</span>{editable && <Link className="btn o" href={`/events/${id}/edit`}>Edit details</Link>}</div>
       </div>
+
+      {e.archivedAt && (
+        <div className="alert info xs" role="status" style={{ marginBottom: 12 }}><span className="ico">i</span>
+          <div className="row between wrap" style={{ width: '100%' }}>
+            <span>This event is archived since {fmt(e.archivedAt)}. It is hidden from every list, and participants cannot open it.</span>
+            <form action={restoreEvent}><input type="hidden" name="eventId" value={id} /><button type="submit" className="btn o sm">Restore event</button></form>
+          </div></div>
+      )}
 
       {/* Lifecycle: the five steps in order */}
       <ol className="lc" aria-label="Event lifecycle" style={{ listStyle: 'none', margin: '0 0 16px', padding: 0 }}>
@@ -74,6 +84,19 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             )}
           </section>
 
+          {removed.length > 0 && (
+            <section className="card mt4" aria-labelledby="h-removed">
+              <h2 className="h3" id="h-removed">Deleted stages</h2>
+              <p className="xs muted mt1">Restore a stage to put it back in its old place. The stages after it move down one.</p>
+              <ul className="xs mt2" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{removed.map(x => (
+                <li key={x.id} className="row between wrap" style={{ padding: '6px 0', borderTop: '1px solid var(--line, #e4e4e7)' }}>
+                  <span><b>{x.name}</b> <span className="muted">was stage {x.deletedSeq}, deleted {x.deletedAt ? fmt(x.deletedAt) : ''}</span></span>
+                  <form action={restoreStage}><input type="hidden" name="stageId" value={x.id} /><button type="submit" className="btn o sm">Restore<span className="sr-only"> {x.name}</span></button></form>
+                </li>))}
+              </ul>
+            </section>
+          )}
+
           {e.description && <section className="card mt4" aria-labelledby="h-about"><h2 className="h3" id="h-about">About</h2><p className="xs mt1 post-body">{e.description}</p></section>}
           {e.rules && <section className="card mt4" aria-labelledby="h-rules"><h2 className="h3" id="h-rules">Rules</h2>
             <ul className="xs mt1" style={{ margin: '4px 0 0', paddingLeft: 18 }}>{e.rules.split('\n').map(r => r.trim()).filter(Boolean).map((r, i) => <li key={i}>{r}</li>)}</ul></section>}
@@ -104,6 +127,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             <section className="card" aria-labelledby="h-contact">
               <h2 className="h3" id="h-contact">Contact</h2>
               <div className="xs mt2">{e.contactName}{e.contactEmail && <div><a className="ulink" href={`mailto:${e.contactEmail}`}>{e.contactEmail}</a></div>}{e.contactPhone && <div>{e.contactPhone}</div>}{e.contactHours && <div className="muted">{e.contactHours}</div>}</div>
+            </section>
+          )}
+          {canArchive && (
+            <section className="card" aria-labelledby="h-archive">
+              <h2 className="h3" id="h-archive">Archive</h2>
+              <p className="xs muted mt1">Put a finished event away. It disappears from every list and nobody but you can open it. You can restore it at any time.</p>
+              <form action={archiveEvent} className="mt2"><input type="hidden" name="eventId" value={id} /><button type="submit" className="btn o sm">Archive this event</button></form>
             </section>
           )}
           {org && history.length > 0 && (

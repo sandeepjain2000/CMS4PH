@@ -7,7 +7,7 @@ import { currentUser } from '@/lib/session';
 import { can } from '@/lib/permissions';
 import { fmt, ROLE_TITLE } from '@/lib/format';
 import { UserRow } from '@/components/admin-forms';
-import { setAccountStatus } from '../actions';
+import { resendInvite, setAccountStatus } from '../actions';
 import { setAffiliation } from '@/app/(app)/events/compete-actions';
 
 export const metadata = { title: 'Users and passwords' };
@@ -27,14 +27,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   const all = await db().select({
     id: s.users.id, name: s.users.name, email: s.users.email, role: s.users.role, username: s.users.username, college: s.users.college, org: s.users.org,
-    status: s.users.status, lastSignInAt: s.users.lastSignInAt, affiliationVerifiedAt: s.users.affiliationVerifiedAt, participantCode: s.users.participantCode, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`,
+    status: s.users.status, lastSignInAt: s.users.lastSignInAt, affiliationVerifiedAt: s.users.affiliationVerifiedAt, participantCode: s.users.participantCode, passwordChangedAt: s.users.passwordChangedAt, hasPassword: sql<boolean>`${s.users.passwordHash} is not null`, lockedUntil: s.users.lockedUntil,
   }).from(s.users).orderBy(asc(s.users.role), asc(s.users.name));
   const rows = tab[2].length ? all.filter(u => tab[2].includes(u.role)) : all;
 
   return (
     <>
       <div className="ph"><div><h1>Users and passwords</h1>
-        <p>Every account in the system. Reset a password when someone forgets theirs, or disable an account to stop it signing in. Both sign the person out on every device.</p></div></div>
+        <p>Every account in the system. Reset a password when someone forgets theirs, or disable an account to stop it signing in. Both sign the person out on every device.</p></div>
+        <div className="acts"><Link className="btn p" href="/admin/users/import">Import from CSV</Link></div></div>
       <nav className="tabs" aria-label="Filter by role">
         {TABS.map(([k, l, roles]) => {
           const n = roles.length ? all.filter(u => roles.includes(u.role)).length : all.length;
@@ -55,18 +56,20 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </form>
               )}</td>
             <td><code>{u.username ?? '-'}</code></td>
-            <td>{u.status === 'disabled' ? <span className="badge s-fail">Disabled</span> : <span className="badge s-ok">Active</span>}
-              {!u.hasPassword && <div className="sub">No password</div>}</td>
+            <td>{u.status === 'disabled' ? <span className="badge s-fail">Disabled</span> : u.status === 'invited' ? <span className="badge s-warn">Invited</span> : <span className="badge s-ok">Active</span>}
+              {u.lockedUntil && u.lockedUntil > new Date() && <div className="sub">Locked until {fmt(u.lockedUntil)}</div>}
+              {!u.hasPassword && u.status !== 'invited' && <div className="sub">No password</div>}</td>
             <td className="xs">{u.lastSignInAt ? fmt(u.lastSignInAt) : 'Never'}{u.passwordChangedAt && <div className="sub">Password set {fmt(u.passwordChangedAt)}</div>}</td>
           </>;
           if (u.id === me.id) return <tr key={u.id}>{cells}<td className="right"><div className="acts"><Link className="btn o sm" href="/account/password">Change your password</Link></div></td></tr>;
-          const disable = (
+          const disable = (<>
+            {u.status === 'invited' && <form action={resendInvite} className="inline"><input type="hidden" name="userId" value={u.id} /><button type="submit" className="btn o sm">Send invitation<span className="sr-only"> to {u.name}</span></button></form>}
             <form action={setAccountStatus} className="inline">
               <input type="hidden" name="userId" value={u.id} />
               <input type="hidden" name="status" value={u.status === 'disabled' ? 'active' : 'disabled'} />
               {/* Fixed width so Enable and Disable line up across rows */}
               <button type="submit" className={'btn sm ' + (u.status === 'disabled' ? 'o' : 'dg')} style={{ minWidth: 72, justifyContent: 'center' }}>{u.status === 'disabled' ? 'Enable' : 'Disable'}<span className="sr-only"> {u.name}</span></button>
-            </form>
+            </form></>
           );
           return <UserRow key={u.id} userId={u.id} name={u.name} cells={cells} disable={disable} colSpan={6} />;
         })}

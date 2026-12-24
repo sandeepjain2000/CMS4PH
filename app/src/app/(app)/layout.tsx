@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { currentUser } from '@/lib/session';
+import { currentUser, hadSessionCookie } from '@/lib/session';
 import { pendingCount } from '@/lib/forum';
 import { can } from '@/lib/permissions';
 import { initials, ROLE_TITLE } from '@/lib/format';
@@ -13,7 +13,7 @@ import { unreadCount } from '@/lib/compete';
 // Signed-in shell: sidebar and header, as in the wireframe. Menu items follow the user's permissions.
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const u = await currentUser();
-  if (!u) redirect('/login');
+  if (!u) redirect((await hadSessionCookie()) ? '/login?notice=expired' : '/login');
   const waiting = can(u, 'forum.moderate') ? await pendingCount() : 0;
   const unread = await unreadCount(u.id);
   const roleName = u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role];
@@ -47,7 +47,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </>}
           </nav>
           <div className="foot">
+            <NavLink href="/account/profile">My profile</NavLink>
             <NavLink href="/account/password">Change password</NavLink>
+            <NavLink href="/privacy">Privacy policy</NavLink>
             <form action={signOut}><button type="submit" className="it"><span className="nl">Sign out</span></button></form>
           </div>
         </aside>

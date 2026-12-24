@@ -222,7 +222,7 @@ export function DeleteStageForm({ stageId, name }: { stageId: string; name: stri
       <summary className="btn g sm">Delete…<span className="sr-only"> {name}</span></summary>
       <form action={action} className="mt2">
         <input type="hidden" name="stageId" value={stageId} />
-        <p className="xs" style={{ marginBottom: 8 }}>Delete “{name}”? Later stages move up one place.</p>
+        <p className="xs" style={{ marginBottom: 8 }}>Delete “{name}”? Later stages move up one place. You can undo this on the event page.</p>
         <Err msg={state.error} />
         <Submit busy="Deleting…" className="btn dg sm">Delete stage</Submit>
       </form>

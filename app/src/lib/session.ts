@@ -24,6 +24,11 @@ export async function startSession(userId: string, version: number) {
   });
 }
 
+// True when the browser still holds a session cookie (so a missing user means it expired or was ended elsewhere)
+export async function hadSessionCookie() {
+  return !!(await cookies()).get(COOKIE)?.value;
+}
+
 export async function endSession() {
   (await cookies()).delete(COOKIE);
 }

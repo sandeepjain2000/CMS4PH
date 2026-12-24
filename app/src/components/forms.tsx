@@ -1,7 +1,9 @@
 'use client';
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
-import { signIn, type LoginState } from '@/app/auth-actions';
+import Link from 'next/link';
+import { requestReset, setPasswordFromLink, signIn, type ForgotState, type LoginState, type ResetState } from '@/app/auth-actions';
+import type { Captcha } from '@/lib/captcha';
 import { createQuestion, createReply, rejectPost, type FormState } from '@/app/(app)/forum/actions';
 
 export function Submit({ children, busy, className = 'btn p' }: { children: React.ReactNode; busy: string; className?: string }) {
@@ -28,11 +30,24 @@ export function useFocusFirstError(state: unknown, ref: React.RefObject<HTMLForm
   useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]'); el?.focus(); }, [state, ref]);
 }
 
-export function LoginForm() {
+// The small sum on the sign-in and forgot-password forms. A new sum comes with every answer from the server.
+function CaptchaField({ captcha, error }: { captcha: Captcha; error?: string }) {
+  return (
+    <Field label={`Security check: what is ${captcha.question}?`} name="captchaAnswer" error={error} required>
+      {p => <>
+        <input type="hidden" name="captchaToken" value={captcha.token} />
+        <input key={captcha.token} className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="captchaAnswer" inputMode="numeric" autoComplete="off" maxLength={3} style={{ maxWidth: 120 }} aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} />
+      </>}
+    </Field>
+  );
+}
+
+export function LoginForm({ captcha }: { captcha: Captcha }) {
   const [state, action] = useActionState<LoginState, FormData>(signIn, {});
   const ref = useRef<HTMLFormElement>(null);
   useFocusFirstError(state, ref);
   const fe = state.fieldErrors ?? {};
+  const sum = state.captcha ?? captcha;
   return (
     <form ref={ref} action={action} className="mt4" noValidate>
       <Field label="Username" name="username" error={fe.username} required>
@@ -41,8 +56,47 @@ export function LoginForm() {
       <Field label="Password" name="password" error={fe.password} required>
         {p => <input className={'in' + (fe.password ? ' err' : '')} id={p.id} name="password" type="password" autoComplete="current-password" aria-invalid={fe.password ? true : undefined} aria-required="true" aria-describedby={fe.password ? p.id + '-e' : undefined} />}
       </Field>
+      <CaptchaField captcha={sum} error={fe.captchaAnswer} />
       {state.error && <div id="login-err" className="alert red xs" role="alert" style={{ marginBottom: 12 }}><span className="ico">!</span><div>{state.error}</div></div>}
       <Submit busy="Signing in…" className="btn p wide">Sign in</Submit>
+      <p className="xs mt3"><Link href="/forgot-password" className="ulink">Forgot password?</Link></p>
+    </form>
+  );
+}
+
+export function ForgotForm({ captcha }: { captcha: Captcha }) {
+  const [state, action] = useActionState<ForgotState, FormData>(requestReset, {});
+  const ref = useRef<HTMLFormElement>(null);
+  useFocusFirstError(state, ref);
+  const fe = state.fieldErrors ?? {};
+  if (state.ok) return <div className="alert ok xs mt4" role="status"><span className="ico">✓</span><div>{state.ok}</div></div>;
+  return (
+    <form ref={ref} action={action} className="mt4" noValidate>
+      <Field label="Username or email" name="who" error={fe.who} required>
+        {p => <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="who" defaultValue={state.who} autoComplete="username" autoCapitalize="none" spellCheck={false} aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} autoFocus />}
+      </Field>
+      <CaptchaField captcha={state.captcha ?? captcha} error={fe.captchaAnswer} />
+      <Submit busy="Sending…" className="btn p wide">Email me a link</Submit>
+    </form>
+  );
+}
+
+export function ResetForm({ token, invite }: { token: string; invite: boolean }) {
+  const [state, action] = useActionState<ResetState, FormData>(setPasswordFromLink, {});
+  const ref = useRef<HTMLFormElement>(null);
+  useFocusFirstError(state, ref);
+  const fe = state.fieldErrors ?? {};
+  return (
+    <form ref={ref} action={action} className="mt4" noValidate>
+      <input type="hidden" name="token" value={token} />
+      <Field label="New password" name="password" error={fe.password} required help="At least 8 characters, with a letter and a number.">
+        {p => <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="password" type="password" autoComplete="new-password" aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} autoFocus />}
+      </Field>
+      <Field label="Type it again" name="again" error={fe.again} required>
+        {p => <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name="again" type="password" autoComplete="new-password" aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} />}
+      </Field>
+      {state.error && <div className="alert red xs" role="alert" style={{ marginBottom: 12 }}><span className="ico">!</span><div>{state.error}</div></div>}
+      <Submit busy="Saving…" className="btn p wide">{invite ? 'Save password and continue' : 'Save new password'}</Submit>
     </form>
   );
 }

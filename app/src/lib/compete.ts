@@ -1,5 +1,5 @@
 /* Teams, submissions, Q&A, judging, sessions, messages, venues, prizes, surveys. */
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { Event, Stage, Team, User } from '@/db/schema';
 import { canManageEvents, getEventFor, isEditable, stageState } from '@/lib/events';
@@ -110,7 +110,13 @@ export const windowOf = async (stageId: string) => {
 
 export async function venuesOf(eventId: string) {
   return db().select({ id: s.venues.id, label: s.venues.label, address: s.venues.address, maps: s.venues.maps, at: s.venues.at, by: s.users.name })
-    .from(s.venues).leftJoin(s.users, eq(s.users.id, s.venues.byId)).where(eq(s.venues.eventId, eventId)).orderBy(asc(s.venues.at));
+    .from(s.venues).leftJoin(s.users, eq(s.users.id, s.venues.byId)).where(and(eq(s.venues.eventId, eventId), isNull(s.venues.deletedAt))).orderBy(asc(s.venues.at));
+}
+
+// Venues that were removed and can still be restored, newest first
+export async function deletedVenuesOf(eventId: string) {
+  return db().select({ id: s.venues.id, label: s.venues.label, address: s.venues.address, deletedAt: s.venues.deletedAt })
+    .from(s.venues).where(and(eq(s.venues.eventId, eventId), isNotNull(s.venues.deletedAt))).orderBy(desc(s.venues.deletedAt));
 }
 
 export const announcementsOf = (eventId: string) =>

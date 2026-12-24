@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { and, asc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { currentUser } from '@/lib/session';
 import { STATUS_BADGE, STATUS_LABEL } from '@/lib/events';
@@ -23,7 +23,7 @@ export default async function SponsorHome() {
     teams: sql<number>`(select count(*)::int from cms.teams t where t.event_id = cms.events.id)`,
     colleges: sql<number>`(select count(distinct us.college)::int from cms.team_members tm join cms.teams t on t.id = tm.team_id join cms.users us on us.id = tm.user_id where t.event_id = cms.events.id)`,
   }).from(s.events).innerJoin(s.eventMembers, eq(s.eventMembers.eventId, s.events.id))
-    .where(and(eq(s.eventMembers.userId, u.id), eq(s.eventMembers.role, 'sponsor'), ne(s.events.status, 'draft'))).orderBy(asc(s.events.startsOn));
+    .where(and(eq(s.eventMembers.userId, u.id), eq(s.eventMembers.role, 'sponsor'), ne(s.events.status, 'draft'), isNull(s.events.archivedAt))).orderBy(asc(s.events.startsOn));
 
   const disclosed = events.filter(e => e.status === 'disclosed').map(e => e.id);
   const winners = disclosed.length ? await db().select({ eventId: s.teams.eventId, team: s.teams.name, award: s.teams.award }).from(s.teams)

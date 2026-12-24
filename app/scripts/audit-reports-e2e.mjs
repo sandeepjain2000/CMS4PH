@@ -21,6 +21,7 @@ async function signIn(browser, username, password, expectRefusal = false) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   await page.goto(BASE + '/login');
   await page.getByLabel('Username').fill(username); await page.getByLabel('Password').fill(password ?? username + '123');
+  await page.getByLabel(/Security check/).fill(String((m => +m[1] + +m[2])(/what is (\d+) \+ (\d+)\?/.exec(await page.getByText(/Security check/).first().innerText()))));
   await page.getByRole('button', { name: 'Sign in' }).click();
   if (expectRefusal) await page.getByText('The username or password is not correct.').waitFor({ timeout: 20000 }).catch(() => null);
   else await page.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 30000 }).catch(() => null);

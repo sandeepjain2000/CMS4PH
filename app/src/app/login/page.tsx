@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/forms';
+import { newCaptcha } from '@/lib/captcha';
 import { currentUser } from '@/lib/session';
 import { getSetting } from '@/lib/settings';
 import { DEMO_ACCOUNTS } from '@/lib/demo-accounts';
@@ -7,9 +9,10 @@ import { ROLE_TITLE } from '@/lib/format';
 
 export const metadata = { title: 'Sign in' };
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   if (await currentUser()) redirect('/');
   const showDemo = (await getSetting('show_demo_credentials')) === 'true';
+  const { notice } = await searchParams;
   return (
     <main className="signin">
       <div className="signin-card">
@@ -19,7 +22,10 @@ export default async function LoginPage() {
             <div><div className="b">Competition Management System</div><div className="xs muted">QA environment</div></div>
           </div>
           <h1 className="mt6" style={{ fontSize: 20 }}>Sign in</h1>
-          <LoginForm />
+          {notice === 'password-set' && <div className="alert ok xs mt3" role="status"><span className="ico">✓</span><div>Your password is saved. Sign in with it now.</div></div>}
+          {notice === 'expired' && <div className="alert xs mt3" role="status"><span className="ico">i</span><div>Your session ended. Sign in again to continue.</div></div>}
+          <LoginForm captcha={newCaptcha()} />
+          <p className="xs muted mt4"><Link href="/privacy" className="ulink">Privacy policy</Link></p>
         </div>
       </div>
 

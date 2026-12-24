@@ -1,5 +1,5 @@
 /* Events and stages: lifecycle, stage timing, access and queries. */
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { EVENT_STATUS, type Event, type EventStatus, type Role, type Stage, type User } from '@/db/schema';
 import { can } from '@/lib/permissions';
@@ -60,21 +60,23 @@ export async function getEventFor(u: User, id: string): Promise<{ event: Event; 
   const [event] = await db().select().from(s.events).where(eq(s.events.id, id)).limit(1);
   if (!event) return null;
   if (canManageEvents(u)) return { event, roles: [] };
-  if (event.status === 'draft') return null;
+  if (event.status === 'draft' || event.archivedAt) return null;
   const roles = await rolesIn(u, id);
   return roles.length ? { event, roles } : null;
 }
 
-export const stagesOf = (eventId: string) => db().select().from(s.stages).where(eq(s.stages.eventId, eventId)).orderBy(asc(s.stages.seq));
+export const stagesOf = (eventId: string) => db().select().from(s.stages).where(and(eq(s.stages.eventId, eventId), isNull(s.stages.deletedAt))).orderBy(asc(s.stages.seq));
+// Stages that were deleted and can still be restored, newest first
+export const deletedStagesOf = (eventId: string) => db().select().from(s.stages).where(and(eq(s.stages.eventId, eventId), isNotNull(s.stages.deletedAt))).orderBy(desc(s.stages.deletedAt));
 
 /* Correlated subqueries name the outer table in full (cms.events.id). Drizzle writes ${s.events.id}
    as a bare "id", which inside the subquery would mean the inner table's own id. */
-const stageCount = sql<number>`(select count(*)::int from cms.stages st where st.event_id = cms.events.id)`;
+const stageCount = sql<number>`(select count(*)::int from cms.stages st where st.event_id = cms.events.id and st.deleted_at is null)`;
 const memberCount = (role: Role) => sql<number>`(select count(*)::int from cms.event_members m where m.event_id = cms.events.id and m.role = ${role})`;
 
 export async function listAllEvents() {
   return db().select({
-    id: s.events.id, name: s.events.name, status: s.events.status, mode: s.events.mode, startsOn: s.events.startsOn, endsOn: s.events.endsOn, sponsor: s.events.sponsor,
+    id: s.events.id, name: s.events.name, status: s.events.status, mode: s.events.mode, startsOn: s.events.startsOn, endsOn: s.events.endsOn, sponsor: s.events.sponsor, archivedAt: s.events.archivedAt,
     stages: stageCount, participants: memberCount('participant'), judges: memberCount('judge'), judgesNeeded: s.events.judgesNeeded,
   }).from(s.events).orderBy(asc(sql`array_position(array['live','draft','participation_closed','evaluation_closed','disclosed'], ${s.events.status})`), asc(s.events.name));
 }
@@ -84,7 +86,7 @@ export async function listMyEvents(u: User) {
   const rows = await db().select({
     id: s.events.id, name: s.events.name, status: s.events.status, mode: s.events.mode, startsOn: s.events.startsOn, endsOn: s.events.endsOn, role: s.eventMembers.role, stages: stageCount,
   }).from(s.events).innerJoin(s.eventMembers, eq(s.eventMembers.eventId, s.events.id))
-    .where(and(eq(s.eventMembers.userId, u.id), ne(s.events.status, 'draft')))
+    .where(and(eq(s.eventMembers.userId, u.id), ne(s.events.status, 'draft'), isNull(s.events.archivedAt)))
     .orderBy(asc(sql`array_position(array['live','participation_closed','evaluation_closed','disclosed'], ${s.events.status})`), asc(s.events.name));
   const by = new Map<string, (typeof rows)[number] & { roles: Role[] }>();
   for (const r of rows) { const x = by.get(r.id); if (x) x.roles.push(r.role); else by.set(r.id, { ...r, roles: [r.role] }); }
@@ -93,7 +95,7 @@ export async function listMyEvents(u: User) {
 
 export const hasAnyEvent = async (u: User) =>
   canManageEvents(u) || (await db().select({ n: sql<number>`1` }).from(s.eventMembers).innerJoin(s.events, eq(s.events.id, s.eventMembers.eventId))
-    .where(and(eq(s.eventMembers.userId, u.id), ne(s.events.status, 'draft'))).limit(1)).length > 0;
+    .where(and(eq(s.eventMembers.userId, u.id), ne(s.events.status, 'draft'), isNull(s.events.archivedAt))).limit(1)).length > 0;
 
 export const facultyAccounts = () => db().select({ id: s.users.id, name: s.users.name, college: s.users.college }).from(s.users)
   .where(and(eq(s.users.role, 'faculty'), ne(s.users.status, 'disabled'))).orderBy(asc(s.users.name));

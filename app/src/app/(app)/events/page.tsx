@@ -36,11 +36,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     );
   }
 
-  const all = await listAllEvents(), { status } = await searchParams;
+  const everything = await listAllEvents(), { status } = await searchParams;
+  const archived = everything.filter(e => e.archivedAt), all = everything.filter(e => !e.archivedAt);
+  const showArchived = status === 'archived';
   const filter = (EVENT_STATUS as readonly string[]).includes(status ?? '') ? status as EventStatus : null;
-  const rows = filter ? all.filter(e => e.status === filter) : all;
+  const rows = showArchived ? archived : filter ? all.filter(e => e.status === filter) : all;
   const tab = (k: EventStatus | null, label: string, n: number) => (
-    <Link key={k ?? 'all'} href={k ? `/events?status=${k}` : '/events'} className={'tab' + (filter === k ? ' on' : '')} aria-current={filter === k ? 'page' : undefined} style={{ textDecoration: 'none' }}>{label} {n}</Link>
+    <Link key={k ?? 'all'} href={k ? `/events?status=${k}` : '/events'} className={'tab' + (!showArchived && filter === k ? ' on' : '')} aria-current={!showArchived && filter === k ? 'page' : undefined} style={{ textDecoration: 'none' }}>{label} {n}</Link>
   );
   return (
     <>
@@ -51,6 +53,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <nav className="tabs" aria-label="Filter by status">
         {tab(null, 'All', all.length)}
         {EVENT_STATUS.map(k => tab(k, STATUS_LABEL[k], all.filter(e => e.status === k).length))}
+        <Link href="/events?status=archived" className={'tab' + (showArchived ? ' on' : '')} aria-current={showArchived ? 'page' : undefined} style={{ textDecoration: 'none' }}>Archived {archived.length}</Link>
       </nav>
       {rows.length ? (
         <div className="tbl"><table className="t">
@@ -67,7 +70,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           </tbody>
         </table></div>
       ) : (
-        <div className="tbl"><Empty title={filter ? `No events are ${STATUS_LABEL[filter].toLowerCase()}` : 'No events yet'} desc="Create an event to get started.">
+        <div className="tbl"><Empty title={showArchived ? 'No archived events' : filter ? `No events are ${STATUS_LABEL[filter].toLowerCase()}` : 'No events yet'} desc="Create an event to get started.">
           <Link className="btn p sm" href="/events/new">Create event</Link>
         </Empty></div>
       )}

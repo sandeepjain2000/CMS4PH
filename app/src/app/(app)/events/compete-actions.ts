@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
@@ -435,9 +435,22 @@ export async function deleteVenue(f: FormData): Promise<void> {
   const eventId = str(f, 'eventId', 80), venueId = str(f, 'venueId', 80);
   const { u, org, roles } = await ctx(eventId);
   if (!org && !roles.includes('faculty')) return;
-  const [v] = await db().select({ label: s.venues.label }).from(s.venues).where(eq(s.venues.id, venueId)).limit(1);
-  await db().delete(s.venues).where(eq(s.venues.id, venueId));
-  await audit(u.id, 'Removed venue', v?.label ?? venueId, '', eventId);
+  const [v] = await db().select({ label: s.venues.label }).from(s.venues).where(and(eq(s.venues.id, venueId), eq(s.venues.eventId, eventId), isNull(s.venues.deletedAt))).limit(1);
+  if (!v) return;
+  // Only marked as removed, so Restore can bring it back
+  await db().update(s.venues).set({ deletedAt: new Date(), deletedBy: u.id }).where(eq(s.venues.id, venueId));
+  await audit(u.id, 'Removed venue', v.label, '', eventId);
+  refresh(eventId, '/venues');
+}
+
+export async function restoreVenue(f: FormData): Promise<void> {
+  const eventId = str(f, 'eventId', 80), venueId = str(f, 'venueId', 80);
+  const { u, org, roles } = await ctx(eventId);
+  if (!org && !roles.includes('faculty')) return;
+  const [v] = await db().select({ label: s.venues.label }).from(s.venues).where(and(eq(s.venues.id, venueId), eq(s.venues.eventId, eventId), isNotNull(s.venues.deletedAt))).limit(1);
+  if (!v) return;
+  await db().update(s.venues).set({ deletedAt: null, deletedBy: null }).where(eq(s.venues.id, venueId));
+  await audit(u.id, 'Restored venue', v.label, '', eventId);
   refresh(eventId, '/venues');
 }
 

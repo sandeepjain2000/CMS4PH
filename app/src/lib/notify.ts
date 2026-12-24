@@ -336,3 +336,25 @@ export async function sendTestEmail(userId: string): Promise<MailResult> {
   await record(r, subject, [u]);
   return r;
 }
+
+/* ---------- Invitation and forgotten password ----------
+   Sent to the person directly, so the account does not have to be active yet (an invited account is not). */
+export async function notifyInvite(userId: string, token: string) {
+  const [u] = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, role: s.users.role }).from(s.users).where(eq(s.users.id, userId)).limit(1);
+  if (!u) return;
+  await send([u], 'Your Competition Management System account', {
+    title: `Welcome, ${u.name}`, intro: 'An account was created for you. Choose a password to start. The link works for 7 days and only once.',
+    rows: [['Sign in with', u.email]], link: { label: 'Choose your password', path: `/reset-password?token=${token}` },
+    footer: 'If you were not expecting this email, you can ignore it. Nothing happens until the link is used.',
+  });
+}
+
+export async function notifyPasswordReset(userId: string, token: string) {
+  const [u] = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email }).from(s.users).where(and(eq(s.users.id, userId), eq(s.users.status, 'active'))).limit(1);
+  if (!u) return;
+  await send([u], 'Reset your password', {
+    title: 'Reset your password', intro: 'Someone asked to reset the password of this account. If it was you, use the button. The link works for 1 hour and only once.',
+    link: { label: 'Choose a new password', path: `/reset-password?token=${token}` },
+    footer: 'If you did not ask for this, ignore this email. Your password stays as it is.',
+  });
+}

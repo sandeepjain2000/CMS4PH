@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
-import { and, asc, eq, gt, inArray, ne, notInArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { SESSION_KINDS, type Event, type EventStatus, type SessionKind } from '@/db/schema';
 import { currentUser } from '@/lib/session';
@@ -116,7 +116,7 @@ export async function saveStage(_: EventFormState, f: FormData): Promise<EventFo
   const e = await loadEvent(eventId);
   if (!e) return { error: 'This event no longer exists.' };
   if (!isEditable(e)) return { error: `The event is ${STATUS_LABEL[e.status].toLowerCase()}, so its stages can no longer change.` };
-  const all = await db().select().from(s.stages).where(eq(s.stages.eventId, eventId)).orderBy(asc(s.stages.seq));
+  const all = await db().select().from(s.stages).where(and(eq(s.stages.eventId, eventId), isNull(s.stages.deletedAt))).orderBy(asc(s.stages.seq));
   const current = stageId ? all.find(x => x.id === stageId) : undefined;
   if (stageId && !current) return { error: 'This stage no longer exists.' };
 
@@ -153,22 +153,68 @@ export async function saveStage(_: EventFormState, f: FormData): Promise<EventFo
 }
 
 // Delete a stage that has not opened yet (or any stage while the event is a draft). Later stages move up one place.
+// The stage is only marked deleted, so "Restore" on the event page can bring it back in its old place.
 export async function deleteStage(_: EventFormState, f: FormData): Promise<EventFormState> {
   const u = await organiser();
-  const [st] = await db().select().from(s.stages).where(eq(s.stages.id, str(f, 'stageId', 100))).limit(1);
+  const [st] = await db().select().from(s.stages).where(and(eq(s.stages.id, str(f, 'stageId', 100)), isNull(s.stages.deletedAt))).limit(1);
   if (!st) return { error: 'This stage was already deleted.' };
   const e = (await loadEvent(st.eventId))!;
   if (e.status !== 'draft' && stageState(st) !== 'upcoming') return { error: 'This stage has already opened, so it can no longer be deleted.' };
   if (!isEditable(e)) return { error: 'The event is closed, so its stages can no longer change.' };
-  const later = await db().select({ id: s.stages.id, seq: s.stages.seq }).from(s.stages).where(and(eq(s.stages.eventId, e.id), gt(s.stages.seq, st.seq))).orderBy(asc(s.stages.seq));
+  const later = await db().select({ id: s.stages.id, seq: s.stages.seq }).from(s.stages).where(and(eq(s.stages.eventId, e.id), isNull(s.stages.deletedAt), gt(s.stages.seq, st.seq))).orderBy(asc(s.stages.seq));
   // Renumber from the lowest up, so each stage moves into the place just freed
   await db().batch([
-    db().delete(s.stages).where(eq(s.stages.id, st.id)),
+    db().update(s.stages).set({ deletedAt: new Date(), deletedSeq: st.seq, deletedBy: u.id }).where(eq(s.stages.id, st.id)),
     ...later.map(x => db().update(s.stages).set({ seq: x.seq - 1 }).where(eq(s.stages.id, x.id))),
     audit(u.id, 'Deleted stage', `${st.seq} · ${st.name}`, later.length ? `${later.length} later stage(s) moved up` : '', e.id),
   ]);
   done(e.id);
   return {};
+}
+
+// Undo a stage deletion: the stage returns to its old place and the stages after it move down one
+export async function restoreStage(f: FormData): Promise<void> {
+  const u = await organiser();
+  const [st] = await db().select().from(s.stages).where(and(eq(s.stages.id, str(f, 'stageId', 100)), isNotNull(s.stages.deletedAt))).limit(1);
+  if (!st) return;
+  const e = await loadEvent(st.eventId);
+  if (!e || !isEditable(e)) return;
+  const active = await db().select({ id: s.stages.id, seq: s.stages.seq }).from(s.stages).where(and(eq(s.stages.eventId, e.id), isNull(s.stages.deletedAt))).orderBy(desc(s.stages.seq));
+  const at = Math.min(st.deletedSeq ?? active.length + 1, (active[0]?.seq ?? 0) + 1);
+  // Highest first, so no two stages share a number while they move
+  await db().batch([
+    audit(u.id, 'Restored stage', `${at} · ${st.name}`, '', e.id),
+    ...active.filter(x => x.seq >= at).map(x => db().update(s.stages).set({ seq: x.seq + 1 }).where(eq(s.stages.id, x.id))),
+    db().update(s.stages).set({ seq: at, deletedAt: null, deletedSeq: null, deletedBy: null }).where(eq(s.stages.id, st.id)),
+  ]);
+  revalidatePath(`/events/${e.id}`);
+}
+
+/* ================= Archive ================= */
+// An event that is finished (or was never used) can be put away. It leaves every list until it is restored.
+const ARCHIVABLE: EventStatus[] = ['draft', 'evaluation_closed', 'disclosed'];
+export async function archiveEvent(f: FormData): Promise<void> {
+  const u = await organiser();
+  const e = await loadEvent(str(f, 'eventId', 100));
+  if (!e || e.archivedAt || !ARCHIVABLE.includes(e.status)) return;
+  await db().batch([
+    db().update(s.events).set({ archivedAt: new Date(), archivedBy: u.id }).where(eq(s.events.id, e.id)),
+    audit(u.id, 'Archived event', e.name, STATUS_LABEL[e.status], e.id),
+  ]);
+  revalidatePath('/events', 'layout'); revalidatePath('/');
+  redirect('/events?status=archived');
+}
+
+export async function restoreEvent(f: FormData): Promise<void> {
+  const u = await organiser();
+  const e = await loadEvent(str(f, 'eventId', 100));
+  if (!e || !e.archivedAt) return;
+  await db().batch([
+    db().update(s.events).set({ archivedAt: null, archivedBy: null }).where(eq(s.events.id, e.id)),
+    audit(u.id, 'Restored event', e.name, 'Taken out of the archive', e.id),
+  ]);
+  revalidatePath('/events', 'layout'); revalidatePath('/');
+  redirect(`/events/${e.id}`);
 }
 
 /* ================= Lifecycle ================= */
@@ -198,7 +244,7 @@ async function publishProblems(e: Event, to: EventStatus): Promise<string[]> {
   if (to !== 'live') return [];
   const out: string[] = [];
   if (!e.startsOn || !e.endsOn) out.push('Set the start and end dates first.');
-  const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(s.stages).where(eq(s.stages.eventId, e.id));
+  const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(s.stages).where(and(eq(s.stages.eventId, e.id), isNull(s.stages.deletedAt)));
   if (!n) out.push('Add at least one stage before publishing.');
   return out;
 }

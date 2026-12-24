@@ -1,5 +1,6 @@
 'use server';
 import { randomUUID } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { notifyPasswordChanged } from '@/lib/notify';
@@ -31,4 +32,22 @@ export async function changePassword(_: PasswordState, f: FormData): Promise<Pas
   await startSession(u.id, u.sessionVersion + 1);
   after(() => notifyPasswordChanged(u.id, null));
   return { ok: 'Password changed. You are still signed in here and signed out on other devices.' };
+}
+
+export type ProfileState = { error?: string; fieldErrors?: Record<string, string>; ok?: string };
+
+// Anyone can correct their own display name. Email, role and college are changed by the organiser.
+export async function updateProfile(_: ProfileState, f: FormData): Promise<ProfileState> {
+  const u = await currentUser();
+  if (!u) redirect('/login');
+  const name = String(f.get('name') ?? '').replace(/\s+/g, ' ').trim();
+  if (name.length < 2) return { fieldErrors: { name: 'Enter your name, at least 2 characters.' } };
+  if (name.length > 120) return { fieldErrors: { name: 'Use 120 characters or fewer.' } };
+  if (name === u.name) return { ok: 'Nothing changed.' };
+  await db().batch([
+    db().update(s.users).set({ name }).where(eq(s.users.id, u.id)),
+    db().insert(s.auditLog).values({ id: `a-${randomUUID()}`, actorId: u.id, action: 'Changed own name', object: name, note: `Was ${u.name}` }),
+  ]);
+  revalidatePath('/', 'layout');
+  return { ok: 'Your name is saved. Certificates uploaded before this change keep the old file name.' };
 }

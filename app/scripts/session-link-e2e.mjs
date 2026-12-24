@@ -34,6 +34,7 @@ async function signIn(browser, username) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
   await page.goto(BASE + '/login');
   await page.getByLabel('Username').fill(username); await page.getByLabel('Password').fill(username + '123');
+  await page.getByLabel(/Security check/).fill(String((m => +m[1] + +m[2])(/what is (\d+) \+ (\d+)\?/.exec(await page.getByText(/Security check/).first().innerText()))));
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(u => !u.pathname.startsWith('/login'));
   return { ctx, page };
