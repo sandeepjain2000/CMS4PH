@@ -9,6 +9,7 @@ import { fmt, ROLE_TITLE } from '@/lib/format';
 import { UserRow } from '@/components/admin-forms';
 import { resendInvite, setAccountStatus } from '../actions';
 import { setAffiliation } from '@/app/(app)/events/compete-actions';
+import { startProxy } from '@/app/proxy-actions';
 
 export const metadata = { title: 'Users and passwords' };
 
@@ -63,6 +64,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           </>;
           if (u.id === me.id) return <tr key={u.id}>{cells}<td className="right"><div className="acts"><Link className="btn o sm" href="/account/password">Change your password</Link></div></td></tr>;
           const disable = (<>
+            {u.role === 'faculty' && u.status === 'active' && can(me, 'users.proxy') && <form action={startProxy} className="inline"><input type="hidden" name="userId" value={u.id} /><button type="submit" className="btn o sm" title="Open the faculty member's account on their behalf">Sign in as<span className="sr-only"> {u.name}</span></button></form>}
             {u.status === 'invited' && <form action={resendInvite} className="inline"><input type="hidden" name="userId" value={u.id} /><button type="submit" className="btn o sm">Send invitation<span className="sr-only"> to {u.name}</span></button></form>}
             <form action={setAccountStatus} className="inline">
               <input type="hidden" name="userId" value={u.id} />

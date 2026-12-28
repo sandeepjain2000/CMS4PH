@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { currentUser, hadSessionCookie } from '@/lib/session';
+import { currentUser, getProxy, hadSessionCookie } from '@/lib/session';
+import { endProxy } from '@/app/proxy-actions';
 import { pendingCount } from '@/lib/forum';
 import { can } from '@/lib/permissions';
 import { initials, ROLE_TITLE } from '@/lib/format';
@@ -19,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const roleName = u.role === 'admin' ? 'Super admin' : ROLE_TITLE[u.role];
   const system = can(u, 'users.manage') || can(u, 'system.settings') || can(u, 'audit.view');
   const showEvents = await hasAnyEvent(u);
+  const proxy = await getProxy();
   return (
     <>
       <a className="skip" href="#view">Skip to content</a>
@@ -55,6 +57,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
         <div className="mn">
+          {proxy && (
+            <div className="proxy-banner" role="status">
+              <span>You are signed in as <b>{u.name}</b> ({roleName}{u.college ? `, ${u.college}` : ''}) on behalf of {proxy.organiser.name}. Everything you do is recorded with your name.</span>
+              <form action={endProxy}><button type="submit" className="btn sm">Return to my account</button></form>
+            </div>
+          )}
           <header className="hd">
             <MobileNav />
             <Link href="/" className="b hd-title">Competition Management System</Link>

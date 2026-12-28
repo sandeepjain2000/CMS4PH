@@ -1,0 +1,30 @@
+@startuml
+title Organiser signs in as a faculty member (proxy sign-in)
+autonumber
+actor Organiser
+participant "Colleges or Users screen" as S
+participant "Faculty's screens" as F
+database Database as DB
+
+Organiser -> S : Press "Sign in as" for an active faculty member
+S -> S : Allowed? Organiser or super admin, target is an\nactive faculty account, not already on behalf
+S -> DB : Audit entry "Started proxy sign-in" (organiser's name)
+S -> S : Session becomes the faculty member's (2 hours),\nplus a signed cookie that remembers the organiser
+S --> Organiser : Opens the faculty member's "My college" page
+
+loop work for the college
+  Organiser -> F : Does the faculty member's work\n(banner shows "on behalf of ...")
+  F -> DB : Audit entries say "(on behalf, by organiser)"
+  note right of F : Admin screens are closed.\nPassword and name cannot be changed.
+end
+
+alt Return to my account
+  Organiser -> F : Press "Return to my account"
+  F -> DB : Audit entry "Ended proxy sign-in"
+  F --> Organiser : Organiser's own session is back
+else Sign out
+  Organiser -> F : Press "Sign out"
+  F -> DB : Audit entry "Ended proxy sign-in" (signed out)
+  F --> Organiser : Both cookies removed, sign-in page
+end
+@enduml

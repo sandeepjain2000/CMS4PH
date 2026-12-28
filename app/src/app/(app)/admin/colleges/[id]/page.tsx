@@ -9,6 +9,7 @@ import { IconPencil } from '@/components/icons';
 import { joinState, joinUrl } from '@/lib/college-join';
 import { fmt } from '@/lib/format';
 import { disableCollege, enableCollege, extendJoin, newJoinLink, sendLink, sendList, toggleJoin } from '../../college-actions';
+import { startProxy } from '@/app/proxy-actions';
 
 export const metadata = { title: 'College' };
 
@@ -34,6 +35,9 @@ export default async function CollegePage({ params }: { params: Promise<{ id: st
       .where(and(eq(s.auditLog.object, c.name), inArray(s.auditLog.action, HISTORY))).orderBy(desc(s.auditLog.at)).limit(12),
   ]);
   const n = stu.rows[0] ?? { students: 0, registered: 0, waiting: 0 };
+  const faculty = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, status: s.users.status, verified: s.users.affiliationVerifiedAt, last: s.users.lastSignInAt })
+    .from(s.users).where(and(eq(s.users.role, 'faculty'), eq(s.users.college, c.name))).orderBy(s.users.name);
+  const mayProxy = can(u, 'users.proxy');
 
   return (
     <>
@@ -99,6 +103,17 @@ export default async function CollegePage({ params }: { params: Promise<{ id: st
             <p className="xs mt1"><b className="tnum">{n.students}</b> student{n.students === 1 ? '' : 's'} · {n.registered} through the link{n.waiting > 0 ? ` · ${n.waiting} waiting to confirm their email` : ''}.
               {c.listSentAt ? ` The list was emailed ${fmt(c.listSentAt)}.` : ' The list has not been emailed yet.'}</p>
             {!off && <div className="mt2"><RowAction action={sendList} collegeId={c.id} label="Email the student list" busy="Sending…" /></div>}
+          </section>
+
+          <section className="card" id="faculty" aria-labelledby="h-faculty">
+            <h2 className="h3" id="h-faculty">Faculty of this college</h2>
+            {faculty.length ? <ul className="xs mt2" style={{ listStyle: 'none', margin: 0, padding: 0 }}>{faculty.map(x => (
+              <li key={x.id} className="row between wrap" style={{ padding: '6px 0', borderTop: '1px solid hsl(var(--border))' }}>
+                <span><b>{x.name}</b><div className="sub">{x.email}</div><div className="sub">{x.status !== 'active' ? `Account ${x.status}` : x.verified ? 'College verified' : 'College not verified'}{x.last ? `  ·  last sign-in ${fmt(x.last)}` : ''}</div></span>
+                {mayProxy && x.status === 'active' ? <form action={startProxy}><input type="hidden" name="userId" value={x.id} /><button type="submit" className="btn o sm" title="Open this college's account on the faculty member's behalf">Sign in as<span className="sr-only"> {x.name}</span></button></form> : null}
+              </li>))}</ul>
+              : <p className="xs muted mt1">No faculty account for this college yet. Add one through Users and passwords, Import from CSV (role faculty, this college name).</p>}
+            {faculty.length > 0 && mayProxy && <p className="xs muted mt2">Signing in as a faculty member lets you do the college's work for them. A banner shows it all the time, and the audit trail records who did what.</p>}
           </section>
 
           <section className="card" aria-labelledby="h-record">

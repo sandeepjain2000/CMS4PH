@@ -16,6 +16,7 @@ export const PERMISSIONS = {
   'system.settings': 'Change system settings and restore the demo passwords',
   'audit.view': 'See the audit trail (who did what, and when) with filters, and export it',
   'reports.view': 'See every team, member and status across all events, with filters and export',
+  'users.proxy': 'Sign in as a faculty member, on their behalf (every action is audited)',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 
@@ -23,7 +24,7 @@ const ALL = Object.keys(PERMISSIONS) as Permission[];
 
 export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   organiser: ALL,
-  admin: ['users.manage', 'system.settings', 'audit.view', 'reports.view'],
+  admin: ['users.manage', 'system.settings', 'audit.view', 'reports.view', 'users.proxy'],
   participant: ['forum.use'],
   faculty: ['forum.use'],
   judge: [],

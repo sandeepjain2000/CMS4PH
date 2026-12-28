@@ -30,7 +30,7 @@ async function ctx(eventId: string) {
 }
 
 async function audit(actorId: string | null, action: string, object: string, note: string, eventId: string) {
-  await db().insert(s.auditLog).values({ id: nid('a'), actorId, action, object, note, eventId });
+  await recordAudit({ actorId, action, object, note, eventId });   // also says so when someone is signed in on a faculty member's behalf
 }
 
 // Readable names for the audit trail ("Quantum Ledger Â· Final evaluation") instead of ids

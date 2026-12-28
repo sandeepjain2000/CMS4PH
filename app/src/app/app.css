@@ -112,3 +112,8 @@ details.reject[open]>form{max-width:520px}
 .kv dt{color:hsl(var(--muted-foreground))}
 .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 @media (max-width:640px){.kv{grid-template-columns:1fr}}
+
+/* Shown on every screen while an organiser is signed in on a faculty member's behalf */
+.proxy-banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#fff3b0;color:#4d4500;border-bottom:2px solid #d4b106;padding:8px 16px;font-size:13px;position:sticky;top:0;z-index:60}
+.proxy-banner form{margin:0}
+.proxy-banner .btn{background:#fff;border-color:#d4b106;color:#4d4500}

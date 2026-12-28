@@ -7,3 +7,4 @@ export const IconMail = () => <svg {...base}><rect x="3" y="5" width="18" height
 export const IconDots = () => <svg {...base}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>;
 export const IconPlus = () => <svg {...base}><path d="M12 5v14M5 12h14" /></svg>;
 export const IconUpload = () => <svg {...base}><path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 20h16" /></svg>;
+export const IconLogin = () => <svg {...base}><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>;

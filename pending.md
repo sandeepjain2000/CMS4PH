@@ -14,7 +14,13 @@ This note covers **product work that is not finished**. Integrations flags on Ad
 Set on 28 Dec 2026. Whenever the owner asks "what is pending", list **all** of these, grouped by due date, including the ones not due yet. Remove an item only when the owner says it is done.
 
 **Highest priority: tomorrow (Tue 29 Dec)**
-1. **Event joining: the organiser adds students to an event.** Not built, and the system is not fully usable without it. We had assumed one event; in fact many events run at the same time, each with its own seats. Decided so far: the **organiser** adds students into an event, and seats are per event. Not yet explained or designed in detail: how the organiser picks students (by college, by search, from a CSV), what happens when seats run out, whether a student can be in several events, what the student sees. First task tomorrow: agree the design, then build it. (Registering through a college link still creates the account only.)
+1. **Event joining (mapping students to events). Design decided 28 Dec evening; to be confirmed and built tomorrow.** The system is not fully usable without it. Assumption that simplifies it: only a few events run at the same time, at most about two.
+   - **Students choose their events themselves** with check boxes when they register. Only events whose registration period is still open are shown; past events are hidden. If only one event is open, the student cannot save without ticking it.
+   - **Mistakes are corrected by the organiser or the faculty**, not by the student: the student writes an email and it is fixed from the back end. Mostly un-assigning, since the bulk of the mapping is already done by the students.
+   - **A mapping screen** (student, college, events), for the organiser (all colleges, filters and sorts, can filter to one college) and for faculty (their own college only). One row per student with the (at most two) open events as check boxes in the same row. **A row is never deleted, and a row cannot be saved with no event ticked.** A change made by the organiser or faculty emails the student. The organiser can do the faculty's work by signing in as the faculty member (built, see below).
+   - **Withdrawal** by the student is left for later.
+   - **Still to settle tomorrow:** how an event gets a registration period (open and close dates); where students who are already registered (imported by CSV, or the existing ones) tick their events; what a ticked event means for a team event (teams formed afterwards) and for an individual event (a one-person team is made); whether the seat count is enforced; what "college contacts" may do (a college contact has no login, only an email; did you mean faculty?).
+   - (Registering through a college link currently creates the account only.)
 2. **Microsoft 365 subscription alert (owner's action).** Set an alert so a Microsoft billing or renewal email is never missed. If the subscription lapses, Teams meeting creation fails again (error 9037) and recordings may be lost. Very important.
 
 **Next 1 or 2 days (by Wed 30 Dec)**
@@ -65,6 +71,14 @@ Set on 28 Dec 2026. Whenever the owner asks "what is pending", list **all** of t
 Details of the investigation:
 
 Found with the guided runner (`npm run test:meeting` in `app/`, options in the file header of `scripts/meeting-runner.mjs`). Sign-in works, existing meetings can be read, but every create call is refused by Microsoft with a 500, whatever the body (plain, empty, with or without our settings, `createOrGet`, beta endpoint). The same call created real meetings a few hours earlier. So the cause is on the Microsoft side: a transient fault, a changed or still-provisioning Teams licence for `organizer@placementhub.onmicrosoft.com`, or the application access policy not applying. To find out: `npm run test:meeting -- --graph-only --watch 60` retries every minute and says when it recovers; check the licence in the Microsoft 365 admin centre; in Teams PowerShell run `Get-CsApplicationAccessPolicy -Identity PlacementHubMeetingPolicy` and, if needed, `Grant-CsApplicationAccessPolicy -PolicyName PlacementHubMeetingPolicy -Identity 13056461-50f4-4e11-a061-07d80494901a`. The app now retries a 5xx up to three times and shows a plain-language message.
+
+**Proxy sign-in: the organiser signs in as a faculty member (28 Dec, live)**
+
+- **What it does:** The organiser or super admin (permission `users.proxy`) presses **Sign in as** next to an active faculty member and lands on that faculty member's "My college" page, with the faculty member's own menu and nothing else. A yellow banner on every screen says whose account it is and who is behind it, with **Return to my account**. Lasts 2 hours.
+- **Where the buttons are:** the Users page (faculty rows); an icon on each college row in System > Colleges (one faculty account: signs in directly; several: opens the college page to choose); the new "Faculty of this college" card on the college page. So the organiser never has to search for the college.
+- **Safeguards:** only active faculty accounts can be opened (not invited or disabled ones, not other roles); never while already on behalf; the faculty member's password and name cannot be changed while on behalf; the proxy cookie is signed and tied to that faculty member, and stops working if the organiser's own sessions are reset; signing out ends everything.
+- **Audit:** "Started proxy sign-in" and "Ended proxy sign-in" under the organiser's name, and actions recorded through the main audit routine carry "(on behalf, by <organiser>)". A few older actions that write the trail directly (for example forum posts by faculty) do not carry that note; they still fall between the start and end entries.
+- **Checked:** `npm run test:proxy` (browser test on production, 32 checks; it restores the one thing it changes) and `npm run test:permissions`.
 
 **Colleges as records, the link email text, and session reminders (28 Dec)**
 

@@ -54,3 +54,4 @@ The system actors (Microsoft Teams, the email service, file storage) are not dra
 | 22-judge-scores-team | Judge scores a team |
 | 23-faculty-my-college | Faculty views and exports their college |
 | 24-audit-trail-export | View and export the audit trail |
+| 25-proxy-sign-in | Organiser signs in as a faculty member, and returns |

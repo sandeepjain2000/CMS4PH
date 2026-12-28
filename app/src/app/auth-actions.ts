@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
-import { currentUser, endSession, startSession } from '@/lib/session';
+import { currentUser, endSession, getProxy, startSession } from '@/lib/session';
 import { recordAudit } from '@/lib/audit';
 import { dummyHash, hashPassword, passwordProblem, verifyPassword } from '@/lib/password';
 import { checkCaptcha, newCaptcha, type Captcha } from '@/lib/captcha';
@@ -84,8 +84,9 @@ async function recordFailedSignIn(userId: string, name: string, why: string) {
 }
 
 export async function signOut() {
-  const u = await currentUser();
-  if (u) await recordAudit({ actorId: u.id, action: 'Signed out', object: u.name });
+  const u = await currentUser(), proxy = await getProxy();
+  if (proxy && u) await recordAudit({ actorId: proxy.organiser.id, action: 'Ended proxy sign-in', object: u.name, note: 'Signed out' });
+  else if (u) await recordAudit({ actorId: u.id, action: 'Signed out', object: u.name });
   await endSession();
   redirect('/login');
 }

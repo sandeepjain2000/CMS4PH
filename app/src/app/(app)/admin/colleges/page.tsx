@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { asc, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, sql } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { currentUser } from '@/lib/session';
 import { can } from '@/lib/permissions';
 import { CcForm, CopyLink, RowAction, SendAllForm, UploadColleges } from '@/components/college-admin';
-import { IconEye, IconMail, IconPencil, IconPlus, IconUpload } from '@/components/icons';
+import { IconEye, IconLogin, IconMail, IconPencil, IconPlus, IconUpload } from '@/components/icons';
+import { startProxy } from '@/app/proxy-actions';
 import { sendLink } from '../college-actions';
 import { joinState, joinUrl } from '@/lib/college-join';
 import { getSetting } from '@/lib/settings';
@@ -23,13 +24,17 @@ export default async function CollegesPage({ searchParams }: { searchParams: Pro
   if (!can(u, 'users.manage') && !can(u, 'system.settings')) redirect('/');
   const sp = await searchParams;
   const status = TABS.some(t => t[0] === sp.status) ? sp.status! : 'active', q = (sp.q ?? '').trim().slice(0, 80).toLowerCase();
-  const [everything, cc, counts] = await Promise.all([
+  const mayProxy = can(u, 'users.proxy');
+  const [everything, cc, counts, faculty] = await Promise.all([
     db().select().from(s.colleges).orderBy(asc(s.colleges.name)), getSetting('cc_email'),
     db().execute<{ college: string; students: number; registered: number; waiting: number }>(sql`
       select college, count(*)::int as students, count(*) filter (where self_registered_at is not null)::int as registered,
              count(*) filter (where status = 'unverified')::int as waiting
       from cms.users where role = 'participant' and college is not null group by college`),
+    mayProxy ? db().select({ id: s.users.id, name: s.users.name, college: s.users.college }).from(s.users).where(and(eq(s.users.role, 'faculty'), eq(s.users.status, 'active'), isNotNull(s.users.college))).orderBy(s.users.name) : Promise.resolve([]),
   ]);
+  const facultyBy = new Map<string, { id: string; name: string }[]>();
+  for (const f of faculty) facultyBy.set(f.college!, [...(facultyBy.get(f.college!) ?? []), { id: f.id, name: f.name }]);
   const byName = new Map(counts.rows.map(r => [r.college, r]));
   const nActive = everything.filter(c => !c.disabledAt).length, nOff = everything.length - nActive;
   const rows = everything.filter(c => (status === 'all' || (status === 'active') === !c.disabledAt)
@@ -99,6 +104,14 @@ export default async function CollegesPage({ searchParams }: { searchParams: Pro
                   <Link className="icon-btn" href={`/admin/colleges/${c.id}`} aria-label={`View ${c.name}`} title="View"><IconEye /></Link>
                   {!off && <Link className="icon-btn" href={`/admin/colleges/${c.id}/edit`} aria-label={`Edit ${c.name}`} title="Edit"><IconPencil /></Link>}
                   {!off && <RowAction action={sendLink} collegeId={c.id} label={`Email the unique link to ${c.name}`} busy="…" icon={<IconMail />} />}
+                  {!off && mayProxy && (() => {
+                    const fac = facultyBy.get(c.name) ?? [];
+                    if (fac.length === 1) return (
+                      <form action={startProxy}><input type="hidden" name="userId" value={fac[0].id} />
+                        <button type="submit" className="icon-btn" aria-label={`Sign in as ${fac[0].name}, faculty of ${c.name}`} title={`Sign in as ${fac[0].name} (faculty)`}><IconLogin /></button></form>);
+                    if (fac.length > 1) return <Link className="icon-btn" href={`/admin/colleges/${c.id}#faculty`} aria-label={`Choose which of the ${fac.length} faculty accounts of ${c.name} to sign in as`} title={`${fac.length} faculty accounts: choose one`}><IconLogin /></Link>;
+                    return null;
+                  })()}
                 </div>
               </td>
             </tr>);

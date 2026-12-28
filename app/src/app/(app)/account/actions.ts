@@ -6,7 +6,9 @@ import { after } from 'next/server';
 import { notifyPasswordChanged } from '@/lib/notify';
 import { eq } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
-import { currentUser, startSession } from '@/lib/session';
+import { currentUser, getProxy, startSession } from '@/lib/session';
+
+const NOT_ON_BEHALF = 'You are signed in on this person\'s behalf, so the password and name cannot be changed here. Return to your own account first.';
 import { hashPassword, passwordProblem, verifyPassword } from '@/lib/password';
 
 export type PasswordState = { error?: string; fieldErrors?: Record<string, string>; ok?: string };
@@ -15,6 +17,7 @@ export type PasswordState = { error?: string; fieldErrors?: Record<string, strin
 export async function changePassword(_: PasswordState, f: FormData): Promise<PasswordState> {
   const u = await currentUser();
   if (!u) redirect('/login');
+  if (await getProxy()) return { error: NOT_ON_BEHALF };
   const current = String(f.get('current') ?? ''), next = String(f.get('next') ?? ''), again = String(f.get('again') ?? '');
   const fe: Record<string, string> = {};
   if (!current) fe.current = 'Enter your current password.';
@@ -40,6 +43,7 @@ export type ProfileState = { error?: string; fieldErrors?: Record<string, string
 export async function updateProfile(_: ProfileState, f: FormData): Promise<ProfileState> {
   const u = await currentUser();
   if (!u) redirect('/login');
+  if (await getProxy()) return { error: NOT_ON_BEHALF };
   const name = String(f.get('name') ?? '').replace(/\s+/g, ' ').trim();
   if (name.length < 2) return { fieldErrors: { name: 'Enter your name, at least 2 characters.' } };
   if (name.length > 120) return { fieldErrors: { name: 'Use 120 characters or fewer.' } };

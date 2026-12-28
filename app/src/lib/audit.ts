@@ -4,11 +4,18 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, gte, ilike, isNull, lt, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import { isDate } from '@/lib/events';
+import { getProxy } from '@/lib/session';
+
+/* When someone is signed in on a faculty member's behalf, entries say so, so the trail shows who was really behind the action */
+async function viaProxy(): Promise<string> {
+  try { const p = await getProxy(); return p ? `(on behalf, by ${p.organiser.name})` : ''; } catch { return ''; }   // outside a request (scripts, cron) there is no session
+}
 
 /** Add one entry. Never throws: a problem writing the trail must not stop the action that was being recorded. */
 export async function recordAudit(o: { actorId?: string | null; action: string; object: string; note?: string; eventId?: string | null }) {
   try {
-    await db().insert(s.auditLog).values({ id: `a-${randomUUID()}`, actorId: o.actorId ?? null, action: o.action.slice(0, 120), object: (o.object || '-').slice(0, 300), note: (o.note ?? '').slice(0, 500), eventId: o.eventId ?? null });
+    const via = await viaProxy(), note = ((o.note ?? '').slice(0, 440) + (via ? ' ' + via : '')).trim();
+    await db().insert(s.auditLog).values({ id: `a-${randomUUID()}`, actorId: o.actorId ?? null, action: o.action.slice(0, 120), object: (o.object || '-').slice(0, 300), note: note.slice(0, 500), eventId: o.eventId ?? null });
   } catch (e) { console.warn('[audit] could not write an entry:', e); }
 }
 
