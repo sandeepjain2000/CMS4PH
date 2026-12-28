@@ -22,6 +22,9 @@ import { ROLE_PERMISSIONS } from '@/lib/permissions';
 import { STATUS_LABEL } from '@/lib/events';
 import { fmt, fmtDate } from '@/lib/format';
 import { layout, sendMail, type Attachment, type MailResult } from '@/lib/mail';
+import { getSetting } from '@/lib/settings';
+import { joinPath, joinState, joinUrl } from '@/lib/college-join';
+import { collegeStudentsCsv } from '@/lib/college';
 
 type Person = { id: string; name: string; email: string };
 
@@ -34,7 +37,7 @@ async function people(ids: (string | null | undefined)[]): Promise<Person[]> {
 // Record the outcome; the audit log is the delivery history
 async function record(result: MailResult, subject: string, to: Person[], eventId?: string | null) {
   const who = to.map(p => p.name).join(', ');
-  const note = result.ok ? `To ${who}${result.copiedTo ? ` (QA copy to ${result.copiedTo})` : ''}` : result.skipped ? `Not sent: ${result.error}` : `Failed: ${result.error}`;
+  const note = result.ok ? `To ${who}${result.cc.length ? `, CC ${result.cc.join(', ')}` : ''}${result.copiedTo ? ` (QA copy to ${result.copiedTo})` : ''}` : result.skipped ? `Not sent: ${result.error}` : `Failed: ${result.error}`;
   if (!result.ok) console.warn('[mail]', subject, '—', note);
   try {
     await db().insert(s.auditLog).values({ id: `a-${randomUUID()}`, actorId: null, action: result.ok ? 'Email sent' : 'Email not sent', object: subject, note: note.slice(0, 500), eventId: eventId ?? null });
@@ -137,7 +140,7 @@ async function sendEach(to: Person[], subject: string, body: Parameters<typeof l
     res.forEach((r, j) => (r.ok ? sent.push(part[j]) : failed.push(`${part[j].name}: ${r.error}`)));
   }
   try {
-    if (sent.length) await record({ ok: true, to: sent.map(p => p.email), copiedTo: null, requestId: null }, subject, sent, eventId);
+    if (sent.length) await record({ ok: true, to: sent.map(p => p.email), cc: [], copiedTo: null, requestId: null }, subject, sent, eventId);
     if (failed.length) await record({ ok: false, error: failed.join('; ').slice(0, 400) }, subject, [], eventId);
   } catch (e) { console.warn('[mail] record failed:', e); }
 }
@@ -358,3 +361,58 @@ export async function notifyPasswordReset(userId: string, token: string) {
     footer: 'If you did not ask for this, ignore this email. Your password stays as it is.',
   });
 }
+
+/* ---------- Student registration: email confirmation, link to a college, student list to a college ---------- */
+export async function notifyVerifyEmail(userId: string, token: string) {
+  const [u] = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, college: s.users.college }).from(s.users).where(eq(s.users.id, userId)).limit(1);
+  if (!u) return;
+  await send([u], 'Confirm your email address', {
+    title: `Confirm your email, ${u.name}`, intro: 'You registered for the competitions. Confirm that this email address is yours to finish. The link works for 2 days.',
+    rows: [['College', u.college ?? '']], link: { label: 'Confirm my email', path: `/verify-email?token=${token}` },
+    footer: 'If you did not register, ignore this email. The account stays closed until the link is used.',
+  });
+}
+
+// College mails go to the college's one contact email, with the CC address from System settings. Never throws.
+async function collegeMail(collegeId: string, byId: string, kind: 'link' | 'list'): Promise<{ ok: true; to: string; cc: string } | { ok: false; error: string }> {
+  try {
+    const [c] = await db().select().from(s.colleges).where(eq(s.colleges.id, collegeId)).limit(1);
+    if (!c) return { ok: false, error: 'This college no longer exists.' };
+    if (!c.contactEmail) return { ok: false, error: `${c.name} has no contact email yet.` };
+    const cc = (await getSetting('cc_email')).trim();
+    const person: Person = { id: c.id, name: c.name, email: c.contactEmail };
+    let subject: string, body: Parameters<typeof layout>[0], attachments: Attachment[] | undefined;
+    if (kind === 'link') {
+      if (!c.joinCode) return { ok: false, error: 'This college has no registration link yet.' };
+      const state = joinState(c);
+      if (state !== 'ok') return { ok: false, error: state === 'off' ? 'The link is switched off. Switch it on before sending.' : 'The link has expired. Extend it before sending.' };
+      subject = `Student registration for ${c.name}`;
+      body = {
+        title: `Register your students: ${c.name}`,
+        intro: 'Please share this link with your students. Each student opens it, enters a name, email address and password, and confirms the email address. Their college is filled in from the link. Please do not post it publicly.',
+        rows: [['College', c.name], ['Link', joinUrl(c.joinCode)], ['Valid until', c.joinExpiresAt ? fmt(c.joinExpiresAt) : 'No end date']],
+        link: { label: 'Open the registration page', path: joinPath(c.joinCode) },
+        footer: 'Sent by the organisers of the competitions. Write to the organiser if the link stops working.',
+      };
+    } else {
+      const csv = await collegeStudentsCsv(c.name);
+      subject = `Registered students: ${c.name}`;
+      body = {
+        title: `Registered students: ${c.name}`,
+        intro: 'The attached file lists the students who registered for your college, with the status of their email confirmation. Please check that every name belongs to your college and tell the organiser about any that do not.',
+        rows: [['College', c.name], ['Students', String(csv.count)], ['As of', fmt(new Date())]],
+        footer: 'Sent by the organisers of the competitions.',
+      };
+      attachments = [{ name: `${c.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'college'}-students.csv`, mimeType: 'text/csv', content: Buffer.from(csv.text, 'utf8').toString('base64') }];
+    }
+    const { html, text } = layout(body);
+    const r = await sendMail({ to: person.email, cc: cc || undefined, subject, html, text, attachments });
+    await record(r, subject, [person]);
+    if (!r.ok) return { ok: false, error: r.error };
+    const now = new Date();
+    await db().update(s.colleges).set(kind === 'link' ? { joinSentAt: now, joinSentBy: byId } : { listSentAt: now, listSentBy: byId }).where(eq(s.colleges.id, c.id));
+    return { ok: true, to: person.email, cc: r.cc.join(', ') };
+  } catch (e) { return { ok: false, error: 'Unexpected error: ' + (e instanceof Error ? e.message : String(e)) }; }
+}
+export const notifyCollegeLink = (collegeId: string, byId: string) => collegeMail(collegeId, byId, 'link');
+export const notifyCollegeList = (collegeId: string, byId: string) => collegeMail(collegeId, byId, 'list');

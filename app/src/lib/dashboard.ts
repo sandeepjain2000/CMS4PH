@@ -6,7 +6,7 @@ import { pendingCount } from '@/lib/forum';
 
 export type Kpis = {
   eventsLive: number; eventsDraft: number; eventsDone: number; teams: number; teamsActive: number; students: number; colleges: number; judges: number;
-  sessionsWeek: number; sessionsNoLink: number; certificates: number; invited: number; unverifiedFaculty: number; topicsWaiting: number; forumWaiting: number;
+  sessionsWeek: number; sessionsNoLink: number; certificates: number; invited: number; unverifiedStudents: number; unverifiedFaculty: number; topicsWaiting: number; forumWaiting: number;
 };
 
 export async function loadKpis(): Promise<Kpis> {
@@ -26,6 +26,7 @@ export async function loadKpis(): Promise<Kpis> {
        where ${live} and st.deleted_at is null and sl.team_id is not null and sl.judge_id is not null and sl.meet_url is null and sl.starts_at > now()) as "sessionsNoLink",
     (select count(*)::int from cms.certificates c join cms.events e on e.id = c.event_id where ${live}) as "certificates",
     (select count(*)::int from cms.users where status = 'invited') as "invited",
+    (select count(*)::int from cms.users where status = 'unverified' and self_registered_at < now() - interval '2 days') as "unverifiedStudents",
     (select count(*)::int from cms.users where role = 'faculty' and status <> 'disabled' and college is not null and affiliation_verified_at is null) as "unverifiedFaculty",
     (select count(*)::int from cms.teams t join cms.events e on e.id = t.event_id where ${live} and t.status = 'active' and t.topic is not null and t.topic_status = 'pending') as "topicsWaiting"`);
   const r = res.rows[0] ?? {};
@@ -33,7 +34,7 @@ export async function loadKpis(): Promise<Kpis> {
   return {
     eventsLive: n('eventsLive'), eventsDraft: n('eventsDraft'), eventsDone: n('eventsDone'), teams: n('teams'), teamsActive: n('teamsActive'), students: n('students'),
     colleges: n('colleges'), judges: n('judges'), sessionsWeek: n('sessionsWeek'), sessionsNoLink: n('sessionsNoLink'), certificates: n('certificates'),
-    invited: n('invited'), unverifiedFaculty: n('unverifiedFaculty'), topicsWaiting: n('topicsWaiting'), forumWaiting: await pendingCount(),
+    invited: n('invited'), unverifiedStudents: n('unverifiedStudents'), unverifiedFaculty: n('unverifiedFaculty'), topicsWaiting: n('topicsWaiting'), forumWaiting: await pendingCount(),
   };
 }
 

@@ -56,9 +56,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </form>
               )}</td>
             <td><code>{u.username ?? '-'}</code></td>
-            <td>{u.status === 'disabled' ? <span className="badge s-fail">Disabled</span> : u.status === 'invited' ? <span className="badge s-warn">Invited</span> : <span className="badge s-ok">Active</span>}
+            <td>{u.status === 'disabled' ? <span className="badge s-fail">Disabled</span> : u.status === 'invited' ? <span className="badge s-warn">Invited</span> : u.status === 'unverified' ? <span className="badge s-warn">Email not confirmed</span> : <span className="badge s-ok">Active</span>}
               {u.lockedUntil && u.lockedUntil > new Date() && <div className="sub">Locked until {fmt(u.lockedUntil)}</div>}
-              {!u.hasPassword && u.status !== 'invited' && <div className="sub">No password</div>}</td>
+              {!u.hasPassword && u.status !== 'invited' && u.status !== 'unverified' && <div className="sub">No password</div>}</td>
             <td className="xs">{u.lastSignInAt ? fmt(u.lastSignInAt) : 'Never'}{u.passwordChangedAt && <div className="sub">Password set {fmt(u.passwordChangedAt)}</div>}</td>
           </>;
           if (u.id === me.id) return <tr key={u.id}>{cells}<td className="right"><div className="acts"><Link className="btn o sm" href="/account/password">Change your password</Link></div></td></tr>;

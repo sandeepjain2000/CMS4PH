@@ -9,6 +9,7 @@ const DEFAULTS = {
   ph_deeplink: 'true',
   ph_results: 'false',
   ai_assist: 'false',
+  cc_email: 'support@placementhub.online', // copied on every email to a college (registration link, student list)
 } as const;
 export type SettingKey = keyof typeof DEFAULTS;
 

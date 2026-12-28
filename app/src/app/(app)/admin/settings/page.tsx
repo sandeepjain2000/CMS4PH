@@ -4,7 +4,8 @@ import { db, schema as s } from '@/db';
 import { ROLES } from '@/db/schema';
 import { currentUser } from '@/lib/session';
 import { can, PERMISSIONS, ROLE_PERMISSIONS, type Permission } from '@/lib/permissions';
-import { getSettingInfo } from '@/lib/settings';
+import { getSetting, getSettingInfo } from '@/lib/settings';
+import { CcForm } from '@/components/college-admin';
 import { fmt, ROLE_TITLE } from '@/lib/format';
 import { RestoreDemoForm, TestEmailForm } from '@/components/admin-forms';
 import { appUrl, isMailConfigured, mailFrom, qaCopyAddress } from '@/lib/mail';
@@ -43,6 +44,12 @@ export default async function SettingsPage() {
           <p className="xs mt1 muted">QA copy: {copy ? <>on, every email is also sent to {copy}.</> : 'off.'} Links in emails: {site || 'not set (add APP_URL)'}.</p>
           {ok && <div className="mt3"><TestEmailForm to={me.email} /></div>}
         </>); })()}
+      </section>
+
+      <section className="card mt4" aria-labelledby="h-cc">
+        <h2 className="h3" id="h-cc">Copy address for college emails</h2>
+        <p className="xs mt1">Every email to a college (the registration link and the student list) is also copied to this address, so you can see it went out. Each college has one contact email on the Colleges page.</p>
+        <div className="mt3"><CcForm email={await getSetting('cc_email')} /></div>
       </section>
 
       <section className="card mt4" aria-labelledby="h-restore">

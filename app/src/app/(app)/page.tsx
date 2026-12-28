@@ -59,6 +59,7 @@ function Dashboard({ k, activity }: { k: Kpis; activity: Awaited<ReturnType<type
     k.sessionsNoLink > 0 && { href: '/events', text: `${k.sessionsNoLink} upcoming session${k.sessionsNoLink === 1 ? ' has' : 's have'} no Teams link yet (retried every morning)` },
     k.topicsWaiting > 0 && { href: '/events', text: `${k.topicsWaiting} team topic${k.topicsWaiting === 1 ? '' : 's'} waiting for a decision` },
     k.unverifiedFaculty > 0 && { href: '/admin/users?tab=faculty', text: `${k.unverifiedFaculty} faculty account${k.unverifiedFaculty === 1 ? '' : 's'} with a college not yet verified` },
+    k.unverifiedStudents > 0 && { href: '/admin/users?tab=students', text: `${k.unverifiedStudents} student${k.unverifiedStudents === 1 ? '' : 's'} registered more than 2 days ago and never confirmed the email` },
     k.invited > 0 && { href: '/admin/users', text: `${k.invited} invited account${k.invited === 1 ? ' has' : 's have'} not chosen a password yet` },
   ].filter(Boolean) as { href: string; text: string }[];
   return (

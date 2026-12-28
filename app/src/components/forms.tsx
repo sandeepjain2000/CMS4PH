@@ -2,7 +2,8 @@
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
-import { requestReset, setPasswordFromLink, signIn, type ForgotState, type LoginState, type ResetState } from '@/app/auth-actions';
+import { confirmEmail, requestReset, setPasswordFromLink, signIn, type ConfirmState, type ForgotState, type LoginState, type ResetState } from '@/app/auth-actions';
+import { registerStudent, type JoinFormState } from '@/app/join/actions';
 import type { Captcha } from '@/lib/captcha';
 import { createQuestion, createReply, rejectPost, type FormState } from '@/app/(app)/forum/actions';
 
@@ -77,6 +78,46 @@ export function ForgotForm({ captcha }: { captcha: Captcha }) {
       </Field>
       <CaptchaField captcha={state.captcha ?? captcha} error={fe.captchaAnswer} />
       <Submit busy="Sending…" className="btn p wide">Email me a link</Submit>
+    </form>
+  );
+}
+
+export function JoinForm({ code, captcha }: { code: string; captcha: Captcha }) {
+  const [state, action] = useActionState<JoinFormState, FormData>(registerStudent, {});
+  const ref = useRef<HTMLFormElement>(null);
+  useFocusFirstError(state, ref);
+  const fe = state.fieldErrors ?? {};
+  if (state.ok) return <div className="alert ok xs mt4" role="status"><span className="ico">✓</span><div>{state.ok}</div></div>;
+  const inp = (name: string, p: { id: string; invalid: boolean; describedBy?: string }, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
+    <input className={'in' + (p.invalid ? ' err' : '')} id={p.id} name={name} aria-invalid={p.invalid || undefined} aria-required="true" aria-describedby={p.describedBy} {...extra} />;
+  return (
+    <form ref={ref} action={action} className="mt4" noValidate>
+      <input type="hidden" name="code" value={code} />
+      <Field label="Full name" name="name" error={fe.name} required>{p => inp('name', p, { defaultValue: state.values?.name, autoComplete: 'name', autoFocus: true })}</Field>
+      <Field label="Email address" name="email" error={fe.email} required help="We send a confirmation link here.">{p => inp('email', p, { type: 'email', defaultValue: state.values?.email, autoComplete: 'email', autoCapitalize: 'none', spellCheck: false })}</Field>
+      <Field label="Choose a password" name="password" error={fe.password} required help="At least 8 characters, with a letter and a number.">{p => inp('password', p, { type: 'password', autoComplete: 'new-password' })}</Field>
+      <Field label="Type the password again" name="again" error={fe.again} required>{p => inp('again', p, { type: 'password', autoComplete: 'new-password' })}</Field>
+      <CaptchaField captcha={state.captcha ?? captcha} error={fe.captchaAnswer} />
+      <div className="fld">
+        <label className="row xs" style={{ gap: 8, alignItems: 'flex-start' }}>
+          <input type="checkbox" name="agree" aria-invalid={fe.agree ? true : undefined} />
+          <span>I have read the <Link href="/privacy" className="ulink" target="_blank">privacy policy</Link> and agree that my name, email and college are used to run the competitions.</span>
+        </label>
+        {fe.agree && <div className="errt">{fe.agree}</div>}
+      </div>
+      {state.error && <div className="alert red xs" role="alert" style={{ marginBottom: 12 }}><span className="ico">!</span><div>{state.error}</div></div>}
+      <Submit busy="Registering…" className="btn p wide">Register</Submit>
+    </form>
+  );
+}
+
+export function ConfirmEmailForm({ token }: { token: string }) {
+  const [state, action] = useActionState<ConfirmState, FormData>(confirmEmail, {});
+  return (
+    <form action={action} className="mt4">
+      <input type="hidden" name="token" value={token} />
+      {state.error && <div className="alert red xs" role="alert" style={{ marginBottom: 12 }}><span className="ico">!</span><div>{state.error}</div></div>}
+      <Submit busy="Confirming…" className="btn p wide">Confirm my email</Submit>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { newJoinCode, newJoinExpiry } from '@/lib/college-join';
 import { db, schema as s } from '@/db';
 import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
@@ -524,7 +525,7 @@ export async function saveCollege(_: State, f: FormData): Promise<State> {
   };
   const [existing] = await db().select({ id: s.colleges.id }).from(s.colleges).where(eq(s.colleges.id, id)).limit(1);
   if (existing) await db().update(s.colleges).set(row).where(eq(s.colleges.id, id));
-  else await db().insert(s.colleges).values({ id, ...row });
+  else await db().insert(s.colleges).values({ id, ...row, joinCode: newJoinCode(), joinExpiresAt: newJoinExpiry() });
   await recordAudit({ actorId: u.id, action: existing ? 'Edited college' : 'Added college', object: name, note: [row.city, row.state].filter(Boolean).join(', ') });
   revalidatePath('/admin/colleges');
   return { ok: 'College saved.' };

@@ -23,6 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           <h1 className="mt6" style={{ fontSize: 20 }}>Sign in</h1>
           {notice === 'password-set' && <div className="alert ok xs mt3" role="status"><span className="ico">✓</span><div>Your password is saved. Sign in with it now.</div></div>}
+          {notice === 'verified' && <div className="alert ok xs mt3" role="status"><span className="ico">✓</span><div>Your email is confirmed. Sign in with the password you chose.</div></div>}
           {notice === 'expired' && <div className="alert xs mt3" role="status"><span className="ico">i</span><div>Your session ended. Sign in again to continue.</div></div>}
           <LoginForm captcha={newCaptcha()} />
           <p className="xs muted mt4"><Link href="/privacy" className="ulink">Privacy policy</Link></p>

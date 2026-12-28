@@ -4,7 +4,7 @@ import { and, asc, eq, gte, inArray, ne } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 
 export async function collegeOverview(college: string) {
-  const students = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, status: s.users.status, code: s.users.participantCode })
+  const students = await db().select({ id: s.users.id, name: s.users.name, email: s.users.email, status: s.users.status, code: s.users.participantCode, registeredAt: s.users.selfRegisteredAt, createdAt: s.users.createdAt })
     .from(s.users).where(and(eq(s.users.college, college), eq(s.users.role, 'participant'))).orderBy(asc(s.users.name));
   const ids = students.map(x => x.id);
 
@@ -41,14 +41,29 @@ const csvCell = (v: unknown) => { const t = v == null ? '' : String(v); return /
 /** CSV of participation: one line per student and event (team or not) */
 export async function collegeCsv(college: string) {
   const { students, rows, joined } = await collegeOverview(college);
-  const lines = [['Student', 'Participant ID', 'Email', 'Event', 'Event status', 'Team', 'Topic', 'Topic status', 'Team status', 'Award']];
+  const lines = [['Student', 'Participant ID', 'Email', 'Email status', 'Event', 'Event status', 'Team', 'Topic', 'Topic status', 'Team status', 'Award']];
   for (const st of students) {
     const mine = rows.filter(r => r.userId === st.id);
     const extra = joined.filter(j => j.userId === st.id && !mine.some(m => m.eventId === j.eventId));
-    const who = [st.name, st.code ?? '', st.email];
+    const who = [st.name, st.code ?? '', st.email, accountLabel(st.status)];
     for (const r of mine) lines.push([...who, r.event, r.eventStatus, r.team, r.topic ?? '', r.topicStatus, r.teamStatus, r.award ?? '']);
     for (const j of extra) lines.push([...who, j.event, '', 'No team yet', '', '', '', '']);
     if (!mine.length && !extra.length) lines.push([...who, 'No events yet', '', '', '', '', '', '']);
   }
   return '\uFEFF' + lines.map(l => l.map(csvCell).join(',')).join('\r\n');
+}
+
+// How a student's account is described to a college
+export const accountLabel = (status: string) => (status === 'unverified' ? 'Waiting for email confirmation' : status === 'disabled' ? 'Disabled' : status === 'invited' ? 'Invited' : 'Email confirmed');
+
+/** The students of a college, one line each, for the college to check: used by the "Send the list" email */
+export async function collegeStudentsCsv(college: string): Promise<{ text: string; count: number }> {
+  const { students, rows, joined } = await collegeOverview(college);
+  const ist = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' });
+  const lines = [['Participant ID', 'Name', 'Email', 'Email status', 'Registered through the college link', 'Registered on', 'Events']];
+  for (const st of students) {
+    const events = new Set([...rows.filter(r => r.userId === st.id).map(r => r.event), ...joined.filter(j => j.userId === st.id).map(j => j.event)]);
+    lines.push([st.code ?? '', st.name, st.email, accountLabel(st.status), st.registeredAt ? 'Yes' : 'No', ist.format(st.registeredAt ?? st.createdAt), String(events.size)]);
+  }
+  return { text: '\uFEFF' + lines.map(l => l.map(csvCell).join(',')).join('\r\n') + '\r\n', count: students.length };
 }

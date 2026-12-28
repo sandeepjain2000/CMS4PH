@@ -35,14 +35,15 @@ export function appUrl(): string {
 
 // attachments: content is the file as base64 (e.g. an .ics calendar invite)
 export type Attachment = { name: string; mimeType: string; content: string };
-export type Mail = { to: string | string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: Attachment[] };
-export type MailResult = { ok: true; to: string[]; copiedTo: string | null; requestId: string | null } | { ok: false; skipped?: boolean; error: string };
+export type Mail = { to: string | string[]; cc?: string | string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: Attachment[] };
+export type MailResult = { ok: true; to: string[]; cc: string[]; copiedTo: string | null; requestId: string | null } | { ok: false; skipped?: boolean; error: string };
 
-const recipients = (to: string | string[]) => [...new Set((Array.isArray(to) ? to : String(to).split(',')).map(x => x.trim().toLowerCase()).filter(isEmail))];
+// Addresses ending in .invalid can never receive mail (the reserved test domain), so they are dropped instead of bouncing
+const recipients = (to: string | string[]) => [...new Set((Array.isArray(to) ? to : String(to).split(',')).map(x => x.trim().toLowerCase()).filter(x => isEmail(x) && !x.endsWith('.invalid')))];
 
 /** Send one email. Never throws: returns ok false with the reason. */
 export async function sendMail(m: Mail): Promise<MailResult> {
-  const to = recipients(m.to);
+  const to = recipients(m.to), cc = recipients(m.cc ?? []).filter(x => !to.includes(x));
   if (!to.length) return { ok: false, skipped: true, error: 'No valid recipient' };
   if (!isMailConfigured()) return { ok: false, skipped: true, error: 'ZeptoMail is not configured (ZEPTOMAIL_API_KEY, ZEPTOMAIL_FROM_EMAIL)' };
   const copy = qaCopyAddress(), all = copy && !to.includes(copy) ? [...to, copy] : to;
@@ -50,6 +51,7 @@ export async function sendMail(m: Mail): Promise<MailResult> {
   const key = env('ZEPTOMAIL_API_KEY');
   const body = {
     from: mailFrom(), to: all.map(address => ({ email_address: { address } })), subject: m.subject,
+    ...(cc.length ? { cc: cc.map(address => ({ email_address: { address } })) } : {}),
     htmlbody: note + m.html, textbody: m.text + (note ? `\n\n[QA copy] Sent to ${to.join(', ')} and also to ${copy}.` : ''),
     ...(m.replyTo && isEmail(m.replyTo) ? { reply_to: [{ address: m.replyTo }] } : {}),
     ...(m.attachments?.length ? { attachments: m.attachments.map(a => ({ name: a.name, mime_type: a.mimeType, content: a.content })) } : {}),
@@ -62,7 +64,7 @@ export async function sendMail(m: Mail): Promise<MailResult> {
     });
     const data = await res.json().catch(() => null) as { request_id?: string; error?: { message?: string; code?: string } } | null;
     if (!res.ok) return { ok: false, error: `ZeptoMail ${res.status}: ${data?.error?.message || data?.error?.code || 'request failed'}` };
-    return { ok: true, to, copiedTo: all.length > to.length ? copy : null, requestId: data?.request_id ?? null };
+    return { ok: true, to, cc, copiedTo: all.length > to.length ? copy : null, requestId: data?.request_id ?? null };
   } catch (e) {
     return { ok: false, error: 'ZeptoMail not reachable: ' + (e instanceof Error ? e.message : String(e)) };
   }

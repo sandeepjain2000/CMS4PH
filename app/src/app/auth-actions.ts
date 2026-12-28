@@ -8,7 +8,7 @@ import { recordAudit } from '@/lib/audit';
 import { dummyHash, hashPassword, passwordProblem, verifyPassword } from '@/lib/password';
 import { checkCaptcha, newCaptcha, type Captcha } from '@/lib/captcha';
 import { createToken, findToken, recentTokenCount } from '@/lib/auth-tokens';
-import { notifyInvite, notifyPasswordChanged, notifyPasswordReset } from '@/lib/notify';
+import { notifyInvite, notifyPasswordChanged, notifyPasswordReset, notifyVerifyEmail } from '@/lib/notify';
 
 export type LoginState = { error?: string; fieldErrors?: Record<string, string>; username?: string; captcha?: Captcha };
 
@@ -49,6 +49,9 @@ export async function signIn(_: LoginState, form: FormData): Promise<LoginState>
       if (lockedNow) return { error: `Too many wrong passwords. This account is locked for ${LOCK_MINUTES} minutes. You can also use Forgot password.`, username: raw, captcha: newCaptcha() };
     }
     return { error: 'The username or password is not correct.', username: raw, captcha: newCaptcha() };
+  }
+  if (u.status === 'unverified') {
+    return { error: 'Confirm your email address first. We emailed you a link when you registered. Use Forgot password to get a new one.', username: raw, captcha: newCaptcha() };
   }
   if (u.status === 'disabled') {
     await recordFailedSignIn(u.id, u.name, 'Account is disabled');
@@ -101,10 +104,11 @@ export async function requestReset(_: ForgotState, form: FormData): Promise<Forg
   if (!checkCaptcha(token, answer)) return { fieldErrors: { captchaAnswer: BAD_CAPTCHA }, who: raw, captcha: newCaptcha() };
 
   const u = await findUser(raw);
-  if (u && u.status !== 'disabled' && (await recentTokenCount(u.id, u.status === 'invited' ? 'invite' : 'reset')) < 3) {
-    const kind = u.status === 'invited' ? 'invite' : 'reset', t = await createToken(u.id, kind);
-    await recordAudit({ actorId: u.id, action: 'Password reset requested', object: u.name, note: kind === 'invite' ? 'Invitation sent again' : 'Link emailed' });
-    after(() => (kind === 'invite' ? notifyInvite(u.id, t) : notifyPasswordReset(u.id, t)));
+  const kind = u?.status === 'invited' ? 'invite' : u?.status === 'unverified' ? 'verify' : 'reset';
+  if (u && u.status !== 'disabled' && (await recentTokenCount(u.id, kind)) < 3) {
+    const t = await createToken(u.id, kind);
+    await recordAudit({ actorId: u.id, action: kind === 'verify' ? 'Confirmation link requested' : 'Password reset requested', object: u.name, note: kind === 'invite' ? 'Invitation sent again' : kind === 'verify' ? 'Email confirmation sent again' : 'Link emailed' });
+    after(() => (kind === 'invite' ? notifyInvite(u.id, t) : kind === 'verify' ? notifyVerifyEmail(u.id, t) : notifyPasswordReset(u.id, t)));
   }
   return { ok: 'If an account matches, we have emailed a link to choose a new password. It works for 1 hour. Check the spam folder if it does not arrive.' };
 }
@@ -133,4 +137,19 @@ export async function setPasswordFromLink(_: ResetState, form: FormData): Promis
   await recordAudit({ actorId: u.id, action: found.token.kind === 'invite' ? 'Accepted invitation' : 'Reset own password', object: u.name, note: 'Signed out everywhere' });
   if (found.token.kind === 'reset') after(() => notifyPasswordChanged(u.id, null));
   redirect('/login?notice=password-set');
+}
+
+/* ---------- Confirm the email address of a student who registered through a college link ---------- */
+export type ConfirmState = { error?: string };
+
+export async function confirmEmail(_: ConfirmState, form: FormData): Promise<ConfirmState> {
+  const found = await findToken(String(form.get('token') ?? ''), ['verify']);
+  if (!found) return { error: 'This link has expired or was already used. Use Forgot password on the sign-in page to get a new one.' };
+  const u = found.user, now = new Date();
+  await db().batch([
+    db().update(s.users).set({ status: u.status === 'unverified' ? 'active' : u.status }).where(eq(s.users.id, u.id)),
+    db().update(s.authTokens).set({ usedAt: now }).where(and(eq(s.authTokens.userId, u.id), eq(s.authTokens.kind, 'verify'), isNull(s.authTokens.usedAt))),
+  ]);
+  await recordAudit({ actorId: u.id, action: 'Confirmed email', object: u.name, note: u.college ?? '' });
+  redirect('/login?notice=verified');
 }

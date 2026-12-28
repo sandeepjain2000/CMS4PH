@@ -39,7 +39,7 @@ export default async function FacultyCollegesPage() {
 
       {o && <>
         <section className="cards mt2" aria-label="Summary">
-          <div className="card"><div className="b tnum">{o.students.length}</div><p className="xs muted">Students from your college</p></div>
+          <div className="card"><div className="b tnum">{o.students.length}</div><p className="xs muted">Students from your college{o.students.some(x => x.status === 'unverified') ? ` (${o.students.filter(x => x.status === 'unverified').length} not confirmed)` : ''}</p></div>
           <div className="card"><div className="b tnum">{o.teams.length}</div><p className="xs muted">Teams in published events</p></div>
           <div className="card"><div className="b tnum">{o.sessions.filter(x => x.startsAt.getTime() > now).length}</div><p className="xs muted">Upcoming sessions</p></div>
         </section>
@@ -79,7 +79,7 @@ export default async function FacultyCollegesPage() {
             <tbody>{o.students.map(st => {
               const ev = [...new Set([...o.rows.filter(r => r.userId === st.id).map(r => `${r.event} (${r.team})`), ...o.joined.filter(j => j.userId === st.id && !o.rows.some(r => r.userId === st.id && r.eventId === j.eventId)).map(j => `${j.event} (no team yet)`)])];
               return <tr key={st.id}>
-                <td className="xs"><b>{st.name}</b><div className="sub"><code>{st.code}</code>{verified && <> · {st.email}</>}</div>{st.status === 'disabled' && <div className="sub">Account disabled</div>}</td>
+                <td className="xs"><b>{st.name}</b><div className="sub"><code>{st.code}</code>{verified && <> · {st.email}</>}</div>{st.status === 'unverified' && <div className="sub"><span className="badge s-warn">Email not confirmed yet</span></div>}{st.status === 'disabled' && <div className="sub">Account disabled</div>}{st.registeredAt && <div className="sub">Registered through your college link {fmt(st.registeredAt)}</div>}</td>
                 <td className="xs">{ev.length ? ev.join(' · ') : <span className="muted">No events yet</span>}</td>
               </tr>;
             })}</tbody></table></div> : <Empty title="No students yet" desc="Students appear here once their accounts carry your college." />}

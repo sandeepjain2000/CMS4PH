@@ -40,12 +40,14 @@ export const users = cms.table('users', {
   // used to tell namesakes apart, for example in certificate file names.
   participantCode: text('participant_code'),
   // Sign-in lockout: wrong passwords in a row, and when the lock ends
+  // Set when a student registered through their college's link ('unverified' until the email is confirmed)
+  selfRegisteredAt: ts('self_registered_at'),
   failedSignIns: integer('failed_sign_ins').notNull().default(0),
   lockedUntil: ts('locked_until'),
   createdAt: createdAt(),
 }, t => [
   check('users_role_check', inList('role', ROLES)),
-  check('users_status_check', inList('status', ['active', 'invited', 'disabled'])),
+  check('users_status_check', inList('status', ['active', 'invited', 'disabled', 'unverified'])),
 ]);
 
 // Lifecycle, in order. An event only moves forward (the wireframe's closure sequence, D09).
@@ -225,6 +227,15 @@ export const colleges = cms.table('colleges', {
   guides: text('guides'),
   verifiedBy: text('verified_by').references(() => users.id),
   verifiedAt: ts('verified_at'),
+  // Student registration: one contact email, one secret link. The link can be switched off, expires and can be replaced.
+  contactEmail: text('contact_email'),
+  joinCode: text('join_code').unique(),
+  joinEnabled: boolean('join_enabled').notNull().default(true),
+  joinExpiresAt: ts('join_expires_at'),
+  joinSentAt: ts('join_sent_at'),
+  joinSentBy: text('join_sent_by'),
+  listSentAt: ts('list_sent_at'),
+  listSentBy: text('list_sent_by'),
 });
 
 export const teams = cms.table('teams', {
@@ -403,14 +414,14 @@ export const venues = cms.table('venues', {
 export const authTokens = cms.table('auth_tokens', {
   id: text('id').primaryKey(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  kind: text('kind').$type<'invite' | 'reset'>().notNull(),
+  kind: text('kind').$type<'invite' | 'reset' | 'verify'>().notNull(),
   tokenHash: text('token_hash').notNull().unique(),
   expiresAt: ts('expires_at').notNull(),
   usedAt: ts('used_at'),
   createdAt: createdAt(),
 }, t => [
   index('auth_tokens_user_idx').on(t.userId, t.kind, t.createdAt),
-  check('auth_tokens_kind_check', inList('kind', ['invite', 'reset'])),
+  check('auth_tokens_kind_check', inList('kind', ['invite', 'reset', 'verify'])),
 ]);
 
 export const payouts = cms.table('payouts', {
@@ -472,6 +483,7 @@ export const certificates = cms.table('certificates', {
 }, t => [uniqueIndex('certificates_event_user_key').on(t.eventId, t.userId), index('certificates_user_idx').on(t.userId)]);
 
 export type Certificate = typeof certificates.$inferSelect;
+export type College = typeof colleges.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Event = typeof events.$inferSelect;
 export type Stage = typeof stages.$inferSelect;
