@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Super admin (accounts)
+actor "Super admin" as Admin
+
+rectangle "Competition Management System" {
+  usecase "Import users from CSV" as U1
+  usecase "Send invitation (email)" as U2
+  usecase "Reset password" as U3
+  usecase "Disable or enable account" as U4
+  usecase "Verify faculty college" as U5
+  usecase "Unlock a locked account" as U6
+}
+
+Admin --> U1
+Admin --> U3
+Admin --> U4
+Admin --> U5
+U1 ..> U2 : <<include>>
+U3 ..> U6 : <<include>>
+Admin --> U2 : sends again
+
+note right of U1
+  Faculty, judges and sponsors
+  come in through this import.
+end note
+@enduml

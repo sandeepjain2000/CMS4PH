@@ -1,0 +1,29 @@
+@startuml
+title Upload certificates for a college
+autonumber
+actor Organiser
+participant "Browser" as B
+participant "Certificates page" as C
+participant "File storage (S3)" as S3
+database Database as DB
+participant "Email service" as Mail
+actor Student
+
+Organiser -> B : Choose a college, pick a zip or several files
+B -> B : Open the zip, make a thumbnail of each PDF
+B -> C : Dry run: file names
+C -> DB : Match First_Last[_ID] to students of that college
+C --> B : Each file Ready or Not uploaded, with the reason
+Organiser -> B : Upload
+loop each ready file (one at a time, up to 4 MB)
+  B -> C : File and thumbnail
+  C -> C : Same file as before? Then change nothing
+  C -> S3 : Store the file and thumbnail
+  C -> DB : Save or replace that student's certificate,\ndelete the old file, audit entry
+  C -> Mail : Email and inbox notice\n("ready" or "updated")
+  Mail --> Student : Email
+end
+C --> Organiser : Summary
+Student -> C : Open or download own certificate
+C --> Student : File (owner only)
+@enduml

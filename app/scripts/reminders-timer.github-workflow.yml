@@ -1,0 +1,28 @@
+# NOT ACTIVE. Parked until the 5-minute reminder timer is decided (AWS scheduler, Power Automate or this).
+# To use it on GitHub: move it to .github/workflows/reminders.yml (at the repository root) and add the repository secret CRON_SECRET.
+#
+# A 5-minute timer for the session reminders. The Vercel plan only allows a daily job, so this calls the same job every 5 minutes.
+# It needs one repository secret: CRON_SECRET (the same value as CRON_SECRET on Vercel).
+# GitHub starts scheduled runs on a best-effort basis, so a run can be a few minutes late.
+name: Session reminders timer
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Call the reminder job
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: https://competition-management-ten.vercel.app
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 300 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE}/api/cron/reminders?precise=1"

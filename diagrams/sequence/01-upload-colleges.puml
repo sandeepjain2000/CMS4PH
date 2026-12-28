@@ -1,0 +1,22 @@
+@startuml
+title Upload colleges and contact emails
+autonumber
+actor Organiser
+participant "Colleges screen" as CS
+database Database as DB
+
+Organiser -> CS : Upload CSV (college name, email)
+CS -> CS : Read rows, check name and email
+CS -> DB : Load existing colleges
+loop each row
+  alt bad name, bad email or repeated name
+    CS -> CS : Skip row, note the reason
+  else name already exists
+    CS -> DB : Update contact email
+  else new college
+    CS -> DB : Add college with a secret link\n(valid 30 days)
+  end
+end
+CS -> DB : Audit entry "Uploaded colleges"
+CS --> Organiser : Added, updated, unchanged,\nskipped rows with reasons
+@enduml

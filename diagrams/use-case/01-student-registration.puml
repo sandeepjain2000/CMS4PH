@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Student (registration)
+actor Student
+
+rectangle "Competition Management System" {
+  usecase "Register through\ncollege link" as U1
+  usecase "Confirm email" as U2
+  usecase "Read privacy policy" as U3
+}
+
+Student --> U1
+Student --> U3
+U1 ..> U2 : <<include>>
+
+note right of U1
+  Creates the account only.
+  Joining an event is a separate step.
+end note
+@enduml

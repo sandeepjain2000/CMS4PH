@@ -1,0 +1,23 @@
+@startuml
+title Change the team on a slot
+autonumber
+actor Organiser
+participant "Sessions page" as S
+database Database as DB
+participant "Microsoft Teams" as Teams
+participant "Email service" as Mail
+actor "New team" as T
+
+Organiser -> S : Give the slot to another team
+S -> DB : Save the new team
+S -> Teams : Delete the first team's meeting
+S -> Teams : Create a new meeting
+Teams --> S : New join link
+S -> DB : Save link, audit entry
+S -> Mail : New link to the judge and the new team
+Mail --> T : Email
+note over S, T
+  The first team's link stops working
+  and it no longer sees the slot.
+end note
+@enduml

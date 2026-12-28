@@ -1,0 +1,19 @@
+@startuml
+title Archive and restore an event
+autonumber
+actor Organiser
+participant "Event page" as E
+database Database as DB
+actor Participant
+
+Organiser -> E : Archive this event
+E -> E : Allowed? Draft, closed or disclosed only
+E -> DB : Save archive time, audit entry
+E --> Organiser : Events > Archived tab
+Participant -> E : Open the event
+E --> Participant : Not found (hidden from everyone but the organiser)
+
+Organiser -> E : Restore event
+E -> DB : Clear archive time, audit entry
+E --> Organiser : Back in the main list
+@enduml

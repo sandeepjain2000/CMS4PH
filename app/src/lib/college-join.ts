@@ -13,8 +13,8 @@ export const joinPath = (code: string) => `/join/${code}`;
 export const joinUrl = (code: string) => appUrl() + joinPath(code);
 
 export type JoinState = 'ok' | 'off' | 'expired';
-export const joinState = (c: Pick<College, 'joinEnabled' | 'joinExpiresAt'>): JoinState =>
-  !c.joinEnabled ? 'off' : c.joinExpiresAt && c.joinExpiresAt <= new Date() ? 'expired' : 'ok';
+export const joinState = (c: Pick<College, 'joinEnabled' | 'joinExpiresAt' | 'disabledAt'>): JoinState =>
+  c.disabledAt || !c.joinEnabled ? 'off' : c.joinExpiresAt && c.joinExpiresAt <= new Date() ? 'expired' : 'ok';
 
 export async function collegeByCode(code: string) {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(code)) return null;

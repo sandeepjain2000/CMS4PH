@@ -1,0 +1,34 @@
+@startuml
+title Sign in, with sum and lockout
+autonumber
+actor User
+participant "Sign-in page" as Login
+database Database as DB
+
+User -> Login : Username or email, password, sum
+Login -> Login : Check the sum
+alt sum wrong
+  Login --> User : "The answer is not correct"
+else sum right
+  Login -> DB : Find the account
+  Login -> Login : Check the password hash\n(also for an unknown name)
+  alt account locked
+    Login --> User : "Locked until ..."
+  else wrong password or unknown name
+    Login -> DB : Count the failure (real accounts only)
+    alt fifth wrong password
+      Login -> DB : Lock for 15 minutes, audit entry
+      Login --> User : "Locked for 15 minutes"
+    else
+      Login --> User : "Username or password is not correct"
+    end
+  else email not confirmed
+    Login --> User : "Confirm your email address first"
+  else disabled
+    Login --> User : "This account is disabled"
+  else correct
+    Login -> DB : Clear failures, save sign-in time, audit entry
+    Login --> User : Start session, go to Home
+  end
+end
+@enduml

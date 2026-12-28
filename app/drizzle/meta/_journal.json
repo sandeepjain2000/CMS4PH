@@ -64,6 +64,20 @@
       "when": 1797370000000,
       "tag": "0008_college_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797380000000,
+      "tag": "0009_reminder_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797390000000,
+      "tag": "0010_college_records",
+      "breakpoints": true
     }
   ]
 }

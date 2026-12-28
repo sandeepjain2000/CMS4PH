@@ -1,0 +1,21 @@
+@startuml
+title Team submits work for a stage
+autonumber
+actor Student
+participant "Submission page" as S
+participant "File storage (S3)" as S3
+database Database as DB
+
+Student -> S : Choose files, add links or text, Submit
+S -> S : Check the stage is open\n(or in the 1-day grace period)
+alt stage closed
+  S --> Student : Refused with the reason
+else open
+  opt files attached
+    S -> S3 : Upload straight from the browser\n(short-lived signed link)
+    note right: If the browser upload fails,\nthe server uploads instead
+  end
+  S -> DB : Save submission as a new version,\naudit entry
+  S --> Student : Submission saved
+end
+@enduml

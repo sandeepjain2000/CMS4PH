@@ -1,0 +1,24 @@
+@startuml
+title Switch off, extend or replace a college's link
+autonumber
+actor Organiser
+participant "Colleges screen" as CS
+database Database as DB
+actor Student
+
+alt Switch off or on
+  Organiser -> CS : Switch off
+  CS -> DB : Link disabled, audit entry
+  Student -> CS : Opens the link
+  CS --> Student : "This link is not active"
+else Extend 30 days
+  Organiser -> CS : Extend 30 days
+  CS -> DB : New end date, link switched on, audit entry
+else New link
+  Organiser -> CS : New link
+  CS -> DB : New secret code, new end date,\n"last emailed" cleared, audit entry
+  Student -> CS : Opens the old link
+  CS --> Student : "This link is not active"
+  note right: Students who already\nregistered are not affected
+end
+@enduml

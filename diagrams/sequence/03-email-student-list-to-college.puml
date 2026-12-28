@@ -1,0 +1,18 @@
+@startuml
+title Email the student list to a college
+autonumber
+actor Organiser
+participant "Colleges screen" as CS
+database Database as DB
+participant "Email service" as Mail
+actor "College contact" as College
+
+Organiser -> CS : Email student list
+CS -> DB : Read students of the college\n(ID, name, email, email status, date, events)
+CS -> CS : Build the CSV file
+CS -> Mail : Email with the CSV attached,\nCC to the copy address
+Mail --> College : Student list
+CS -> DB : Save "list emailed" time, audit entries
+CS --> Organiser : "Student list sent to ..."
+College -> Organiser : Reports any student\nwho does not belong
+@enduml

@@ -74,7 +74,11 @@ export async function sendMail(m: Mail): Promise<MailResult> {
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 /** rows: label and value pairs shown as a small table; link: path inside the app, e.g. /events/ev-1 */
-export function layout(o: { title: string; intro: string; rows?: [string, string][]; link?: { label: string; path: string }; footer?: string }) {
+/* Escaped text with web addresses turned into links */
+const linkify = (text: string) => esc(text).replace(/(https?:\/\/[^\s<]+)/g, u => `<a href="${u}" style="color:#6d28d9">${u}</a>`);
+
+/* more: extra paragraphs after the intro (line breaks are kept, web addresses become links) */
+export function layout(o: { title: string; intro: string; more?: string[]; rows?: [string, string][]; link?: { label: string; path: string }; footer?: string }) {
   const base = appUrl(), href = o.link && base ? base + o.link.path : '';
   const rows = (o.rows ?? []).filter(r => r[1]);
   const html = `<!doctype html><html><body style="margin:0;background:#f4f4f5;font-family:Segoe UI,Arial,sans-serif;color:#18181b">
@@ -83,12 +87,13 @@ export function layout(o: { title: string; intro: string; rows?: [string, string
 <tr><td style="padding:18px 24px;border-bottom:1px solid #e4e4e7;font-weight:700;font-size:15px">PlacementHub <span style="color:#6d28d9">Competitions</span></td></tr>
 <tr><td style="padding:22px 24px">
 <h1 style="margin:0 0 8px;font-size:19px;line-height:1.3">${esc(o.title)}</h1>
-<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#3f3f46">${esc(o.intro)}</p>
+${o.intro ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#3f3f46">${esc(o.intro)}</p>` : ''}
+${(o.more ?? []).map(m => `<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#3f3f46;white-space:pre-line">${linkify(m)}</p>`).join('')}
 ${rows.length ? `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:14px;margin:0 0 16px">${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#71717a;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;vertical-align:top">${esc(v)}</td></tr>`).join('')}</table>` : ''}
 ${href ? `<a href="${esc(href)}" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 16px;border-radius:6px">${esc(o.link!.label)}</a>` : ''}
 </td></tr>
 <tr><td style="padding:14px 24px;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a">${esc(o.footer || 'You receive this because of your role in the PlacementHub Competition Management System.')}</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = [o.title, '', o.intro, ...(rows.length ? ['', ...rows.map(([k, v]) => `${k}: ${v}`)] : []), ...(href ? ['', `${o.link!.label}: ${href}`] : []), '', '— PlacementHub Competitions'].join('\n');
+  const text = [o.title, '', ...(o.intro ? [o.intro] : []), ...(o.more ?? []).flatMap(m => ['', m]), ...(rows.length ? ['', ...rows.map(([k, v]) => `${k}: ${v}`)] : []), ...(href ? ['', `${o.link!.label}: ${href}`] : []), '', '— PlacementHub Competitions'].join('\n');
   return { html, text };
 }

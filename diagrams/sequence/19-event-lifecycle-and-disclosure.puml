@@ -1,0 +1,25 @@
+@startuml
+title Event lifecycle and disclosing results
+autonumber
+actor Organiser
+participant "Event page" as E
+database Database as DB
+participant "Email service" as Mail
+actor "Organiser and\nevent members" as M
+
+Organiser -> E : Publish the event
+E -> E : Dates set and at least one stage?
+E -> DB : Status "live", status log, audit entry
+E -> Mail : Notice to the organiser
+
+Organiser -> E : Close for participants\n(tick to confirm)
+E -> DB : Status "closed for participants"
+
+Organiser -> E : Close for judges and organiser\n(tick to confirm)
+E -> DB : Status "closed for judges and organiser"\nDetails and stages become read-only
+
+Organiser -> E : Disclose results (tick to confirm)
+E -> DB : Status "results disclosed"\nThe last step, cannot be undone
+E -> Mail : Results email and inbox notice
+Mail --> M : Participants, faculty,\njudges and sponsors
+@enduml

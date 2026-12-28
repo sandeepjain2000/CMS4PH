@@ -1,0 +1,22 @@
+@startuml
+title Faculty views and exports their college
+autonumber
+actor Faculty
+participant "My college page" as C
+database Database as DB
+
+Faculty -> C : Open My college
+C -> DB : Students of the faculty member's college,\nwith email status and how they registered
+C -> DB : Their teams and upcoming sessions
+alt college affiliation verified by the organiser
+  C --> Faculty : Students with emails
+else not verified
+  C --> Faculty : Students without emails,\nnotice to ask the organiser
+end
+Faculty -> C : Export participation (CSV)
+alt verified
+  C --> Faculty : CSV with an email-status column
+else not verified
+  C --> Faculty : Refused
+end
+@enduml

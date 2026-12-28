@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Organiser (teams, judging and sessions)
+actor Organiser
+
+rectangle "Competition Management System" {
+  usecase "Approve topic or\nask for a change" as U1
+  usecase "Answer Q&A and messages" as U2
+  usecase "Open booking window" as U3
+  usecase "Assign team to\njudge's slot" as U4
+  usecase "Create Teams meeting\nand link" as U5
+  usecase "Start finals" as U6
+  usecase "Fetch session recording" as U7
+}
+
+Organiser --> U1
+Organiser --> U2
+Organiser --> U3
+Organiser --> U4
+Organiser --> U6
+Organiser --> U7
+U4 ..> U5 : <<include>>
+@enduml

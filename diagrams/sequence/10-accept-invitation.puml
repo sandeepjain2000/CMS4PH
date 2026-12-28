@@ -1,0 +1,21 @@
+@startuml
+title Accept an invitation and choose a password
+autonumber
+actor "Invited person" as P
+participant "Choose-password page" as R
+database Database as DB
+participant "Sign-in page" as Login
+
+P -> R : Open the invitation link
+R -> DB : Link valid, unused, within 7 days?
+alt not valid
+  R --> P : "This link no longer works"\n+ link to Forgot password
+else valid
+  R --> P : Welcome page
+  P -> R : Password twice
+  R -> R : Check length, letter and number, both the same
+  R -> DB : Save password, status "active",\nmark link used, audit entry
+  R --> Login : Go to sign-in
+  Login --> P : "Your password is saved"
+end
+@enduml

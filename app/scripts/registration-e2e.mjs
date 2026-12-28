@@ -25,6 +25,7 @@ const ok = (c, m, x = '') => { console.log((c ? 'PASS ' : 'FAIL ') + m + (x ? ` 
 const sha = raw => createHash('sha256').update(raw).digest('hex');
 const sumOf = async page => { const t = await page.getByText(/Security check/).first().innerText(); const m = /what is (\d+) \+ (\d+)\?/.exec(t); return String(+m[1] + +m[2]); };
 const [ccBefore] = await sql`select value from cms.settings where key = 'cc_email'`;
+const tplBefore = await sql`select key, value from cms.settings where key in ('college_link_subject', 'college_link_body')`;
 
 async function login(browser, username, password, expectOk = true) {
   const ctx = await browser.newContext(), page = await ctx.newPage();
@@ -47,8 +48,10 @@ const cleanup = async () => {
   await sql`delete from cms.audit_log where actor_id in (select id from cms.users where email in (${S1}, ${S2}))`;
   await sql`delete from cms.users where email in (${S1}, ${S2})`;
   await sql`delete from cms.colleges where name like ${'E2E College %'}`;
-  await sql`delete from cms.audit_log where created_at >= ${started} and (action in ('Uploaded colleges', 'Sent registration link', 'Sent student list to college', 'Changed college contact email', 'Switched registration link off', 'Switched registration link on', 'Extended registration link', 'Made a new registration link', 'Student registered', 'Confirmed email') or (action = 'Changed system setting' and object like 'Copy address%') or (action in ('Email sent', 'Email not sent') and (object like ${'%E2E College%'} or object like 'Confirm your email%')))`;
+  await sql`delete from cms.audit_log where created_at >= ${started} and (action in ('Uploaded colleges', 'Sent registration link', 'Sent student list to college', 'Changed college contact email', 'Switched registration link off', 'Switched registration link on', 'Extended registration link', 'Made a new registration link', 'Student registered', 'Confirmed email', 'Added college', 'Edited college', 'Replaced college email', 'Disabled college', 'Enabled college') or (action = 'Changed system setting' and (object like 'Copy address%' or object like 'Email to colleges%')) or (action in ('Email sent', 'Email not sent') and (object like ${'%E2E College%'} or object like 'Confirm your email%')))`;
   if (ccBefore) await sql`update cms.settings set value = ${ccBefore.value} where key = 'cc_email'`; else await sql`delete from cms.settings where key = 'cc_email'`;
+  await sql`delete from cms.settings where key in ('college_link_subject', 'college_link_body')`;
+  for (const r of tplBefore) await sql`insert into cms.settings (key, value) values (${r.key}, ${r.value})`;
 };
 
 const browser = await chromium.launch({ channel: process.env.BROWSER || 'msedge', headless: !process.argv.includes('--headed') });
@@ -56,28 +59,43 @@ try {
   const org = await login(browser, 'organizer', 'organizer123'); const p = org.page;
 
   /* ---- upload colleges ---- */
+  p.on('dialog', d => d.accept());   // the confirm boxes (New link, Disable)
   console.log('\n--- Upload colleges ---');
-  await p.goto(BASE + '/admin/colleges');
+  await p.goto(BASE + '/admin/colleges?upload=1');
   ok(await p.getByRole('heading', { name: 'Copy address' }).count() > 0 && await p.locator('input[aria-label="Copy address for college emails"]').first().inputValue() === (ccBefore?.value ?? 'support@placementhub.online'), 'the Colleges page shows the copy address', ccBefore?.value ?? 'default');
   await p.locator('#col-text').fill(['college name,email', `${COLLEGE},${C_MAIL}`, `No Email College ${stamp},not-an-email`, `,someone@example.invalid`, `${COLLEGE},other@example.invalid`].join('\n'));
   await p.getByRole('button', { name: 'Upload' }).click();
   await p.getByText('1 college added').waitFor({ timeout: 30000 }).catch(() => null);
   const upMsg = await p.locator('form [role=status]').first().innerText().catch(() => '');
-  ok(/1 college added, 0 updated/.test(upMsg), 'a new college is added', upMsg.split('\n')[0]);
+  ok(/1 college added\. 1 already in the list, ignored/.test(upMsg), 'a new college is added; a name repeated in the file is ignored', upMsg.split('\n')[0]);
   const bodyText = await p.locator('main').innerText();
-  ok(/Row 3.*Email address is not valid/.test(bodyText) && /Row 4.*College name is missing/.test(bodyText) && /Row 5.*already in the file/.test(bodyText), 'bad, empty and duplicate rows are skipped with reasons');
+  ok(/Row 3.*Email address is not valid/.test(bodyText) && /Row 4.*College name is missing/.test(bodyText), 'a new college with a bad email, and a row without a name, are skipped with reasons');
+  ok(!/Row 5/.test(bodyText), 'the repeated name is ignored without any error');
   const [col] = await sql`select * from cms.colleges where name = ${COLLEGE}`;
   ok(!!col && col.contact_email === C_MAIL && col.join_code && col.join_code.length >= 30 && col.join_enabled, 'the college has its contact email and a secret link');
   const days = (new Date(col.join_expires_at) - Date.now()) / 86400000;
   ok(days > 29 && days < 31, 'the link is valid for 30 days', days.toFixed(1));
-  await p.reload();
+  const V = BASE + '/admin/colleges/' + col.id;
+  await p.goto(V);
   const linkField = p.locator(`input[aria-label="${COLLEGE}"]`);
   ok((await linkField.inputValue()).endsWith('/join/' + col.join_code), 'the screen shows the link to copy', (await linkField.inputValue()).slice(-14));
-  await p.locator('#col-text').fill(['college name,email', `${COLLEGE.toLowerCase()},${C_MAIL}`].join('\n'));
+  await p.goto(BASE + '/admin/colleges?upload=1');
+  await p.locator('#col-text').fill(['college name,email', `${COLLEGE.toLowerCase()},changed@example.invalid`].join('\n'));
   await p.getByRole('button', { name: 'Upload' }).click();
   await p.getByText('0 colleges added').waitFor({ timeout: 30000 }).catch(() => null);
-  const [n1] = await sql`select count(*)::int n from cms.colleges where lower(name) = ${COLLEGE.toLowerCase()}`;
-  ok(n1.n === 1, 'uploading the same name again (any capitals) does not duplicate the college');
+  const [n1] = await sql`select count(*)::int n, max(contact_email) mail from cms.colleges where lower(name) = ${COLLEGE.toLowerCase()}`;
+  ok(n1.n === 1 && n1.mail === C_MAIL, 'uploading the same name again (any capitals, another email) changes nothing');
+  ok(await p.locator('form .alert.red').count() === 0, 'and shows no error');
+  // The next day: a longer list that repeats the earlier names
+  const B = `E2E College B ${stamp}`, C2 = `E2E College C ${stamp}`;
+  await p.locator('#col-text').fill(['college name,email', `${COLLEGE},whatever@example.invalid`, `${B},b.${stamp}@example.invalid`, `${C2},c.${stamp}@example.invalid`].join('\n'));
+  await p.getByRole('button', { name: 'Upload' }).click();
+  await p.getByText('2 colleges added').waitFor({ timeout: 30000 }).catch(() => null);
+  const dayTwo = await p.locator('form [role=status]').first().innerText().catch(() => '');
+  ok(/2 colleges added\. 1 already in the list, ignored/.test(dayTwo) && await p.locator('form .alert.red').count() === 0, 'a longer list that repeats an earlier name adds only the new ones, with no error', dayTwo.split('\n')[0]);
+  const [n2] = await sql`select count(*)::int n from cms.colleges where name in (${COLLEGE}, ${B}, ${C2})`;
+  const [n3] = await sql`select contact_email from cms.colleges where name = ${COLLEGE}`;
+  ok(n2.n === 3 && n3.contact_email === C_MAIL, 'three colleges exist and the first one kept its email');
 
   /* ---- public page and form checks ---- */
   console.log('\n--- Registration page ---');
@@ -157,30 +175,32 @@ try {
   const rowText = await p.locator('tr', { hasText: COLLEGE }).innerText();
   ok(/1 student/.test(rowText) && /1 through the link/.test(rowText), 'the organiser sees the student counted under the college', rowText.replace(/\s+/g, ' ').slice(0, 120));
 
-  /* ---- link controls ---- */
+  /* ---- link controls (on the college's own page) ---- */
   console.log('\n--- Link controls ---');
-  const rowOf = () => p.locator('tr', { hasText: COLLEGE });
-  await rowOf().getByRole('button', { name: 'Switch off' }).click();
+  const btn = name => p.getByRole('button', { name, exact: true });
+  await p.goto(V);
+  await btn('Switch off').click();
   await p.getByText('Link is off.').waitFor({ timeout: 20000 }).catch(() => null);
   const [off] = await sql`select join_enabled from cms.colleges where id = ${col.id}`;
   ok(off.join_enabled === false, 'Switch off turns the link off');
   await q.goto(BASE + '/join/' + col.join_code);
   ok(await q.getByText('This link is not active').count() > 0, 'the page then refuses registration');
-  const mailOff = await (async () => { await p.reload(); await rowOf().getByRole('button', { name: 'Email link' }).click(); await p.getByText(/switched off/).first().waitFor({ timeout: 20000 }).catch(() => null); return await rowOf().innerText(); })();
-  ok(/switched off/i.test(mailOff), 'emailing a switched-off link is refused with the reason');
-  await p.reload(); await rowOf().getByRole('button', { name: 'Switch on' }).click();
+  await p.reload(); await btn('Email the unique link').click();
+  await p.getByText(/switched off/).first().waitFor({ timeout: 20000 }).catch(() => null);
+  ok(/switched off/i.test(await p.locator('main').innerText()), 'emailing a switched-off link is refused with the reason');
+  await p.reload(); await btn('Switch on').click();
   await p.getByText('Link is on.').waitFor({ timeout: 20000 }).catch(() => null);
   await sql`update cms.colleges set join_expires_at = now() - interval '1 day' where id = ${col.id}`;
   await q.goto(BASE + '/join/' + col.join_code);
   ok(await q.getByText('The registration link has expired').count() > 0, 'an expired link is refused and says so');
   await p.reload();
-  ok(await rowOf().getByText('Link expired').count() > 0, 'the organiser sees "Link expired"');
-  await rowOf().getByRole('button', { name: 'Extend 30 days' }).click();
+  ok(await p.getByText('Link expired').count() > 0, 'the organiser sees "Link expired"');
+  await btn('Extend 30 days').click();
   await p.getByText('Extended by 30 days.').waitFor({ timeout: 20000 }).catch(() => null);
   await q.goto(BASE + '/join/' + col.join_code);
   ok(await q.getByRole('heading', { name: 'Register as a student' }).count() > 0, 'Extend brings the link back');
   await p.reload();
-  await rowOf().getByRole('button', { name: 'New link' }).click();
+  await btn('New link').click();
   await p.getByText('New link made.').waitFor({ timeout: 20000 }).catch(() => null);
   const [col2] = await sql`select join_code from cms.colleges where id = ${col.id}`;
   ok(col2.join_code !== col.join_code, 'New link makes a different code');
@@ -200,27 +220,151 @@ try {
   await p.getByText('Saved.').first().waitFor({ timeout: 20000 }).catch(() => null);
   const [ccNow] = await sql`select value from cms.settings where key = 'cc_email'`;
   ok(ccNow?.value === CC_TEST, 'the copy address is saved from System settings');
-  await p.goto(BASE + '/admin/colleges');
-  await rowOf().getByRole('button', { name: 'Email link' }).click();
+  // The email text lives in System settings, with a ready-made draft
+  const subjBox = p.locator('#tpl-subject'), bodyBox = p.locator('#tpl-body');
+  const defSubject = await subjBox.inputValue(), defBody = await bodyBox.inputValue();
+  ok(defSubject.includes('{college}') && defBody.includes('This is your unique link: {link}') && defBody.length > 300, 'the settings page already has a full default draft, not a blank one', defSubject);
+  ok(await p.getByText('Sample Institute of Technology').count() > 0 && await p.getByText('This is your unique link', { exact: true }).count() > 0, 'a preview shows the draft filled in for a sample college');
+  await bodyBox.fill('Dear {college}, a message without the link.');
+  await p.getByRole('button', { name: 'Save text' }).click();
+  await p.getByText('must contain {link}').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('must contain {link}').count() > 0, 'a text without {link} is refused');
+  ok((await bodyBox.inputValue()).startsWith('Dear {college}, a message without'), 'and what was typed stays in the box');
+  await bodyBox.fill('Dear {college}, your link is {link}. Valid until {valid_until}. {nonsense}');
+  await p.getByRole('button', { name: 'Save text' }).click();
+  await p.getByText('Unknown placeholder').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('Unknown placeholder').count() > 0, 'an unknown {word} is refused');
+  await subjBox.fill('E2E link for {college}');
+  await bodyBox.fill('Hello {college},\n\nThis is your unique link: {link}\n\nIt works until {valid_until}.');
+  await p.getByRole('button', { name: 'Save text' }).click();
+  await p.getByText('Saved. The next link email uses this text.').waitFor({ timeout: 20000 }).catch(() => null);
+  const [savedSubj] = await sql`select value from cms.settings where key = 'college_link_subject'`;
+  ok(savedSubj?.value === 'E2E link for {college}', 'a valid edit is saved');
+  await p.goto(V);
+  await btn('Email the unique link').click();
   await p.getByText(/^Sent to /).first().waitFor({ timeout: 40000 }).catch(() => null);
-  const sentTxt = await rowOf().innerText();
-  ok(sentTxt.includes('Sent to ' + C_MAIL) && sentTxt.includes('copy to ' + CC_TEST), 'Email link reports the contact email and the copy address');
+  const sentTxt = await p.locator('main').innerText();
+  ok(sentTxt.includes('Sent to ' + C_MAIL) && sentTxt.includes('copy to ' + CC_TEST), 'Email the unique link reports the contact email and the copy address');
   await p.reload();
-  await rowOf().getByRole('button', { name: 'Email student list' }).click();
+  await btn('Email the student list').click();
   await p.getByText(/^Student list sent/).first().waitFor({ timeout: 40000 }).catch(() => null);
-  ok((await rowOf().innerText()).includes('Student list sent to ' + C_MAIL), 'Email student list reports the same');
+  ok((await p.locator('main').innerText()).includes('Student list sent to ' + C_MAIL), 'Email the student list reports the same');
   const mails = await sql`select object, note from cms.audit_log where action = 'Email sent' and created_at >= ${started} and object like ${'%' + COLLEGE + '%'} order by created_at`;
-  ok(mails.length === 2 && mails.every(m => m.note.includes('CC ' + CC_TEST)), 'both emails are in the audit trail with the copy address', mails.map(m => m.object.split(':')[0]).join(' | '));
+  ok(mails.some(m => m.object === 'E2E link for ' + COLLEGE), 'the link email used the edited subject', mails.map(m => m.object).join(' | '));
+  ok(mails.length === 2 && mails.every(m => m.note.includes('CC ' + CC_TEST)), 'both emails are in the audit trail with the copy address');
   const [sent] = await sql`select join_sent_at, join_sent_by, list_sent_at from cms.colleges where id = ${col.id}`;
   ok(!!sent.join_sent_at && !!sent.join_sent_by && !!sent.list_sent_at, 'the college records when each email went out');
   await p.reload();
-  ok(/Link emailed/.test(await rowOf().innerText()) && /List emailed/.test(await rowOf().innerText()), 'the screen shows when they were sent');
-  await p.locator('tr', { hasText: COLLEGE }).locator('input[type=email]').fill('');
-  await rowOf().getByRole('button', { name: 'Save' }).click();
-  await p.getByText('Email removed.').waitFor({ timeout: 20000 }).catch(() => null);
-  await rowOf().getByRole('button', { name: 'Email link' }).click();
-  await p.getByText(/no contact email/).first().waitFor({ timeout: 20000 }).catch(() => null);
-  ok(/no contact email/.test(await rowOf().innerText()), 'a college without a contact email cannot be mailed, with the reason');
+  const viewText = await p.locator('main').innerText();
+  ok(/Emailed /.test(viewText) && /The list was emailed/.test(viewText), 'the college page shows when they were sent');
+  /* ---- the list, edit, replace the email, disable ---- */
+  console.log('\n--- College records ---');
+  await p.goto(BASE + '/admin/colleges?q=' + stamp);
+  ok(await p.locator('tbody tr').count() >= 3 && await p.getByRole('link', { name: `View ${COLLEGE}`, exact: true }).count() === 1, 'the list is a table with a row per college and a View icon on each');
+  ok(await p.getByRole('link', { name: `Edit ${COLLEGE}`, exact: true }).count() === 1 && await p.getByRole('button', { name: `Email the unique link to ${COLLEGE}`, exact: true }).count() === 1, 'each row has Edit and Email icons');
+  await p.goto(BASE + '/admin/colleges?q=zzz-no-such-college-' + stamp);
+  ok(await p.getByText('No college matches your search.').count() > 0, 'a search with no match says so');
+  await p.goto(BASE + '/admin/colleges?q=' + B.toLowerCase());
+  ok(await p.locator('tbody tr').count() === 1, 'search finds one college by part of its name');
+  await p.getByRole('button', { name: `Email the unique link to ${B}`, exact: true }).click();
+  await p.getByText(/No valid recipient/).first().waitFor({ timeout: 30000 }).catch(() => null);
+  ok(await p.getByText(/No valid recipient/).count() > 0, 'the Email icon on a row sends, and shows the result under the icon');
+
+  // the email cannot be edited
+  await p.goto(V + '/edit');
+  ok(await p.getByText('Cannot be changed').count() > 0 && await p.locator('input[name=email]').count() === 0, 'on the edit page the contact email is shown but cannot be edited');
+  const NEW_NAME = COLLEGE + ' Renamed', PERSON = 'Dr. E2E Person';
+  await p.getByLabel('College name').fill(B);
+  await p.getByRole('button', { name: 'Save changes' }).click();
+  await p.getByText('A college with this name is already in the list.').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('A college with this name is already in the list.').count() > 0, 'a name that another active college has is refused');
+  await p.getByLabel('College name').fill(NEW_NAME);
+  await p.getByLabel('Contact person').fill(PERSON);
+  await p.getByRole('button', { name: 'Save changes' }).click();
+  await p.waitForURL(x => x.pathname === '/admin/colleges/' + col.id, { timeout: 30000 }).catch(() => null);
+  const [ed] = await sql`select name, contact_name, contact_email from cms.colleges where id = ${col.id}`;
+  ok(ed.name === NEW_NAME && ed.contact_name === PERSON && ed.contact_email === C_MAIL, 'name and contact person are saved; the email is unchanged');
+  const [moved] = await sql`select college from cms.users where email = ${S1}`;
+  ok(moved.college === NEW_NAME, 'the students of the college moved with its new name');
+  ok(await p.getByText(PERSON).count() > 0, 'the college page shows the contact person');
+
+  // the email is wrong: new record, old one disabled
+  await p.goto(V + '/edit');
+  await p.getByLabel('Correct email').fill(C_MAIL);
+  await p.getByRole('button', { name: 'Replace the email' }).click();
+  await p.getByText('This is the same email.').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('This is the same email.').count() > 0, 'replacing with the same email is refused');
+  const GOOD = `e2e.good.${stamp}@example.invalid`;
+  await p.getByLabel('Correct email').fill(GOOD);
+  await p.getByRole('button', { name: 'Replace the email' }).click();
+  await p.getByText('Tick the box to confirm.').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('Tick the box to confirm.').count() > 0, 'it needs the confirmation tick');
+  await p.getByRole('checkbox', { name: /I understand/ }).check();
+  await p.getByRole('button', { name: 'Replace the email' }).click();
+  await p.waitForURL(x => x.pathname.startsWith('/admin/colleges/') && x.pathname !== '/admin/colleges/' + col.id && !x.pathname.endsWith('/edit'), { timeout: 30000 }).catch(() => null);
+  const [oldRec] = await sql`select * from cms.colleges where id = ${col.id}`;
+  const [newRec] = await sql`select * from cms.colleges where contact_email = ${GOOD}`;
+  ok(!!oldRec && !!oldRec.disabled_at && oldRec.replaced_by === newRec?.id && oldRec.join_enabled === false && oldRec.contact_email === C_MAIL, 'the old record is disabled and kept, with its wrong email and a pointer to the new one');
+  ok(!!newRec && !newRec.disabled_at && newRec.name === NEW_NAME && newRec.contact_name === PERSON && newRec.join_code !== oldRec.join_code, 'a new record has the corrected email, the same name and contact person, and its own link');
+  ok(p.url().endsWith('/admin/colleges/' + newRec.id), 'the page opens the new record');
+  ok(await p.getByText('This record replaced an earlier one').count() > 0, 'the new record says which record it replaced');
+  await q.goto(BASE + '/join/' + oldRec.join_code);
+  ok(await q.getByText('This link is not active').count() > 0, 'the old record\'s link no longer works');
+  await q.goto(BASE + '/join/' + newRec.join_code);
+  ok(await q.getByRole('heading', { name: 'Register as a student' }).count() > 0 && await q.getByText(NEW_NAME).count() > 0, 'the new record\'s link works, for the same college name');
+  await p.goto(V);
+  ok(await p.getByText('This record is disabled').count() > 0 && await p.getByRole('button', { name: 'Email the unique link', exact: true }).count() === 0 && await p.getByRole('link', { name: 'Edit', exact: true }).count() === 0, 'the disabled record shows its state and offers no edit and no emails');
+  ok(await p.getByRole('button', { name: 'Enable this record', exact: true }).count() === 0, 'a record that was replaced cannot be enabled again');
+  await p.goto(V + '/edit');
+  ok(!p.url().includes('/edit'), 'its edit page sends you back to the view');
+  await p.goto(BASE + '/admin/colleges?q=' + stamp);
+  ok(await p.getByText(C_MAIL).count() === 0, 'the active list no longer shows the disabled record');
+  await p.goto(BASE + '/admin/colleges?status=disabled&q=' + stamp);
+  ok(await p.getByText(C_MAIL).count() > 0 && await p.getByText('Disabled', { exact: true }).count() > 0, 'the Disabled tab shows it');
+  // an old list that still has the wrong email does not bring it back
+  await p.goto(BASE + '/admin/colleges?upload=1');
+  await p.locator('#col-text').fill(['college name,email', `Old List College ${stamp},${C_MAIL}`].join('\n'));
+  await p.getByRole('button', { name: 'Upload' }).click();
+  await p.getByText('0 colleges added').waitFor({ timeout: 30000 }).catch(() => null);
+  const [again] = await sql`select count(*)::int n from cms.colleges where contact_email = ${C_MAIL} or name = ${'Old List College ' + stamp}`;
+  ok(again.n === 1, 'a row with the wrong email from an old list is ignored, even though that record is disabled', String(again.n));
+
+  // disable and enable by hand
+  const NV = BASE + '/admin/colleges/' + newRec.id;
+  await p.goto(NV);
+  await btn('Disable this record').click();
+  await p.getByText(/^Disabled\./).first().waitFor({ timeout: 20000 }).catch(() => null);
+  const [dis] = await sql`select disabled_at, replaced_by from cms.colleges where id = ${newRec.id}`;
+  ok(!!dis.disabled_at && dis.replaced_by === null, 'Disable keeps the record and marks it disabled');
+  await q.goto(BASE + '/join/' + newRec.join_code);
+  ok(await q.getByText('This link is not active').count() > 0, 'a disabled record\'s link does not work');
+  await p.goto(NV);
+  await btn('Enable this record').click();
+  await p.getByText(/^Enabled\./).first().waitFor({ timeout: 20000 }).catch(() => null);
+  const [en] = await sql`select disabled_at from cms.colleges where id = ${newRec.id}`;
+  ok(en.disabled_at === null, 'Enable brings it back');
+  const [all3] = await sql`select count(*)::int n from cms.colleges where name like ${'E2E College %'}`;
+  ok(all3.n === 4, 'nothing was deleted: the old record, the new one and the two others are all there', String(all3.n));
+  await p.goto(BASE + '/admin/colleges');
+  ok(await p.getByRole('link', { name: 'Add college' }).count() > 0, 'the list has an Add college button');
+  await p.goto(BASE + '/admin/colleges/new');
+  await p.getByLabel('College name').fill(`E2E College D ${stamp}`);
+  await p.getByLabel('Contact email').fill(GOOD);
+  await p.getByRole('button', { name: 'Add college' }).click();
+  await p.getByText('A college with this email is already in the list.').waitFor({ timeout: 20000 }).catch(() => null);
+  ok(await p.getByText('A college with this email is already in the list.').count() > 0, 'adding a college with an email that is already used is refused');
+  await p.getByLabel('Contact email').fill(`d.${stamp}@example.invalid`);
+  await p.getByLabel('Contact person').fill('Ms. D');
+  await p.getByRole('button', { name: 'Add college' }).click();
+  await p.waitForURL(x => x.pathname === '/admin/colleges', { timeout: 30000 }).catch(() => null);
+  const [d] = await sql`select contact_name, join_code from cms.colleges where name = ${`E2E College D ${stamp}`}`;
+  ok(d?.contact_name === 'Ms. D' && !!d.join_code, 'Add college makes a record with its own link');
+  // Put the default text back from the settings page
+  await p.goto(BASE + '/admin/settings');
+  await p.getByRole('button', { name: 'Restore the default text' }).click();
+  await p.getByText('The default text is back.').waitFor({ timeout: 20000 }).catch(() => null);
+  const [gone] = await sql`select count(*)::int n from cms.settings where key in ('college_link_subject', 'college_link_body')`;
+  ok(gone.n === 0 && (await p.locator('#tpl-subject').inputValue()) === defSubject, 'Restore the default text brings the draft back');
 
   /* ---- faculty view ---- */
   console.log('\n--- College and faculty view ---');
@@ -243,7 +387,7 @@ try {
   /* ---- audit ---- */
   console.log('\n--- Audit trail ---');
   const acts = new Set((await sql`select distinct action from cms.audit_log where created_at >= ${started}`).map(r => r.action));
-  for (const a of ['Uploaded colleges', 'Student registered', 'Confirmed email', 'Sent registration link', 'Sent student list to college', 'Switched registration link off', 'Extended registration link', 'Made a new registration link', 'Changed college contact email'])
+  for (const a of ['Uploaded colleges', 'Student registered', 'Confirmed email', 'Sent registration link', 'Sent student list to college', 'Switched registration link off', 'Extended registration link', 'Made a new registration link', 'Edited college', 'Replaced college email', 'Disabled college', 'Enabled college', 'Added college'])
     ok(acts.has(a), `the audit trail has "${a}"`);
   await org.ctx.close();
 } catch (e) {

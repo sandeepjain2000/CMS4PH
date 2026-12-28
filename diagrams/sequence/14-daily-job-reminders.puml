@@ -1,0 +1,22 @@
+@startuml
+title Daily job at 08:00 IST: missing links and reminders
+autonumber
+participant "Daily job\n(Vercel cron)" as Cron
+database Database as DB
+participant "Microsoft Teams" as Teams
+participant "Email service" as Mail
+actor "Judge and team" as P
+
+Cron -> Cron : Check the secret in the request
+Cron -> DB : Slots with a team and judge but no link
+loop each slot
+  Cron -> Teams : Create meeting
+  Cron -> DB : Save link
+end
+Cron -> DB : Slots starting in the next 36 hours,\nreminder not yet sent,\nevent is live
+loop each slot
+  Cron -> Mail : Reminder with time and link
+  Mail --> P : Email
+  Cron -> DB : Mark reminder sent (once per slot)
+end
+@enduml

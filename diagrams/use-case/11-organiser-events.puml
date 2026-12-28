@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Organiser (events)
+actor Organiser
+
+rectangle "Competition Management System" {
+  usecase "Create and edit event" as U1
+  usecase "Add and edit stages" as U2
+  usecase "Delete stage, then restore it" as U3
+  usecase "Assign judges, faculty\nand sponsors" as U4
+  usecase "Publish event" as U5
+  usecase "Close event step by step" as U6
+  usecase "Archive and restore event" as U7
+  usecase "Set prizes" as U8
+}
+
+Organiser --> U1
+Organiser --> U2
+Organiser --> U4
+Organiser --> U5
+Organiser --> U6
+Organiser --> U7
+Organiser --> U8
+U3 .> U2 : <<extend>>
+U5 ..> U2 : <<include>>
+
+note right of U7
+  Only draft, closed or disclosed
+  events can be archived.
+end note
+@enduml

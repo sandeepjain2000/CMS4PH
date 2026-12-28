@@ -151,7 +151,8 @@ export async function unreadCount(userId: string) {
 export const inboxOf = (userId: string) =>
   db().select().from(s.notifications).where(eq(s.notifications.userId, userId)).orderBy(desc(s.notifications.at)).limit(80);
 
-export const collegesAll = () => db().select().from(s.colleges).orderBy(asc(s.colleges.name));
+/* Colleges in use. Disabled records are kept but left out (the Colleges screen can show them). */
+export const collegesAll = () => db().select().from(s.colleges).where(isNull(s.colleges.disabledAt)).orderBy(asc(s.colleges.name));
 export const auditAll = (limit = 80) =>
   db().select({ id: s.auditLog.id, at: s.auditLog.at, action: s.auditLog.action, object: s.auditLog.object, note: s.auditLog.note, eventId: s.auditLog.eventId, who: s.users.name })
     .from(s.auditLog).leftJoin(s.users, eq(s.users.id, s.auditLog.actorId)).orderBy(desc(s.auditLog.at)).limit(limit);

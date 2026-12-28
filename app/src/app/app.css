@@ -89,3 +89,26 @@ details.reject[open]>form{max-width:520px}
 .demo-creds code,.t code{font:500 12px ui-monospace,Consolas,monospace;background:hsl(var(--muted));border-radius:4px;padding:1px 5px}
 .chk{display:inline-flex;gap:8px;align-items:center;font-size:13px}
 .sb .navg+.lbl{margin-top:6px}
+
+/* Table toolbar and row action icons (Colleges list) */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.toolbar .in{height:34px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid hsl(var(--border));border-radius:6px;background:#fff;color:hsl(var(--foreground));cursor:pointer;text-decoration:none;padding:0;font:inherit}
+.icon-btn:hover{background:hsl(var(--muted));color:var(--brand)}
+.icon-btn:focus-visible,.menu>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row-icons{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.row-icons form{margin:0}
+/* A small dropdown for the less common actions. Closed by default; opens under the dots button. */
+.menu{position:relative;display:inline-block}
+.menu>summary{list-style:none}
+.menu>summary::-webkit-details-marker{display:none}
+.menu-pop{position:absolute;right:0;top:36px;z-index:20;min-width:230px;background:#fff;border:1px solid hsl(var(--border));border-radius:8px;box-shadow:0 8px 24px rgb(15 23 42/.14);padding:6px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.menu-pop .btn{width:100%;justify-content:flex-start;border-color:transparent;background:transparent}
+.menu-pop .btn:hover{background:hsl(var(--muted))}
+.menu-pop .btn.dg{color:var(--fail-text)}
+.menu-sep{height:1px;background:hsl(var(--border));margin:2px 0}
+.t tr.is-off td{opacity:.62}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:13px;margin:0}
+.kv dt{color:hsl(var(--muted-foreground))}
+.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media (max-width:640px){.kv{grid-template-columns:1fr}}

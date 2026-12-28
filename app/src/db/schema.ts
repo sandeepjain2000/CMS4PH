@@ -228,7 +228,13 @@ export const colleges = cms.table('colleges', {
   verifiedBy: text('verified_by').references(() => users.id),
   verifiedAt: ts('verified_at'),
   // Student registration: one contact email, one secret link. The link can be switched off, expires and can be replaced.
-  contactEmail: text('contact_email'),
+  contactEmail: text('contact_email'),   // the college's identity: set once, never changed (a wrong one is replaced by a new record)
+  contactName: text('contact_name'),
+  // A disabled record is kept but can no longer be used (no link, no emails). replacedBy points at the record that took over.
+  disabledAt: ts('disabled_at'),
+  disabledBy: text('disabled_by'),
+  disabledReason: text('disabled_reason'),
+  replacedBy: text('replaced_by'),
   joinCode: text('join_code').unique(),
   joinEnabled: boolean('join_enabled').notNull().default(true),
   joinExpiresAt: ts('join_expires_at'),
@@ -373,6 +379,14 @@ export const sessionSlots = cms.table('session_slots', {
   remindedAt: ts('reminded_at'),
 }, t => [index('session_slots_stage_idx').on(t.stageId, t.startsAt)]);
 
+/* Which reminder emails went out. One row per slot, reminder time (minutes before the session) and audience:
+   'judge', or 'team:<team id>' so a team given the slot later still gets its reminders. */
+export const sessionReminderLog = cms.table('session_reminder_log', {
+  slotId: text('slot_id').notNull().references(() => sessionSlots.id, { onDelete: 'cascade' }),
+  offsetMinutes: integer('offset_minutes').notNull(),
+  audience: text('audience').notNull(),
+  sentAt: ts('sent_at').notNull().defaultNow(),
+}, t => [primaryKey({ columns: [t.slotId, t.offsetMinutes, t.audience], name: 'session_reminder_log_pk' })]);
 export const messageThreads = cms.table('message_threads', {
   id: text('id').primaryKey(),
   eventId: text('event_id').notNull().references(() => events.id, { onDelete: 'cascade' }),

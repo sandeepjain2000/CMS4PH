@@ -1,0 +1,23 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Organiser (everything the super admin can do)
+actor Organiser
+
+rectangle "Competition Management System" {
+  usecase "Accounts\n(import, invite, reset,\ndisable, verify faculty)\nsee 08" as U1
+  usecase "Colleges and\nregistration links\nsee 09" as U2
+  usecase "Audit trail, reports\nand settings\nsee 10" as U3
+}
+
+Organiser --> U1
+Organiser --> U2
+Organiser --> U3
+
+note bottom of U2
+  The organiser holds every permission,
+  so each use case in diagrams 08 to 10
+  also belongs to the organiser.
+end note
+@enduml

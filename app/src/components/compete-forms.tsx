@@ -3,7 +3,7 @@ import { useActionState } from 'react';
 import { Field, Submit } from './forms';
 import {
   assignSlotTeam, createMeetForSlot, fetchRecording, openTicket, postAnnouncement, replyThread, replyTicket,
-  respondSurvey, saveCollege, saveEval, savePayout, savePrizes, saveSessionWindow, saveSubmission,
+  respondSurvey, saveEval, savePayout, savePrizes, saveSessionWindow, saveSubmission,
   saveSurvey, saveTeam, saveVenue, startThread, testTeamsConnection, type State,
 } from '@/app/(app)/events/compete-actions';
 import { FileUpload, type UploadedFile } from './file-upload';
@@ -257,24 +257,6 @@ export function SurveyRespond({ eventId, surveyId }: { eventId: string; surveyId
       <select className="in" name="rating" defaultValue="5">{[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}</select>
       <textarea className="in mt2" name="comment" rows={2} placeholder="Optional comment" />
       <Err s={state} /><div className="mt2"><Submit busy="Sending…" className="btn p sm">Submit</Submit></div>
-    </form>
-  );
-}
-
-export function CollegeForm({ initial }: { initial?: { id: string; name: string; shortName: string | null; address: string | null; city: string | null; state: string | null; pin: string | null; maps: string | null; guides: string | null } }) {
-  const [state, action] = useActionState(saveCollege, {});
-  return (
-    <form action={action} className="card">
-      {initial && <input type="hidden" name="id" value={initial.id} />}
-      <Field label="Name" name="name" required>{p => <input className="in" id={p.id} name="name" defaultValue={initial?.name} required />}</Field>
-      <Field label="Short name" name="shortName">{p => <input className="in" id={p.id} name="shortName" defaultValue={initial?.shortName ?? ''} />}</Field>
-      <Field label="Address" name="address">{p => <input className="in" id={p.id} name="address" defaultValue={initial?.address ?? ''} />}</Field>
-      <Field label="City" name="city">{p => <input className="in" id={p.id} name="city" defaultValue={initial?.city ?? ''} />}</Field>
-      <Field label="State" name="state">{p => <input className="in" id={p.id} name="state" defaultValue={initial?.state ?? ''} />}</Field>
-      <Field label="PIN" name="pin">{p => <input className="in" id={p.id} name="pin" defaultValue={initial?.pin ?? ''} />}</Field>
-      <Field label="Maps link" name="maps">{p => <input className="in" id={p.id} name="maps" defaultValue={initial?.maps ?? ''} />}</Field>
-      <Field label="Guides (JSON or notes)" name="guides">{p => <textarea className="in" id={p.id} name="guides" rows={2} defaultValue={initial?.guides ?? ''} />}</Field>
-      <Err s={state} /><div className="mt3"><Submit busy="Saving…">{initial ? 'Save' : 'Add college'}</Submit></div>
     </form>
   );
 }

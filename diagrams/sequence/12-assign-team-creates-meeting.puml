@@ -1,0 +1,24 @@
+@startuml
+title Assign a team to a slot: the Teams link is created
+autonumber
+actor Organiser
+participant "Sessions page" as S
+database Database as DB
+participant "Microsoft Teams" as Teams
+participant "Email service" as Mail
+actor "Judge and team" as P
+
+Organiser -> S : Give a team the judge's booked slot
+S -> DB : Save team on the slot, audit entry
+S -> Teams : Create online meeting\n(open lobby, everyone presents, auto-record)
+alt Teams answers
+  Teams --> S : Join link
+  S -> DB : Save link, audit entry
+  S -> Mail : Link and calendar file
+  Mail --> P : Email to judge and team members
+  S --> Organiser : Team assigned, link ready
+else Teams unavailable
+  S -> DB : Keep the slot, note the error
+  S --> Organiser : Message: link missing\n(retried by the daily job, or press\n"Create Teams meeting")
+end
+@enduml

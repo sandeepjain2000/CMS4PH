@@ -1,0 +1,32 @@
+@startuml
+title Student registers through a college link
+autonumber
+actor Student
+participant "Registration page" as Join
+database Database as DB
+participant "Email service" as Mail
+
+Student -> Join : Open /join/<code>
+Join -> DB : Find college by code
+alt link off, expired or unknown
+  Join --> Student : "This link is not active"
+else active
+  Join --> Student : Form with the college name\n(not editable)
+  Student -> Join : Name, email, password, sum, privacy tick
+  Join -> Join : Check fields, the sum,\nand the limit of 40 an hour
+  alt something is wrong
+    Join --> Student : Errors and a new sum
+  else all fine
+    Join -> DB : Is the email already known?
+    alt new address
+      Join -> DB : Create student, status "unconfirmed",\nparticipant ID, audit entry
+      Join -> Mail : Confirmation link (valid 2 days)
+    else earlier registration not confirmed
+      Join -> Mail : New confirmation link\n(password is not changed)
+    else active account
+      Join -> Join : Nothing is sent or changed
+    end
+    Join --> Student : Same neutral message each time:\n"We sent a link to ..."
+  end
+end
+@enduml

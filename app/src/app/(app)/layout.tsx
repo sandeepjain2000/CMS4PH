@@ -47,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </>}
           </nav>
           <div className="foot">
+            {can(u, 'events.manage') && <NavLink href="/account/reminders">Session reminders</NavLink>}
             <NavLink href="/account/profile">My profile</NavLink>
             <NavLink href="/account/password">Change password</NavLink>
             <NavLink href="/privacy">Privacy policy</NavLink>

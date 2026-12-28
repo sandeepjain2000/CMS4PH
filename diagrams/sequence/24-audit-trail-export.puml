@@ -1,0 +1,17 @@
+@startuml
+title View and export the audit trail
+autonumber
+actor "Organiser or\nsuper admin" as U
+participant "Audit trail page" as A
+database Database as DB
+
+U -> A : Open Audit trail
+A -> DB : Latest 50 entries
+U -> A : Filter by dates, person, action, event, text; sort
+A -> DB : Matching entries (50 per page)
+A --> U : Table
+U -> A : Download CSV
+A -> DB : All matching entries
+A -> DB : Audit entry "Exported the audit trail"
+A --> U : CSV file
+@enduml

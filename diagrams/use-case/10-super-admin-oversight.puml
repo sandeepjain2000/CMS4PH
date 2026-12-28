@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Super admin (oversight)
+actor "Super admin" as Admin
+
+rectangle "Competition Management System" {
+  usecase "View audit trail" as U1
+  usecase "Export audit trail (CSV)" as U2
+  usecase "View teams and members\nreport" as U3
+  usecase "Export report (CSV)" as U4
+  usecase "Change system settings" as U5
+  usecase "Test email setup" as U6
+  usecase "Restore demo passwords" as U7
+}
+
+Admin --> U1
+Admin --> U3
+Admin --> U5
+U2 .> U1 : <<extend>>
+U4 .> U3 : <<extend>>
+U5 ..> U6 : <<include>>
+U5 ..> U7 : <<include>>
+@enduml

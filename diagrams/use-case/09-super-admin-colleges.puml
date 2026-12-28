@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Super admin (colleges and registration links)
+actor "Super admin" as Admin
+
+rectangle "Competition Management System" {
+  usecase "Upload colleges and\ncontact emails (CSV)" as U1
+  usecase "Copy a college's\nregistration link" as U2
+  usecase "Switch link off or on" as U3
+  usecase "Extend link by 30 days" as U4
+  usecase "Make a new link" as U5
+  usecase "Email link to college\n(copy to CC address)" as U6
+  usecase "Email student list\nto college" as U7
+  usecase "Set copy (CC) address" as U8
+}
+
+Admin --> U1
+Admin --> U2
+Admin --> U3
+Admin --> U4
+Admin --> U5
+Admin --> U6
+Admin --> U7
+Admin --> U8
+U1 ..> U2 : <<include>>
+U6 .> U2 : <<extend>>
+@enduml

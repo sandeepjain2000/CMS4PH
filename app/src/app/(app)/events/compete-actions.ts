@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
-import { newJoinCode, newJoinExpiry } from '@/lib/college-join';
 import { db, schema as s } from '@/db';
 import type { TicketStatus } from '@/db/schema';
 import { currentUser } from '@/lib/session';
@@ -509,26 +508,6 @@ export async function markRead(): Promise<void> {
   if (!u) return;
   await db().update(s.notifications).set({ read: true }).where(eq(s.notifications.userId, u.id));
   revalidatePath('/inbox');
-}
-
-export async function saveCollege(_: State, f: FormData): Promise<State> {
-  const u = await currentUser();
-  if (!u) redirect('/login');
-  const { can } = await import('@/lib/permissions');
-  if (!can(u, 'system.settings') && !can(u, 'users.manage')) return { error: 'You cannot manage colleges.' };
-  const id = str(f, 'id', 80) || nid('c');
-  const name = str(f, 'name', 160);
-  if (!name) return { error: 'Enter the college name.' };
-  const row = {
-    name, shortName: str(f, 'shortName', 20) || null, address: str(f, 'address', 300) || null, city: str(f, 'city', 80) || null,
-    state: str(f, 'state', 80) || null, pin: str(f, 'pin', 12) || null, maps: str(f, 'maps', 400) || null, guides: str(f, 'guides', 2000) || null,
-  };
-  const [existing] = await db().select({ id: s.colleges.id }).from(s.colleges).where(eq(s.colleges.id, id)).limit(1);
-  if (existing) await db().update(s.colleges).set(row).where(eq(s.colleges.id, id));
-  else await db().insert(s.colleges).values({ id, ...row, joinCode: newJoinCode(), joinExpiresAt: newJoinExpiry() });
-  await recordAudit({ actorId: u.id, action: existing ? 'Edited college' : 'Added college', object: name, note: [row.city, row.state].filter(Boolean).join(', ') });
-  revalidatePath('/admin/colleges');
-  return { ok: 'College saved.' };
 }
 
 export async function verifyCollege(f: FormData): Promise<void> {

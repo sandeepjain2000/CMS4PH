@@ -1,0 +1,22 @@
+@startuml
+title Judge scores a team
+autonumber
+actor Judge
+participant "Judging page" as J
+database Database as DB
+actor Organiser
+
+Judge -> J : Open an assigned team
+J -> DB : Read the team's submissions for the stage
+J --> Judge : Submissions and the evaluation form
+Judge -> J : Save as draft
+J -> DB : Save draft evaluation, audit entry
+Judge -> J : Submit evaluation
+J -> DB : Save submitted evaluation, audit entry
+Organiser -> J : Review all evaluations
+J --> Organiser : Scores per judge
+note over J, Organiser
+  Results reach students and faculty
+  only when the organiser discloses them.
+end note
+@enduml

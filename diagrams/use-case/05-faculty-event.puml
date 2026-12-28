@@ -1,0 +1,19 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Faculty (events)
+actor Faculty
+
+rectangle "Competition Management System" {
+  usecase "See events of\nmy college" as U1
+  usecase "Add, remove and\nrestore venues" as U2
+  usecase "View event results" as U3
+  usecase "Use discussion forum" as U4
+}
+
+Faculty --> U1
+Faculty --> U2
+Faculty --> U3
+Faculty --> U4
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Judge
+actor Judge
+
+rectangle "Competition Management System" {
+  usecase "Book session slot" as U1
+  usecase "Receive reminders (email)" as U2
+  usecase "Join Teams session" as U3
+  usecase "View team submissions" as U4
+  usecase "Score teams" as U5
+  usecase "Give feedback" as U6
+  usecase "View results" as U7
+}
+
+Judge --> U1
+Judge --> U3
+Judge --> U4
+Judge --> U5
+Judge --> U7
+U1 ..> U2 : <<include>>
+U5 ..> U4 : <<include>>
+U6 .> U5 : <<extend>>
+@enduml

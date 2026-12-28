@@ -1,0 +1,16 @@
+@startuml
+title Delete a stage and restore it
+autonumber
+actor Organiser
+participant "Event page" as E
+database Database as DB
+
+Organiser -> E : Delete stage "Bravo" (stage 2 of 3)
+E -> E : Allowed? Not yet opened, or the event is a draft
+E -> DB : Mark deleted, remember place 2,\nmove stage 3 up to 2, audit entry
+E --> Organiser : "Deleted stages" list shows Bravo
+
+Organiser -> E : Restore Bravo
+E -> DB : Move later stages down,\nput Bravo back at place 2, audit entry
+E --> Organiser : Order is 1, 2, 3 again
+@enduml

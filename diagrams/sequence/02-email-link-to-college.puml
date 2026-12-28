@@ -1,0 +1,25 @@
+@startuml
+title Email the registration link to a college
+autonumber
+actor Organiser
+participant "Colleges screen" as CS
+database Database as DB
+participant "Email service" as Mail
+actor "College contact" as College
+
+Organiser -> CS : Email link
+CS -> DB : Read college, link state, copy (CC) address
+alt no contact email, link off or link expired
+  CS --> Organiser : Refused, with the reason
+else ready
+  CS -> Mail : Link email to the contact,\nCC to the copy address
+  alt sent
+    Mail --> College : Registration link
+    CS -> DB : Save "link emailed" time and who sent it
+    CS -> DB : Audit entries (email and action)
+    CS --> Organiser : "Sent to ..., copy to ..."
+  else mail service fails
+    CS --> Organiser : Error message
+  end
+end
+@enduml

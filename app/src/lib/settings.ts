@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { DEFAULT_LINK_BODY, DEFAULT_LINK_SUBJECT } from '@/lib/college-mail-defaults';
 import { db, schema as s } from '@/db';
 
 // System settings and their defaults. Add new keys here.
@@ -9,6 +10,10 @@ const DEFAULTS = {
   ph_deeplink: 'true',
   ph_results: 'false',
   ai_assist: 'false',
+  precise_timer_at: '', // when the 5-minute reminder timer last called the job (set by the job itself)
+  reminder_offsets: '1440', // minutes before a session when judges and teams get an email, smallest first: "30,240,1440"
+  college_link_subject: DEFAULT_LINK_SUBJECT, // the email that sends a college its registration link (System settings)
+  college_link_body: DEFAULT_LINK_BODY,
   cc_email: 'support@placementhub.online', // copied on every email to a college (registration link, student list)
 } as const;
 export type SettingKey = keyof typeof DEFAULTS;

@@ -1,0 +1,23 @@
+@startuml
+title Fetch a session recording
+autonumber
+actor Organiser
+participant "Sessions page\nor daily job" as S
+participant "Microsoft Teams" as Teams
+participant "File storage (S3)" as S3
+database Database as DB
+actor "Event members" as M
+
+Organiser -> S : Fetch recording\n(or the daily job does it for finished sessions)
+S -> Teams : List recordings of the meeting
+alt no recording yet
+  S --> Organiser : "No recording found yet"
+else found
+  Teams --> S : Recording file
+  S -> S3 : Copy to competitions/<event>/recordings/
+  S -> DB : Save the recording link, audit entry
+  S --> Organiser : Recording saved
+  M -> S : Open the Sessions page
+  S --> M : Recording link\n(served through a short-lived file link)
+end
+@enduml

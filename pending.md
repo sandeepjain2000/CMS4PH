@@ -9,6 +9,41 @@ This note covers **product work that is not finished**. Integrations flags on Ad
 
 ---
 
+## Owner's to-do list (read this first)
+
+Set on 28 Dec 2026. Whenever the owner asks "what is pending", list **all** of these, grouped by due date, including the ones not due yet. Remove an item only when the owner says it is done.
+
+**Highest priority: tomorrow (Tue 29 Dec)**
+1. **Event joining: the organiser adds students to an event.** Not built, and the system is not fully usable without it. We had assumed one event; in fact many events run at the same time, each with its own seats. Decided so far: the **organiser** adds students into an event, and seats are per event. Not yet explained or designed in detail: how the organiser picks students (by college, by search, from a CSV), what happens when seats run out, whether a student can be in several events, what the student sees. First task tomorrow: agree the design, then build it. (Registering through a college link still creates the account only.)
+2. **Microsoft 365 subscription alert (owner's action).** Set an alert so a Microsoft billing or renewal email is never missed. If the subscription lapses, Teams meeting creation fails again (error 9037) and recordings may be lost. Very important.
+
+**Next 1 or 2 days (by Wed 30 Dec)**
+3. **Upload the real college list** on System > Colleges (college name, email, optional contact person). The three existing colleges have no contact email yet. Students typed in with names that are not in the list ("VIT Pune", "VIIT PUNE") are not counted under any college until a college with exactly that name exists, or the students are corrected.
+4. **Real faculty accounts** through Users and passwords > Import from CSV. Faculty cannot see student emails or the export until the organiser verifies their college on the Users page.
+5. **Real email test.** Put one of the owner's own addresses as a test college's contact email, press the mail icon, and look at the link email in a real inbox. Then register as a student with a Gmail address through that link and confirm the email, to see the whole flow and the confirmation email for real. (Tests so far used addresses that cannot receive mail.)
+6. **Teams guest-start test.** Join the throwaway Teams meeting from a private browser window to confirm a guest can start it. Afterwards ask the assistant to delete that meeting (its id is in `%TEMP%\joinmeeting.id` on the owner's PC; if the file is gone, the join link was shared in chat).
+
+**Within about 1 week (by Mon 4 Jan)**
+7. **Hide the demo accounts** on the sign-in page (System settings) before real students or colleges use the system. Open question: also disable the demo accounts then? Not decided.
+
+**In 1 to 2 weeks (by Mon 11 Jan)**
+8. **Teams recording copy to S3** is untested; it is proven after the first real recorded session (use "Fetch recording" on Sessions, or the daily job). Neither urgent nor important.
+9. **Replace the current captcha.** Think about it after 2 weeks. The simple "what is 4 + 7" sum stops basic scripts only; Cloudflare Turnstile is the likely substitute (one file to change: `src/lib/captcha.ts`).
+
+**In about 3 weeks (by Mon 18 Jan)**
+10. **The 5-minute reminder timer** (slots get finalised around then). Options: AWS scheduler (EventBridge) when the app runs on AWS, Power Automate (needs a licence with the HTTP action), calendar-invite alarms as an extra. Until then the daily job sends one reminder about 36 hours ahead. Details above in "Colleges as records, the link email text, and session reminders".
+11. **Judge scoring diagram:** check `diagrams/sequence/22-judge-scores-team.puml` against how judges really score.
+12. **PlacementHub S3 key:** PlacementHub's own `campus-placement/.env.vercel.production` still shows the dead key (`…5LT6`). Check that PlacementHub production is not using it.
+13. **Privacy policy:** it is deliberately basic. Have someone responsible read it before use outside a pilot.
+
+**No date yet**
+14. **Move to AWS.** The owner says it will be easy. Still needed from the owner when the move starts: where it runs (Amplify, ECS or Fargate, EC2 or Lambda) and the date. This decides the timer and how emails sent after a page responds are handled (a Lambda setup can cut them off).
+15. **Open question:** when a wrong email is replaced, the old record can never be switched back on. Confirm this is wanted.
+
+**Decided, nothing to do:** "student nominations" means the existing user CSV import (it stays alongside the college links). The AI feature and the PlacementHub APIs are dropped or out of scope (see below).
+
+---
+
 ## Status update, 14 December 2026 (deployed to production)
 
 **Done and checked on production**
@@ -31,7 +66,19 @@ Details of the investigation:
 
 Found with the guided runner (`npm run test:meeting` in `app/`, options in the file header of `scripts/meeting-runner.mjs`). Sign-in works, existing meetings can be read, but every create call is refused by Microsoft with a 500, whatever the body (plain, empty, with or without our settings, `createOrGet`, beta endpoint). The same call created real meetings a few hours earlier. So the cause is on the Microsoft side: a transient fault, a changed or still-provisioning Teams licence for `organizer@placementhub.onmicrosoft.com`, or the application access policy not applying. To find out: `npm run test:meeting -- --graph-only --watch 60` retries every minute and says when it recovers; check the licence in the Microsoft 365 admin centre; in Teams PowerShell run `Get-CsApplicationAccessPolicy -Identity PlacementHubMeetingPolicy` and, if needed, `Grant-CsApplicationAccessPolicy -PolicyName PlacementHubMeetingPolicy -Identity 13056461-50f4-4e11-a061-07d80494901a`. The app now retries a 5xx up to three times and shows a plain-language message.
 
-**Accounts, sign-in protection, archive and dashboard (24 Dec, live on production)**
+**Colleges as records, the link email text, and session reminders (28 Dec)**
+
+- **Colleges screen is now a table of records** (System > Colleges): search, Active / Disabled / All tabs, and per row icons: View, Edit, Email the unique link. **Add college** and **Upload CSV** buttons sit at the top. A row opens a page with all the details, the link controls (copy, email, switch off/on, extend, new link), the student count and "Email the student list", the record's history, and Disable / Enable.
+- **Email is the identity of a record and cannot be changed.** College name and contact person can be edited (a rename moves the college's students and faculty to the new name). A record from before this rule that has no email can be given one once.
+- **Wrong email:** "Replace the email" makes a new record (same details, new link, address verification carried over) and **disables** the old one. Disabled records are kept, never deleted, but their link stops working, they get no emails and they cannot be edited. A replaced record cannot be enabled again; one disabled by hand can, if no active college has the same name or email.
+- **CSV upload:** a row is ignored without any error when its email or its college name is already in the list (the email also counts if that record is disabled, so a wrong email from an old list does not come back). So a longer list that repeats earlier rows adds only the new ones. An optional `contact person` column is read. A new college with a bad email, or a row without a name, is reported.
+- **Email text for the link:** System settings > "Email to colleges: registration link" has a ready-made default draft (subject and message with {college}, {link} and {valid_until}), a live preview and "Restore the default text". The email has a button "This is your unique link". A text without {link}, or with an unknown {word}, is refused.
+- **Forms keep what you typed after an error** (new college, edit, replace email, link text, reminder times, copy address). Before, a validation error cleared the box.
+- **Session reminders (organiser: menu > Session reminders):** up to 5 times before a session (for example 1 day, 4 hours, 30 minutes), email only. The judge of every booked slot is reminded; once a team is assigned its members are reminded too (a team given the slot later gets its own). One reminder per person each time; one that is more than an hour late (a slot booked late) is skipped. Page lists the next 10 sessions with their reminder times. Checked: `npm run test:reminders` (30 checks, fake clock, no email sent).
+- **Open: the 5-minute timer.** Vercel's Hobby plan only allows a job once a day (a deploy with a 5-minute schedule was refused), so exact times like "30 minutes before" need an outside timer. The GitHub Actions version is parked, inactive, at `app/scripts/reminders-timer.github-workflow.yml` (every 5 minutes, calls `/api/cron/reminders?precise=1`). **Decided 28 Dec: not needed for about 3 weeks, until slots are finalised; the timer will be set up on AWS later (for example EventBridge Scheduler), not on Vercel.** Until then the daily job sends the old single reminder about 36 hours ahead, and the reminders page says the timer is not running. GitHub may start a run a few minutes late. Alternative: upgrade Vercel to Pro and set the schedule to `*/5 * * * *`.
+- **Checked:** `npm run test:registration` (browser test on production, 100+ checks including the college list, edit, replace, disable, upload rules and the email text).
+
+**Accounts, sign-in protection, archive and dashboard (28 Dec, live on production)**
 
 Scope was set by the owner on 24 Dec after the SaaS gap review: one organisation, no sign-up, email only, no 2FA, not a financial or mission-critical system, multi-tenancy is future scope.
 

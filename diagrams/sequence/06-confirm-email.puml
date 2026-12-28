@@ -1,0 +1,20 @@
+@startuml
+title Student confirms their email
+autonumber
+actor Student
+participant "Confirm page" as V
+database Database as DB
+participant "Sign-in page" as Login
+
+Student -> V : Open /verify-email?token=...
+V -> DB : Is the link valid, unused and not expired?
+alt not valid
+  V --> Student : "This link no longer works"
+else valid
+  V --> Student : Page with the email and a button\n(opening alone confirms nothing)
+  Student -> V : Press "Confirm my email"
+  V -> DB : Status "active", link marked used, audit entry
+  V --> Login : Go to sign-in
+  Login --> Student : "Your email is confirmed"
+end
+@enduml

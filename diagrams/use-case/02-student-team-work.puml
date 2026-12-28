@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Student (team work in an event)
+actor Student
+
+rectangle "Competition Management System" {
+  usecase "Create team" as U1
+  usecase "Propose topic" as U2
+  usecase "Submit work\n(files, links, text)" as U3
+  usecase "Ask questions (Q&A)" as U4
+  usecase "Message the organiser" as U5
+  usecase "Answer survey" as U6
+}
+
+Student --> U1
+Student --> U2
+Student --> U3
+Student --> U4
+Student --> U5
+Student --> U6
+U2 .> U1 : <<extend>>
+@enduml

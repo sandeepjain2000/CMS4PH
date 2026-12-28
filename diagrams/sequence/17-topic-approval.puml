@@ -1,0 +1,22 @@
+@startuml
+title Team topic approval
+autonumber
+actor "Team lead" as Lead
+actor Organiser
+participant "Team page" as T
+database Database as DB
+participant "Email service" as Mail
+actor "Team members" as M
+
+Lead -> T : Propose a topic
+T -> DB : Save topic, status "pending"
+Organiser -> T : Review the topic
+alt approve
+  T -> DB : Status "approved", audit entry
+else ask for a change
+  T -> DB : Status "needs a change" with a note, audit entry
+end
+T -> DB : Inbox notice for the team
+T -> Mail : Email with the decision
+Mail --> M : Topic approved / needs a change
+@enduml

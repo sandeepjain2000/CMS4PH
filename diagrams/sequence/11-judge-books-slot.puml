@@ -1,0 +1,22 @@
+@startuml
+title Booking window and judge's slot booking
+autonumber
+actor Organiser
+actor Judge
+participant "Sessions page" as S
+database Database as DB
+participant "Email service" as Mail
+
+Organiser -> S : Open booking window for a stage\n(dates and slot times)
+S -> DB : Save window and slots
+S -> Mail : "Booking is open" to the event's judges
+Mail --> Judge : Email
+Judge -> S : Book a slot
+S -> S : Check the judge belongs to this event\nand the window is open
+alt not allowed
+  S --> Judge : Refused
+else allowed
+  S -> DB : Save booking, audit entry
+  S --> Judge : Slot booked
+end
+@enduml

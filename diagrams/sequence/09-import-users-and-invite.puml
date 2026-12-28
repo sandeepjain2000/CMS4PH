@@ -1,0 +1,27 @@
+@startuml
+title Import users from a CSV file
+autonumber
+actor Organiser
+participant "Import page" as Imp
+database Database as DB
+participant "Email service" as Mail
+actor "New person" as P
+
+Organiser -> Imp : Upload CSV (name, email, role, college)\nand choose "email each person"
+Imp -> Imp : Check header, at most 300 rows
+Imp -> DB : Load existing emails
+loop each row
+  alt missing name, bad email, unknown role,\nno college for student or faculty,\nor email already used
+    Imp -> Imp : Skip row, note the reason
+  else good row
+    Imp -> DB : Create account, status "invited",\nno password
+  end
+end
+Imp -> DB : Audit entry "Imported users"
+opt email each person
+  Imp -> DB : One-time invitation link (7 days) for each
+  Imp -> Mail : Invitation emails
+  Mail --> P : "Choose your password"
+end
+Imp --> Organiser : Created count and skipped rows with reasons
+@enduml

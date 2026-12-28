@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam defaultFontSize 14
+title Use cases: Organiser (results, certificates and communication)
+actor Organiser
+
+rectangle "Competition Management System" {
+  usecase "Disclose results" as U1
+  usecase "Upload certificates\n(single, many or zip)" as U2
+  usecase "Post announcement" as U3
+  usecase "Moderate discussion forum" as U4
+  usecase "View dashboard" as U5
+  usecase "Manage payouts" as U6
+}
+
+Organiser --> U1
+Organiser --> U2
+Organiser --> U3
+Organiser --> U4
+Organiser --> U5
+Organiser --> U6
+
+note right of U1
+  The last step of the event.
+  It cannot be undone.
+end note
+@enduml

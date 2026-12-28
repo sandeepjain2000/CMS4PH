@@ -15,7 +15,7 @@
    Call these with after() from next/server, so the email goes out after the page has responded and a slow or
    failed send never blocks or breaks the action. Each send is written to the audit log. */
 import { randomUUID } from 'node:crypto';
-import { and, eq, gt, inArray, isNotNull, isNull, lt } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, lt, lte } from 'drizzle-orm';
 import { db, schema as s } from '@/db';
 import type { EventStatus, Role } from '@/db/schema';
 import { ROLE_PERMISSIONS } from '@/lib/permissions';
@@ -23,8 +23,10 @@ import { STATUS_LABEL } from '@/lib/events';
 import { fmt, fmtDate } from '@/lib/format';
 import { layout, sendMail, type Attachment, type MailResult } from '@/lib/mail';
 import { getSetting } from '@/lib/settings';
+import { getOffsets, GRACE_MINUTES, labelOffset } from '@/lib/reminders';
 import { joinPath, joinState, joinUrl } from '@/lib/college-join';
 import { collegeStudentsCsv } from '@/lib/college';
+import { fillTemplate, getLinkTemplate } from '@/lib/college-mail';
 
 type Person = { id: string; name: string; email: string };
 
@@ -289,8 +291,65 @@ export async function notifyMeetingCreated(eventId: string, slotId: string) {
   }, eventId, att);
 }
 
-/* ---------- 12. Daily cron: sessions in the next 36 hours (judge and team), once per slot ---------- */
-export async function sendSessionReminders(now = new Date()) {
+/* ---------- 12. Session reminders (run every few minutes by the cron job) ----------
+   The organiser sets up to 5 reminder times (System: Session reminders), for example 1 day, 4 hours and 30 minutes before.
+   Every session that a judge booked reminds the judge. When a team has the slot, the team's members are reminded too.
+   Each reminder goes out once per person: the log has one row per slot, reminder time and audience. A team given the slot later
+   gets its own reminders, and the judge is not mailed twice.
+   Reminders whose time passed more than GRACE_MINUTES ago are skipped (a slot booked late), but still logged, so they do not
+   arrive later. If two are due at once only the closest one is sent. */
+export async function sendSessionReminders(now = new Date(), offsetsOverride?: number[]) {
+  const offsets = offsetsOverride ?? await getOffsets();
+  if (!offsets.length) return { checked: 0, reminded: 0, off: true };
+  const horizon = new Date(now.getTime() + offsets[offsets.length - 1] * 60_000);
+  const slots = await db().select({ slot: s.sessionSlots, eventId: s.stages.eventId, stage: s.stages.name }).from(s.sessionSlots)
+    .innerJoin(s.stages, eq(s.stages.id, s.sessionSlots.stageId)).innerJoin(s.events, eq(s.events.id, s.stages.eventId))
+    .where(and(isNotNull(s.sessionSlots.judgeId), gt(s.sessionSlots.startsAt, now), lte(s.sessionSlots.startsAt, horizon),
+      inArray(s.events.status, ['live', 'participation_closed']), isNull(s.events.archivedAt), isNull(s.stages.deletedAt)));
+  if (!slots.length) return { checked: 0, reminded: 0 };
+  const logged = await db().select().from(s.sessionReminderLog).where(inArray(s.sessionReminderLog.slotId, slots.map(x => x.slot.id)));
+  const done = new Set(logged.map(l => `${l.slotId}|${l.audience}|${l.offsetMinutes}`));
+  let sent = 0;
+  for (const d of slots) {
+    const startMs = d.slot.startsAt.getTime();
+    const due = offsets.filter(o => now.getTime() >= startMs - o * 60_000);   // the time of this reminder has come
+    if (!due.length) continue;
+    const e = await eventFor(d.eventId); if (!e) continue;
+    for (const audience of ['judge', ...(d.slot.teamId ? [`team:${d.slot.teamId}`] : [])]) {
+      const unsent = due.filter(o => !done.has(`${d.slot.id}|${audience}|${o}`));
+      if (!unsent.length) continue;
+      // Claim first, so two overlapping runs never send twice
+      const claimed: number[] = [];
+      for (const o of unsent) {
+        const r = await db().insert(s.sessionReminderLog).values({ slotId: d.slot.id, offsetMinutes: o, audience }).onConflictDoNothing().returning({ id: s.sessionReminderLog.slotId });
+        if (r.length) claimed.push(o);
+      }
+      if (!claimed.length) continue;
+      const closest = Math.min(...claimed);
+      if ((now.getTime() - (startMs - closest * 60_000)) / 60_000 > GRACE_MINUTES) continue;   // missed: logged, not sent
+      const judge = (await people([d.slot.judgeId]))[0];
+      const [team] = d.slot.teamId ? await db().select().from(s.teams).where(eq(s.teams.id, d.slot.teamId)).limit(1) : [];
+      const members = team ? await teamPeople(team.id) : [];
+      const rows: [string, string][] = [['Event', e.name], ['Stage', d.stage], ['When', `${fmt(d.slot.startsAt)} to ${fmt(d.slot.endsAt)} IST`], ['Starts in', `about ${labelOffset(closest)}`],
+        ['Team', team ? `${team.name} (${members.map(m => m.name).join(', ')})` : 'Not assigned yet'], ['Judge', judge?.name ?? ''], ['Microsoft Teams', d.slot.meetUrl ?? 'The link is created when the organiser assigns a team']];
+      const path = `/events/${e.id}/sessions`, when = `${fmt(d.slot.startsAt)} (in ${labelOffset(closest)})`;
+      if (audience === 'judge' && judge) {
+        await inbox([judge], `Session reminder: ${fmt(d.slot.startsAt)}`, team?.name ?? 'Open slot', path, e.id);
+        await sendEach([judge], `Reminder: session in ${labelOffset(closest)}, ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'You have a session coming up', intro: `This is a reminder of a session you booked. It starts in about ${labelOffset(closest)}.`, rows, link: { label: 'Open sessions', path } }, e.id);
+        sent++;
+      } else if (audience !== 'judge' && members.length) {
+        await inbox(members, `Session reminder: ${fmt(d.slot.startsAt)}`, `With ${judge?.name ?? 'a judge'}`, path, e.id);
+        await sendEach(members, `Reminder: your session in ${labelOffset(closest)}, ${fmt(d.slot.startsAt)} (${e.name})`, { title: 'Your session is coming up', intro: `${team!.name} presents to a judge at ${when}.`, rows, link: { label: 'Open your session', path } }, e.id);
+        sent++;
+      }
+    }
+  }
+  return { checked: slots.length, reminded: sent };
+}
+/* ---------- 12b. Fallback when the 5-minute timer is not running: sessions in the next 36 hours, once per slot ----------
+   The Vercel plan only allows a daily job. The precise reminders (sendSessionReminders above) need a timer that calls the job every 5 minutes with ?precise=1.
+   Until that timer runs, the daily job uses this older behaviour, so judges and teams still get one reminder. */
+export async function sendDailyReminders(now = new Date()) {
   const until = new Date(now.getTime() + 36 * 3600_000);
   const due = await db().select({ slot: s.sessionSlots, eventId: s.stages.eventId, stage: s.stages.name }).from(s.sessionSlots)
     .innerJoin(s.stages, eq(s.stages.id, s.sessionSlots.stageId)).innerJoin(s.events, eq(s.events.id, s.stages.eventId))
@@ -386,12 +445,14 @@ async function collegeMail(collegeId: string, byId: string, kind: 'link' | 'list
       if (!c.joinCode) return { ok: false, error: 'This college has no registration link yet.' };
       const state = joinState(c);
       if (state !== 'ok') return { ok: false, error: state === 'off' ? 'The link is switched off. Switch it on before sending.' : 'The link has expired. Extend it before sending.' };
-      subject = `Student registration for ${c.name}`;
+      // The text comes from System settings (Email to colleges); a default draft is used until the organiser edits it
+      const tpl = await getLinkTemplate();
+      const vars = { college: c.name, link: joinUrl(c.joinCode), valid_until: c.joinExpiresAt ? fmt(c.joinExpiresAt) : 'further notice' };
+      subject = fillTemplate(tpl.subject, vars);
       body = {
-        title: `Register your students: ${c.name}`,
-        intro: 'Please share this link with your students. Each student opens it, enters a name, email address and password, and confirms the email address. Their college is filled in from the link. Please do not post it publicly.',
-        rows: [['College', c.name], ['Link', joinUrl(c.joinCode)], ['Valid until', c.joinExpiresAt ? fmt(c.joinExpiresAt) : 'No end date']],
-        link: { label: 'Open the registration page', path: joinPath(c.joinCode) },
+        title: subject, intro: '',
+        more: fillTemplate(tpl.body, vars).split(/\n{2,}/).map(x => x.trim()).filter(Boolean),
+        link: { label: 'This is your unique link', path: joinPath(c.joinCode) },
         footer: 'Sent by the organisers of the competitions. Write to the organiser if the link stops working.',
       };
     } else {

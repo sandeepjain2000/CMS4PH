@@ -5,7 +5,8 @@ import { ROLES } from '@/db/schema';
 import { currentUser } from '@/lib/session';
 import { can, PERMISSIONS, ROLE_PERMISSIONS, type Permission } from '@/lib/permissions';
 import { getSetting, getSettingInfo } from '@/lib/settings';
-import { CcForm } from '@/components/college-admin';
+import { CcForm, LinkTemplateForm } from '@/components/college-admin';
+import { fillTemplate } from '@/lib/college-mail';
 import { fmt, ROLE_TITLE } from '@/lib/format';
 import { RestoreDemoForm, TestEmailForm } from '@/components/admin-forms';
 import { appUrl, isMailConfigured, mailFrom, qaCopyAddress } from '@/lib/mail';
@@ -20,6 +21,8 @@ export default async function SettingsPage() {
   if (!me) redirect('/login');
   if (!can(me, 'system.settings')) redirect('/');
   const demo = await getSettingInfo('show_demo_credentials'), on = demo.value === 'true';
+  const [tplSubject, tplBody] = await Promise.all([getSettingInfo('college_link_subject'), getSettingInfo('college_link_body')]);
+  const tpl = { updatedAt: tplBody.updatedAt ?? tplSubject.updatedAt };
   const [by] = demo.updatedBy ? await db().select({ name: s.users.name }).from(s.users).where(eq(s.users.id, demo.updatedBy)).limit(1) : [];
 
   return (
@@ -50,6 +53,27 @@ export default async function SettingsPage() {
         <h2 className="h3" id="h-cc">Copy address for college emails</h2>
         <p className="xs mt1">Every email to a college (the registration link and the student list) is also copied to this address, so you can see it went out. Each college has one contact email on the Colleges page.</p>
         <div className="mt3"><CcForm email={await getSetting('cc_email')} /></div>
+      </section>
+
+      <section className="card mt4" aria-labelledby="h-tpl">
+        {(() => {
+          const sample = { college: 'Sample Institute of Technology', link: `${appUrl() || 'https://your-site'}/join/…`, valid_until: 'Fri 29 Jan, 18:00' };
+          return (<>
+            <h2 className="h3" id="h-tpl">Email to colleges: registration link</h2>
+            <p className="xs mt1">The text of the email sent by <b>Email link</b> on the Colleges screen. A ready-made draft is already here; change it as you like. These words are filled in for each college: <code>{'{college}'}</code> (the college name), <code>{'{link}'}</code> (its unique link, required) and <code>{'{valid_until}'}</code> (the date the link stops working). {tpl.updatedAt ? <>Last changed {fmt(tpl.updatedAt)}.</> : <>Not changed yet, so the default draft is used.</>}</p>
+            <div className="split mt3">
+              <div style={{ minWidth: 0 }}><LinkTemplateForm subject={tplSubject.value} body={tplBody.value} /></div>
+              <div style={{ minWidth: 0 }}>
+                <div className="lbl">Preview (sample college)</div>
+                <div className="card" style={{ background: '#fafafa' }}>
+                  <div className="b">{fillTemplate(tplSubject.value, sample)}</div>
+                  <div className="xs mt2" style={{ whiteSpace: 'pre-line' }}>{fillTemplate(tplBody.value, sample)}</div>
+                  <div className="mt3"><span className="btn p sm" aria-hidden="true">This is your unique link</span></div>
+                </div>
+              </div>
+            </div>
+          </>);
+        })()}
       </section>
 
       <section className="card mt4" aria-labelledby="h-restore">
